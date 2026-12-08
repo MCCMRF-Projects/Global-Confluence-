@@ -5,7 +5,7 @@
         <!-- Centered Header -->
         <div class="section-header-center" style="text-align: center; margin-bottom: 45px;">
             <h2 class="section-title" style="margin-top: 0; margin-bottom: 12px; color: #0f172a; font-weight: 800; font-size: 2.2rem; text-transform: uppercase; letter-spacing: -0.5px;">
-                {{ $settings['awards_section_title'] ?? 'DISTINGUISHED AWARDS' }}
+                {{ $settings['awards_section_title'] ?? 'DISTINGUISHED PRIZES' }}
             </h2>
             <div class="header-line" style="width: 60px; height: 3.5px; background-color: #009688; margin: 0 auto 16px auto; border-radius: 2px;"></div>
             <p class="participants-desc" style="max-width: 720px; margin: 0 auto; color: #64748b; font-size: 1.05rem; line-height: 1.6;">
@@ -50,7 +50,8 @@
                     $awardAmount = $settings['award_' . $i . '_amount'] ?? '';
                     $awardIcon = $settings['award_' . $i . '_icon'] ?? 'fa-solid fa-award';
                     
-                    // Proforma download route selection
+                    // Proforma download URL selection (custom uploaded file overrides built-in route)
+                    $customProformaFile = $settings['award_' . $i . '_proforma_file'] ?? '';
                     $proformaRoute = $settings['award_' . $i . '_proforma'] ?? '';
                     if (empty($proformaRoute)) {
                         if (stripos($awardTitle, 'Faculty') !== false) {
@@ -63,6 +64,7 @@
                             $proformaRoute = 'download.proforma';
                         }
                     }
+                    $proformaHref = !empty($customProformaFile) ? asset($customProformaFile) : route($proformaRoute);
                 @endphp
 
                 <!-- Row {{ $currentIndex }} -->
@@ -89,48 +91,32 @@
                         </div>
                     </div>
 
-                    <!-- Apply Button -->
+                    <!-- To Know More Button -->
                     <div id="award-btn-wrap-{{ $i }}" style="margin-top: 18px; text-align: center;">
                         <button type="button" 
                                 onclick="document.getElementById('award-apply-{{ $i }}').style.display = 'block'; document.getElementById('award-btn-wrap-{{ $i }}').style.display = 'none';" 
-                                style="background: #009688; color: #ffffff; padding: 9px 28px; border: none; border-radius: 4px; font-weight: 700; font-size: 0.92rem; cursor: pointer; text-transform: uppercase; letter-spacing: 0.6px; transition: all 0.2s ease; box-shadow: 0 2px 6px rgba(0, 150, 136, 0.2);">
-                            APPLY
+                                style="background: #009688; color: #ffffff; padding: 9px 28px; border: none; border-radius: 4px; font-weight: 700; font-size: 0.92rem; cursor: pointer; letter-spacing: 0.4px; transition: all 0.2s ease; box-shadow: 0 2px 6px rgba(0, 150, 136, 0.2);">
+                            {{ $settings['awards_apply_btn_label'] ?? 'To Know More' }}
                         </button>
                     </div>
 
-                    <!-- Inline Application Details & Form -->
+                    <!-- Inline Proforma Details -->
                     <div id="award-apply-{{ $i }}" style="display: none; margin-top: 20px; padding: 22px; background: #e2e8f0; border-radius: 6px;">
                         
                         <!-- Step 1: Download Proforma -->
-                        <div style="margin-bottom: 20px; text-align: center;">
+                        <div style="text-align: center;">
                             <p style="margin-top: 0; color: #0f172a; font-size: 1.15rem; font-weight: 800; letter-spacing: 0.3px; margin-bottom: 12px;">
-                                <i class="fa-solid fa-file-arrow-down" style="color: #009688; margin-right: 6px;"></i> Step 1: Download and fill the Proforma
+                                <i class="fa-solid fa-file-arrow-down" style="color: #009688; margin-right: 6px;"></i> {{ $settings['awards_step1_title'] ?? 'Step 1: Download and fill the Proforma' }}
                             </p>
-                            <a href="{{ route($proformaRoute) }}" style="display: inline-flex; align-items: center; gap: 8px; background: #1e3250; color: white; padding: 11px 24px; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 0.95rem; box-shadow: 0 2px 5px rgba(0,0,0,0.15);">
-                                <i class="fa-solid fa-download"></i> Download Proforma (.doc)
-                            </a>
-                        </div>
-
-                        <!-- Step 2: Upload Completed Form -->
-                        <form action="{{ route('awards.apply') }}" method="POST" enctype="multipart/form-data" style="margin: 0; padding: 20px; background: white; border-radius: 6px; border: 1px dashed #cbd5e1;">
-                            @csrf
-                            <input type="hidden" name="award_name" value="{{ $awardTitle }}">
-                            
-                            <p style="margin-top: 0; color: #0f172a; font-size: 1.15rem; text-align: center; margin-bottom: 15px; font-weight: 800; letter-spacing: 0.3px;">
-                                <i class="fa-solid fa-file-arrow-up" style="color: #f59e0b; margin-right: 6px;"></i> Step 2: Upload your completed form
-                            </p>
-                            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #1e3250; font-size: 0.9rem;">Upload Filled Form (.doc, .docx, .pdf)</label>
-                            <input type="file" name="application_file" accept=".doc,.docx,.pdf" required style="display: block; width: 100%; margin-bottom: 15px; padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box; font-size: 0.9rem;">
-                            
                             <div style="display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap;">
-                                <button type="button" onclick="document.getElementById('award-apply-{{ $i }}').style.display = 'none'; document.getElementById('award-btn-wrap-{{ $i }}').style.display = 'block';" style="background: #94a3b8; color: white; padding: 10px 20px; border: none; border-radius: 4px; font-weight: 600; cursor: pointer;">
-                                    Cancel
-                                </button>
-                                <button type="submit" style="background: #009688; color: white; padding: 10px 24px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(0, 150, 136, 0.3);">
-                                    <i class="fa-solid fa-upload"></i> Submit Application
+                                <a href="{{ $proformaHref }}" @if(!empty($customProformaFile)) download @endif style="display: inline-flex; align-items: center; gap: 8px; background: #1e3250; color: white; padding: 11px 24px; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 0.95rem; box-shadow: 0 2px 5px rgba(0,0,0,0.15);">
+                                    <i class="fa-solid fa-download"></i> {{ $settings['awards_step1_btn_label'] ?? 'Download Proforma (.doc)' }}
+                                </a>
+                                <button type="button" onclick="document.getElementById('award-apply-{{ $i }}').style.display = 'none'; document.getElementById('award-btn-wrap-{{ $i }}').style.display = 'block';" style="background: #94a3b8; color: white; padding: 11px 20px; border: none; border-radius: 4px; font-weight: 600; cursor: pointer;">
+                                    {{ $settings['awards_step2_cancel_label'] ?? 'Close' }}
                                 </button>
                             </div>
-                        </form>
+                        </div>
                     </div>
 
                 </div>

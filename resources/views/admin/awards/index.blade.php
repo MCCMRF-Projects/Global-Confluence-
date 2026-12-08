@@ -1,6 +1,6 @@
 @extends('layouts.admin_cms')
 
-@section('header_title', 'Distinguished Awards CMS')
+@section('header_title', 'Distinguished Prizes CMS')
 
 @section('content')
 <style>
@@ -293,8 +293,8 @@
             <i class="fa-solid fa-trophy"></i>
         </div>
         <div>
-            <h1 class="cms-page-heading">Distinguished Awards CMS</h1>
-            <p class="cms-page-sub">Customize the banner headlines, distinguished awards categories, cash prizes, and announcements dynamically in real time.</p>
+            <h1 class="cms-page-heading">Distinguished Prizes CMS</h1>
+            <p class="cms-page-sub">Customize the banner headlines, distinguished prize categories, cash prizes, and announcements dynamically in real time.</p>
         </div>
     </div>
     <a href="{{ route('awards') }}" target="_blank" class="btn-view-live">
@@ -315,13 +315,13 @@
         <div class="preview-badge-pill">
             <i class="fa-solid fa-eye"></i> LIVE VISUAL PREVIEW
         </div>
-        <span style="font-size: 0.8rem; color: #94a3b8;">Real-time Awards Page Preview</span>
+        <span style="font-size: 0.8rem; color: #94a3b8;">Real-time Prizes Page Preview</span>
     </div>
 
     <!-- Top Banner Preview -->
     <div style="background: linear-gradient(135deg, #0a192f 0%, #1e3a8a 100%); padding: 35px 20px; text-align: center; color: white;">
         <h2 id="prev-banner-title" style="margin: 0; font-size: 1.8rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;">
-            {{ $settings['banner_awards_title'] ?? $settings['awards_banner_title'] ?? 'CONFERENCE AWARDS' }}
+            {{ $settings['banner_awards_title'] ?? $settings['awards_banner_title'] ?? 'DISTINGUISHED PRIZES' }}
         </h2>
     </div>
 
@@ -331,7 +331,7 @@
         <!-- Section Header Preview -->
         <div style="text-align: center; margin-bottom: 35px;">
             <h3 id="prev-section-title" style="margin: 0 0 10px 0; color: #0f172a; font-weight: 800; font-size: 1.8rem; text-transform: uppercase;">
-                {{ $settings['awards_section_title'] ?? 'DISTINGUISHED AWARDS' }}
+                {{ $settings['awards_section_title'] ?? 'DISTINGUISHED PRIZES' }}
             </h3>
             <div style="width: 50px; height: 3px; background-color: #009688; margin: 0 auto 12px auto; border-radius: 2px;"></div>
             <p id="prev-section-sub" style="max-width: 650px; margin: 0 auto; color: #64748b; font-size: 0.95rem; line-height: 1.5;">
@@ -363,7 +363,7 @@
                             </div>
                         </div>
                         <div style="margin-top: 14px; text-align: center;">
-                            <button type="button" style="background: #009688; color: white; padding: 7px 22px; border: none; border-radius: 4px; font-weight: 700; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px; cursor: default;">APPLY</button>
+                            <button type="button" style="background: #009688; color: white; padding: 7px 22px; border: none; border-radius: 4px; font-weight: 700; font-size: 0.82rem; letter-spacing: 0.4px; cursor: default;">{{ $settings['awards_apply_btn_label'] ?? 'To Know More' }}</button>
                         </div>
                     </div>
                     @endif
@@ -386,7 +386,7 @@
 </div>
 
 <!-- CMS EDIT FORM -->
-<form method="POST" action="{{ route('admin.awards.settings.update') }}">
+<form method="POST" action="{{ route('admin.awards.settings.update') }}" enctype="multipart/form-data">
     @csrf
 
     <!-- SECTION 1: HERO BANNER & HEADINGS -->
@@ -408,7 +408,7 @@
                        id="input_banner_title" 
                        name="awards_banner_title" 
                        class="form-control" 
-                       value="{{ $settings['banner_awards_title'] ?? $settings['awards_banner_title'] ?? 'CONFERENCE AWARDS' }}"
+                       value="{{ $settings['banner_awards_title'] ?? $settings['awards_banner_title'] ?? 'DISTINGUISHED PRIZES' }}"
                        oninput="document.getElementById('prev-banner-title').innerText = this.value">
             </div>
 
@@ -418,7 +418,7 @@
                        id="input_section_title" 
                        name="awards_section_title" 
                        class="form-control" 
-                       value="{{ $settings['awards_section_title'] ?? 'DISTINGUISHED AWARDS' }}"
+                       value="{{ $settings['awards_section_title'] ?? 'DISTINGUISHED PRIZES' }}"
                        oninput="document.getElementById('prev-section-title').innerText = this.value">
             </div>
         </div>
@@ -439,12 +439,12 @@
             <div class="section-title-wrap">
                 <span class="section-num-icon"><i class="fa-solid fa-award"></i> 2.</span>
                 <div>
-                    <h2 class="section-title">Distinguished Awards Categories & Prizes</h2>
-                    <p class="section-helper">Add, edit, or remove specific award categories, cash prizes, and proforma download links.</p>
+                    <h2 class="section-title">Distinguished Prizes Categories & Prizes</h2>
+                    <p class="section-helper">Add, edit, or remove specific prize categories, cash prizes, and proforma download links.</p>
                 </div>
             </div>
             <button type="button" class="btn-add" onclick="addAwardCard()">
-                <i class="fa-solid fa-plus"></i> Add Award
+                <i class="fa-solid fa-plus"></i> Add Prize
             </button>
         </div>
 
@@ -457,7 +457,7 @@
                 <div class="award-card-editor">
                     <div class="award-card-top">
                         <div class="award-badge-tag">
-                            <i class="fa-solid fa-medal"></i> Award Category #{{ $i }}
+                            <i class="fa-solid fa-medal"></i> Prize Category #{{ $i }}
                         </div>
                         <button type="button" class="btn-delete-item" onclick="this.closest('.award-card-editor').remove(); syncPreview();">
                             <i class="fa-solid fa-trash"></i> Delete
@@ -466,7 +466,7 @@
 
                     <div class="grid-3">
                         <div class="form-group" style="margin-bottom: 0;">
-                            <label class="form-label">Award Title (Supports Line Breaks)</label>
+                            <label class="form-label">Prize Title (Supports Line Breaks)</label>
                             <textarea name="award_titles[]" class="form-control field-title" rows="2" oninput="syncPreview()">{{ $settings['award_' . $i . '_title'] }}</textarea>
                         </div>
                         
@@ -481,13 +481,25 @@
                         </div>
                     </div>
 
-                    <div class="form-group" style="margin-top: 14px; margin-bottom: 0;">
-                        <label class="form-label">Nomination Proforma Type / Download Link</label>
-                        <select name="award_proformas[]" class="form-control">
-                            <option value="download.proforma" {{ ($settings['award_' . $i . '_proforma'] ?? '') == 'download.proforma' ? 'selected' : '' }}>Faculty Award Proforma (download.proforma)</option>
-                            <option value="download.proforma_scholar" {{ ($settings['award_' . $i . '_proforma'] ?? '') == 'download.proforma_scholar' ? 'selected' : '' }}>Scholar Award Proforma (download.proforma_scholar)</option>
-                            <option value="download.proforma_innovator" {{ ($settings['award_' . $i . '_proforma'] ?? '') == 'download.proforma_innovator' ? 'selected' : '' }}>Innovator & Entrepreneur Proforma (download.proforma_innovator)</option>
-                        </select>
+                    <div class="grid-2" style="margin-top: 14px;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label">Nomination Proforma Type / Template</label>
+                            <select name="award_proformas[]" class="form-control">
+                                <option value="download.proforma" {{ ($settings['award_' . $i . '_proforma'] ?? '') == 'download.proforma' ? 'selected' : '' }}>Faculty Prize Proforma (download.proforma)</option>
+                                <option value="download.proforma_scholar" {{ ($settings['award_' . $i . '_proforma'] ?? '') == 'download.proforma_scholar' ? 'selected' : '' }}>Scholar Prize Proforma (download.proforma_scholar)</option>
+                                <option value="download.proforma_innovator" {{ ($settings['award_' . $i . '_proforma'] ?? '') == 'download.proforma_innovator' ? 'selected' : '' }}>Innovator &amp; Entrepreneur Proforma (download.proforma_innovator)</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label">Custom Proforma File (Optional .doc/.docx/.pdf)</label>
+                            <input type="hidden" name="award_proforma_existing_files[]" value="{{ $settings['award_' . $i . '_proforma_file'] ?? '' }}">
+                            <input type="file" name="award_proforma_files[]" class="form-control" accept=".doc,.docx,.pdf">
+                            @if(!empty($settings['award_' . $i . '_proforma_file']))
+                                <div style="margin-top: 6px; font-size: 0.82rem; color: #009688; font-weight: 600;">
+                                    Current file: <a href="{{ asset($settings['award_' . $i . '_proforma_file']) }}" target="_blank" style="color:#0284c7; text-decoration:underline;">{{ basename($settings['award_' . $i . '_proforma_file']) }}</a>
+                                </div>
+                            @endif
+                        </div>
                     </div>
                 </div>
                 @endif
@@ -527,10 +539,53 @@
         </div>
     </div>
 
+    <!-- SECTION 4: APPLICATION FORM LABELS (STEP 1 & STEP 2) -->
+    <div class="config-card">
+        <div class="section-head">
+            <div class="section-title-wrap">
+                <span class="section-num-icon"><i class="fa-solid fa-file-arrow-up"></i> 4.</span>
+                <div>
+                    <h2 class="section-title">Application Form Labels (Step 1 &amp; Step 2)</h2>
+                    <p class="section-helper">Customize the action button, Step 1 Proforma download labels (Distinguished Prizes &amp; Registration pages), and Step 2 form upload labels (Registration page).</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-3">
+            <div class="form-group">
+                <label class="form-label">Action Button Label</label>
+                <input type="text" name="awards_apply_btn_label" class="form-control" value="{{ $settings['awards_apply_btn_label'] ?? 'To Know More' }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Step 1 Heading</label>
+                <input type="text" name="awards_step1_title" class="form-control" value="{{ $settings['awards_step1_title'] ?? 'Step 1: Download and fill the Proforma' }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Step 1 Download Button Label</label>
+                <input type="text" name="awards_step1_btn_label" class="form-control" value="{{ $settings['awards_step1_btn_label'] ?? 'Download Proforma (.doc)' }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Step 2 Heading</label>
+                <input type="text" name="awards_step2_title" class="form-control" value="{{ $settings['awards_step2_title'] ?? 'Step 2: Upload your completed form' }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Step 2 File Input Label</label>
+                <input type="text" name="awards_step2_label" class="form-control" value="{{ $settings['awards_step2_label'] ?? 'Upload Filled Form (.doc, .docx, .pdf)' }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Step 2 Cancel / Submit Labels</label>
+                <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px;">
+                    <input type="text" name="awards_step2_cancel_label" class="form-control" value="{{ $settings['awards_step2_cancel_label'] ?? 'Cancel' }}">
+                    <input type="text" name="awards_step2_submit_label" class="form-control" value="{{ $settings['awards_step2_submit_label'] ?? 'Submit Application' }}">
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- STICKY BOTTOM SAVE BAR -->
     <div style="position: sticky; bottom: 20px; z-index: 100; display: flex; justify-content: flex-end; background: rgba(255, 255, 255, 0.95); padding: 14px 24px; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.12); backdrop-filter: blur(8px); border: 1.5px solid #e2e8f0; margin-top: 25px;">
         <button type="submit" class="btn-save">
-            <i class="fa-solid fa-floppy-disk"></i> Save Awards Settings
+            <i class="fa-solid fa-floppy-disk"></i> Save Prizes Settings
         </button>
     </div>
 
@@ -545,7 +600,7 @@ function addAwardCard() {
     <div class="award-card-editor">
         <div class="award-card-top">
             <div class="award-badge-tag">
-                <i class="fa-solid fa-medal"></i> New Award Category #${index}
+                <i class="fa-solid fa-medal"></i> New Prize Category #${index}
             </div>
             <button type="button" class="btn-delete-item" onclick="this.closest('.award-card-editor').remove(); syncPreview();">
                 <i class="fa-solid fa-trash"></i> Delete
@@ -554,8 +609,8 @@ function addAwardCard() {
 
         <div class="grid-3">
             <div class="form-group" style="margin-bottom: 0;">
-                <label class="form-label">Award Title</label>
-                <textarea name="award_titles[]" class="form-control field-title" rows="2" placeholder="e.g. Young Innovator Award" oninput="syncPreview()"></textarea>
+                <label class="form-label">Prize Title</label>
+                <textarea name="award_titles[]" class="form-control field-title" rows="2" placeholder="e.g. Young Innovator Prize" oninput="syncPreview()"></textarea>
             </div>
             
             <div class="form-group" style="margin-bottom: 0;">
@@ -569,13 +624,20 @@ function addAwardCard() {
             </div>
         </div>
 
-        <div class="form-group" style="margin-top: 14px; margin-bottom: 0;">
-            <label class="form-label">Nomination Proforma Type / Download Link</label>
-            <select name="award_proformas[]" class="form-control">
-                <option value="download.proforma">Faculty Award Proforma (download.proforma)</option>
-                <option value="download.proforma_scholar">Scholar Award Proforma (download.proforma_scholar)</option>
-                <option value="download.proforma_innovator">Innovator & Entrepreneur Proforma (download.proforma_innovator)</option>
-            </select>
+        <div class="grid-2" style="margin-top: 14px;">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Nomination Proforma Type / Template</label>
+                <select name="award_proformas[]" class="form-control">
+                    <option value="download.proforma">Faculty Prize Proforma (download.proforma)</option>
+                    <option value="download.proforma_scholar">Scholar Prize Proforma (download.proforma_scholar)</option>
+                    <option value="download.proforma_innovator">Innovator &amp; Entrepreneur Proforma (download.proforma_innovator)</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Custom Proforma File (Optional .doc/.docx/.pdf)</label>
+                <input type="hidden" name="award_proforma_existing_files[]" value="">
+                <input type="file" name="award_proforma_files[]" class="form-control" accept=".doc,.docx,.pdf">
+            </div>
         </div>
     </div>`;
 
@@ -589,7 +651,7 @@ function syncPreview() {
     prevWrapper.innerHTML = '';
 
     editors.forEach((editor, idx) => {
-        const title = editor.querySelector('.field-title')?.value || 'Award Title';
+        const title = editor.querySelector('.field-title')?.value || 'Prize Title';
         const amount = editor.querySelector('.field-amount')?.value || '₹ 25,000';
         const icon = editor.querySelector('.field-icon')?.value || 'fa-solid fa-award';
 
@@ -609,7 +671,7 @@ function syncPreview() {
                 </div>
             </div>
             <div style="margin-top: 14px; text-align: center;">
-                <button type="button" style="background: #009688; color: white; padding: 7px 22px; border: none; border-radius: 4px; font-weight: 700; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px; cursor: default;">APPLY</button>
+                <button type="button" style="background: #009688; color: white; padding: 7px 22px; border: none; border-radius: 4px; font-weight: 700; font-size: 0.82rem; letter-spacing: 0.4px; cursor: default;">To Know More</button>
             </div>
         </div>`;
         prevWrapper.insertAdjacentHTML('beforeend', rowHtml);

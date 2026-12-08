@@ -41,19 +41,19 @@
 
     $stripLogoHeight = (int)(($settings['partner_strip_logo_height'] ?? null) ?: (\App\Models\SiteSetting::where('key', 'partner_strip_logo_height')->value('value') ?: 95));
     $stripScrollSpeed = (int)(($settings['partner_strip_speed'] ?? null) ?: (\App\Models\SiteSetting::where('key', 'partner_strip_speed')->value('value') ?: 40));
-    $cardHeight = $stripLogoHeight + 35;
+    $cardHeight = $stripLogoHeight + 48;
     $cardWidth = max(260, (int)($stripLogoHeight * 3.1));
-    $imgMaxWidth = (int)($cardWidth * 0.82);
+    $imgMaxWidth = (int)($cardWidth * 0.80);
 @endphp
 
 @if($expandedLogos->isNotEmpty())
-<section class="partner-logos-bar-section" aria-label="Our Partners">
+<section id="partners" class="partner-logos-bar-section" aria-label="Our Partners/Sponsors">
     <!-- Top glowing accent bar -->
     <div class="partner-strip-top-bar"></div>
 
     <div class="partner-strip-header-container">
         <span class="partner-badge-pill">
-            <i class="fa-solid fa-handshake"></i> OUR PARTNERS
+            <i class="fa-solid fa-handshake"></i> {{ $settings['partner_strip_badge_text'] ?? 'OUR PARTNERS/SPONSORS' }}
         </span>
     </div>
 
@@ -156,7 +156,7 @@
         overflow: hidden;
         display: flex;
         position: relative;
-        padding: 4px 0;
+        padding: 12px 0;
     }
 
     .partner-ticker-wrapper::before,
@@ -202,7 +202,9 @@
         flex: 0 0 {{ $cardWidth }}px !important;
         width: {{ $cardWidth }}px !important;
         height: {{ $cardHeight }}px !important;
-        padding: 10px 22px !important;
+        padding: 16px 24px !important;
+        box-sizing: border-box;
+        overflow: hidden;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -223,9 +225,9 @@
     }
 
     .partner-strip-img {
-        height: {{ $stripLogoHeight }}px !important;
         max-height: {{ $stripLogoHeight }}px !important;
         max-width: {{ $imgMaxWidth }}px !important;
+        height: auto !important;
         width: auto !important;
         object-fit: contain !important;
         transition: transform 0.3s ease;
@@ -233,7 +235,7 @@
     }
 
     .partner-logo-card:hover .partner-strip-img {
-        transform: scale(1.06);
+        transform: scale(1.04);
     }
 
     .partner-logo-fallback {

@@ -19,10 +19,10 @@ th, td { padding: 8px; text-align: left; }
     <h3>Chennai</h3>
     <h2>GLOBAL ONE HEALTH CONFLUENCE 2026</h2>
     <p>Organized by<br>Department of Microbiology<br>&<br>Department of Chemistry (SFS)</p>
-    <h2>One Health Distinguished Research Scholar Award</h2>
+    <h2>One Health Distinguished Research Scholar Prize</h2>
 </div>
 
-<p>The One Health Distinguished Research Scholar Award is designed to assess and honour a Ph.D Research Scholar in recognition of their outstanding doctoral research demonstrating originality, scientific rigor, interdisciplinary integration and significant potential to contribute to the interconnected health of humans, animals and the environment.</p>
+<p>The One Health Distinguished Research Scholar Prize is designed to assess and honour a Ph.D Research Scholar in recognition of their outstanding doctoral research demonstrating originality, scientific rigor, interdisciplinary integration and significant potential to contribute to the interconnected health of humans, animals and the environment.</p>
 
 <h3 style="text-decoration: underline;">PROFORMA FOR APPLICATION/NOMINATION</h3>
 
@@ -187,9 +187,9 @@ ________________________________________</p>
     <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
 </table>
 
-<p><strong>14. Awards / Recognition Received as a Research Scholar</strong></p>
+<p><strong>14. Prizes / Recognition Received as a Research Scholar</strong></p>
 <table>
-    <tr><th>Award / Recognition</th><th>Organization</th><th>Year</th><th>Nature of Achievement</th></tr>
+    <tr><th>Prize / Recognition</th><th>Organization</th><th>Year</th><th>Nature of Achievement</th></tr>
     <tr><td></td><td></td><td></td><td></td></tr>
     <tr><td></td><td></td><td></td><td></td></tr>
 </table>
@@ -197,7 +197,7 @@ ________________________________________</p>
 ☐ Best Research Paper<br>
 ☐ Best Poster<br>
 ☐ Best Oral Presentation<br>
-☐ Young Researcher Award<br>
+☐ Young Researcher Prize<br>
 ☐ Travel Fellowship<br>
 ☐ Research Fellowship<br>
 ☐ Other<br>
@@ -351,7 +351,7 @@ ________________________________________</p>
     <tr><td>Potential for future research</td><td>☐</td><td>☐</td><td>☐</td><td>☐</td></tr>
 </table>
 <p><strong>Supervisor's Recommendation</strong><br>
-Brief assessment of the scholar's contribution and suitability for the award:<br><br>
+Brief assessment of the scholar's contribution and suitability for the prize:<br><br>
 ________________________________________<br>
 ________________________________________<br>
 ________________________________________</p>

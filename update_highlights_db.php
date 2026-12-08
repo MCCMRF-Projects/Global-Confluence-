@@ -13,22 +13,19 @@ Highlight::truncate();
 $itemsCol1 = [
     'Plenary Sessions',
     'Invited Talks',
-    'Oral & Poster presentations',
-    'Separate tracks for Medical Practitioners & Industry',
+    'Oral & poster presentations',
 ];
 
 $itemsCol2 = [
     'Hackathon',
-    'Innovator Pitch',
-    'Industry Connect',
-    'Pre-Conference Consultation',
+    'Innovator Pitch Contest',
+    'Industry Merchandise',
 ];
 
 $itemsCol3 = [
-    'Conference proceedings as Publications in Scopus / WoS Journals',
     'Panel Discussions',
     'Policy Roundtable Discussions',
-    'Distinguished Awards and Prizes',
+    'Exemplary recognition',
 ];
 
 $sort = 0;

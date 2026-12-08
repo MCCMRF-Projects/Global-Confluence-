@@ -56,7 +56,7 @@
         <h2 class="cms-title" style="color: var(--admin-sidebar); font-size: 1.8rem; display: flex; align-items: center; gap: 10px;">
             <i class="fa-solid fa-calendar-alt" style="color: var(--admin-primary);"></i> Event Details Management
         </h2>
-        <p class="cms-desc" style="color: var(--admin-text); margin-top: 5px;">Manage the Programme Schedule, Important Deadlines, and Venue & Highlights from one place.</p>
+        <p class="cms-desc" style="color: var(--admin-text); margin-top: 5px;">Manage the Programme Schedule, Important Deadlines, and Venue from one place.</p>
     </div>
 
     <!-- Tabs Navigation -->
@@ -68,7 +68,7 @@
             <button class="cms-tab-btn" data-target="deadlines-pane" type="button">Important Deadlines</button>
         </li>
         <li>
-            <button class="cms-tab-btn" data-target="venue-pane" type="button">Venue & Highlights</button>
+            <button class="cms-tab-btn" data-target="venue-pane" type="button">Venue</button>
         </li>
     </ul>
 

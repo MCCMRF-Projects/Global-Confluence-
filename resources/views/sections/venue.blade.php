@@ -1,8 +1,8 @@
-<!-- Venue & Highlights Section -->
+<!-- Venue Section -->
 <section class="venue-section">
     <div style="text-align: center; margin-bottom: 40px; display: flex; flex-direction: column; align-items: center; padding: 0 15px;">
         <h2 style="font-size: clamp(2.2rem, 5vw, 2.8rem); font-weight: 800; color: #0f172a; margin: 0 0 15px 0;">
-            {!! $settings['venue_high_title'] ?? 'Venue & <span style="color: #009688;">Highlights</span>' !!}
+            {!! $settings['venue_high_title'] ?? '<span style="color: #009688;">Venue</span>' !!}
         </h2>
         <div style="width: 200px; height: 5px; background: #84cc16; border-radius: 3px; margin-bottom: 10px;"></div>
     </div>

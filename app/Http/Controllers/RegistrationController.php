@@ -41,13 +41,12 @@ class RegistrationController extends Controller
         // Save the dynamic fields as JSON
         $fieldsData = $request->input('fields', []);
 
-        // Ensure upload directories exist and are writable
-        foreach (['abstracts', 'id_cards', 'receipts'] as $folder) {
+        // Ensure upload directories exist
+        foreach (['abstracts', 'id_cards', 'receipts', 'award_applications'] as $folder) {
             $dir = storage_path('app/public/' . $folder);
-            if (!file_exists($dir)) {
-                @mkdir($dir, 0777, true);
+            if (!is_dir($dir)) {
+                @mkdir($dir, 0755, true);
             }
-            @chmod($dir, 0777);
         }
 
         // Handle abstract file upload with original filename preservation
@@ -89,6 +88,26 @@ class RegistrationController extends Controller
             $fieldsData['payment_receipt_original_name'] = $file->getClientOriginalName();
         }
 
+        // Handle Prize Application Proforma file upload (if submitted directly with registration)
+        if ($request->hasFile('prize_application_file')) {
+            $file = $request->file('prize_application_file');
+            $originalName = $file->getClientOriginalName();
+            $awardTitle = $fieldsData['distinguished_prize'] ?? 'Distinguished Prize Application';
+            $awardNameClean = preg_replace('/[^A-Za-z0-9_\-]/', '_', pathinfo($awardTitle, PATHINFO_FILENAME));
+            $extension = $file->getClientOriginalExtension();
+            $filename = time() . '_' . $awardNameClean . '.' . $extension;
+
+            $path = $file->storeAs('award_applications', $filename, 'public');
+            $fieldsData['prize_application_file'] = $path;
+            $fieldsData['prize_application_original_name'] = $originalName;
+
+            \App\Models\AwardApplication::create([
+                'award_name' => $awardTitle,
+                'file_path' => $path,
+                'original_filename' => $originalName,
+            ]);
+        }
+
         $registration->form_data = $fieldsData;
         
         $registration->title = $fieldsData['title'] ?? null;
@@ -100,7 +119,7 @@ class RegistrationController extends Controller
         $registration->city = $fieldsData['city'] ?? null;
         $registration->country = $fieldsData['country'] ?? null;
         $registration->postal_code = $fieldsData['postal_code'] ?? null;
-        $registration->interested_in = $fieldsData['interested_in'] ?? $fieldsData['presentation_event_type'] ?? $fieldsData['registration_type'] ?? 'Participation';
+        $registration->interested_in = $fieldsData['interested_in'] ?? $fieldsData['presentation_event_type'] ?? $fieldsData['distinguished_prize'] ?? $fieldsData['registration_type'] ?? 'Participation';
         $registration->registration_type = $fieldsData['registration_type'] ?? 'Participation';
         $registration->presentation_event_type = $fieldsData['presentation_event_type'] ?? null;
         $registration->presentation_track = $fieldsData['presentation_track'] ?? null;

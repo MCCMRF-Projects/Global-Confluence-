@@ -4,140 +4,22 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\FrontendController;
+use App\Http\Controllers\MediaFileController;
 use App\Http\Controllers\PaperSubmissionController;
 use App\Http\Controllers\RegistrationController;
 
-Route::get('/storage-file/{path}', function ($path) {
-    $cleanPath = ltrim(str_replace(['public/', 'storage/', '../', '..\\'], '', $path), '/');
-    $decodedPath = urldecode($cleanPath);
-    
-    $candidates = [
-        storage_path('app/public/' . $cleanPath),
-        storage_path('app/public/' . $decodedPath),
-        storage_path('app/' . $cleanPath),
-        storage_path('app/' . $decodedPath),
-        public_path('storage/' . $cleanPath),
-        public_path('storage/' . $decodedPath),
-        base_path('../public_html/storage/' . $cleanPath),
-        base_path('../public_html/storage/' . $decodedPath),
-        public_path($cleanPath),
-        public_path($decodedPath),
-    ];
+Route::get('/storage-file/{path}', [MediaFileController::class, 'serveStorageFile'])
+    ->where('path', '.*')
+    ->name('storage.file')
+    ->withoutMiddleware('web');
 
-    $filePath = null;
-    foreach ($candidates as $cand) {
-        if (!empty($cand) && file_exists($cand) && !is_dir($cand)) {
-            $filePath = $cand;
-            break;
-        }
-    }
+Route::get('/storage/{path}', [MediaFileController::class, 'serveStorage'])
+    ->where('path', '.*')
+    ->withoutMiddleware('web');
 
-    if (!$filePath || !file_exists($filePath)) {
-        while (ob_get_level() > 0) {
-            ob_end_clean();
-        }
-        http_response_code(404);
-        header('Content-Type: text/plain');
-        echo 'File not found';
-        exit;
-    }
-
-    $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
-    $mimeTypes = [
-        'jpg' => 'image/jpeg',
-        'jpeg' => 'image/jpeg',
-        'png' => 'image/png',
-        'gif' => 'image/gif',
-        'webp' => 'image/webp',
-        'svg' => 'image/svg+xml',
-        'pdf' => 'application/pdf',
-        'doc' => 'application/msword',
-        'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    ];
-
-    $mimeType = $mimeTypes[$extension] ?? (\Illuminate\Support\Facades\File::mimeType($filePath) ?: 'application/octet-stream');
-
-    while (ob_get_level() > 0) {
-        ob_end_clean();
-    }
-
-    header('Content-Type: ' . $mimeType);
-    header('Content-Disposition: inline; filename="' . basename($filePath) . '"');
-    header('Cache-Control: public, max-age=31536000, immutable');
-    header('Content-Length: ' . filesize($filePath));
-    readfile($filePath);
-    exit;
-})->where('path', '.*')->name('storage.file');
-
-Route::get('/images/{path}', function ($path) {
-    $cleanPath = ltrim(str_replace(['../', '..\\'], '', $path), '/');
-    $decodedPath = urldecode($cleanPath);
-
-    // Fast direct HTTP 302 to /storage/ via raw header so no Laravel session middleware is invoked!
-    if (file_exists(storage_path('app/public/images/' . $cleanPath)) || file_exists(storage_path('app/public/images/' . $decodedPath))) {
-        while (ob_get_level() > 0) ob_end_clean();
-        header('Location: /storage/images/' . $cleanPath, true, 302);
-        exit;
-    }
-    if (file_exists(storage_path('app/public/' . $cleanPath)) || file_exists(storage_path('app/public/' . $decodedPath))) {
-        while (ob_get_level() > 0) ob_end_clean();
-        header('Location: /storage/' . $cleanPath, true, 302);
-        exit;
-    }
-
-    $candidates = [
-        public_path('images/' . $cleanPath),
-        public_path('images/' . $decodedPath),
-        base_path('../public_html/images/' . $cleanPath),
-        base_path('../public_html/images/' . $decodedPath),
-        public_path($cleanPath),
-        public_path($decodedPath),
-        base_path('../public_html/' . $cleanPath),
-        base_path('../public_html/' . $decodedPath),
-        storage_path('app/public/images/' . $cleanPath),
-        storage_path('app/public/images/' . $decodedPath),
-        storage_path('app/public/' . $cleanPath),
-        storage_path('app/public/' . $decodedPath),
-        storage_path('app/' . $cleanPath),
-    ];
-
-    $filePath = null;
-    foreach ($candidates as $cand) {
-        if (!empty($cand) && file_exists($cand) && !is_dir($cand)) {
-            $filePath = $cand;
-            break;
-        }
-    }
-
-    if (!$filePath || !file_exists($filePath)) {
-        while (ob_get_level() > 0) {
-            ob_end_clean();
-        }
-        http_response_code(404);
-        header('Content-Type: text/plain');
-        echo 'File not found';
-        exit;
-    }
-
-    $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
-    $mimeTypes = [
-        'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png',
-        'gif' => 'image/gif', 'webp' => 'image/webp', 'svg' => 'image/svg+xml',
-        'pdf' => 'application/pdf',
-    ];
-    $mimeType = $mimeTypes[$extension] ?? (\Illuminate\Support\Facades\File::mimeType($filePath) ?: 'application/octet-stream');
-
-    while (ob_get_level() > 0) {
-        ob_end_clean();
-    }
-
-    header('Content-Type: ' . $mimeType);
-    header('Content-Disposition: inline; filename="' . basename($filePath) . '"');
-    header('Cache-Control: public, max-age=31536000, immutable');
-    header('Content-Length: ' . filesize($filePath));
-    readfile($filePath);
-    exit;
-})->where('path', '.*');
+Route::get('/images/{path}', [MediaFileController::class, 'serveImage'])
+    ->where('path', '.*')
+    ->withoutMiddleware('web');
 
 Route::get('/', [FrontendController::class, 'index'])->name('home');
 Route::get('/page/{slug}', [FrontendController::class, 'customPage'])->name('custom.page');
@@ -272,6 +154,10 @@ Route::get('/venue', function () {
     return view('venue');
 })->name('venue');
 
+Route::get('/about-conference', function () {
+    return view('about-conference');
+})->name('about-conference');
+
 Route::get('/about-organizer', function () {
     return view('about-organizer');
 })->name('about-organizer');
@@ -299,6 +185,10 @@ Route::get('/publications', function () {
 Route::get('/sponsors', function () {
     return view('sponsors');
 })->name('sponsors');
+
+Route::get('/funding-and-knowledge-partners', function () {
+    return view('funding_partners');
+})->name('funding-partners');
 
 Route::get('/awards', function () {
     $settings = \App\Models\SiteSetting::whereIn('group', ['awards_page', 'awards', 'page_banners'])->pluck('value', 'key')->all();
@@ -361,17 +251,15 @@ Route::get('/stall-booking-details', function () {
 Route::get('/stall-booking-and-merchandise', function () {
     $settings = \App\Models\SiteSetting::where('group', 'stall_booking')->pluck('value', 'key')->toArray();
     $brochures = isset($settings['stall_brochures_json']) ? json_decode($settings['stall_brochures_json'], true) : [];
-    $homeBrochures = isset($settings['stall_home_brochures_json']) ? json_decode($settings['stall_home_brochures_json'], true) : [];
     $sponsors = isset($settings['stall_sponsors_json']) ? json_decode($settings['stall_sponsors_json'], true) : [];
-    return view('stall_booking', compact('settings', 'brochures', 'sponsors', 'homeBrochures'));
+    return view('stall_booking', compact('settings', 'brochures', 'sponsors'));
 })->name('stall_booking_and_merchandise');
 
 Route::get('/stall-booking', function () {
     $settings = \App\Models\SiteSetting::where('group', 'stall_booking')->pluck('value', 'key')->toArray();
     $brochures = isset($settings['stall_brochures_json']) ? json_decode($settings['stall_brochures_json'], true) : [];
-    $homeBrochures = isset($settings['stall_home_brochures_json']) ? json_decode($settings['stall_home_brochures_json'], true) : [];
     $sponsors = isset($settings['stall_sponsors_json']) ? json_decode($settings['stall_sponsors_json'], true) : [];
-    return view('stall_booking', compact('settings', 'brochures', 'sponsors', 'homeBrochures'));
+    return view('stall_booking', compact('settings', 'brochures', 'sponsors'));
 })->name('stall_booking');
 
 Route::post('/api/submit-paper', [PaperSubmissionController::class, 'store'])->name('api.submit_paper');
@@ -409,6 +297,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
 
     // Partner & Accreditation Logos CMS
     Route::get('/partner-logos', [AdminController::class, 'partnerLogosSettings'])->name('admin.partner_logos');
+    Route::post('/partner-logos/settings', [AdminController::class, 'updatePartnerPageSettings'])->name('admin.partner_logos.settings');
     Route::post('/partner-logos', [AdminController::class, 'storePartnerLogo'])->name('admin.partner_logos.store');
     Route::put('/partner-logos/{id}', [AdminController::class, 'updatePartnerLogo'])->name('admin.partner_logos.update');
     Route::delete('/partner-logos/{id}', [AdminController::class, 'destroyPartnerLogo'])->name('admin.partner_logos.destroy');
@@ -423,16 +312,18 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     // 1. Home
     Route::get('/home', [AdminController::class, 'homeSettings'])->name('admin.home');
     Route::post('/home', [AdminController::class, 'updateHomeSettings'])->name('admin.home.update');
+    Route::get('/home/brochures', [AdminController::class, 'homeBrochuresSettings'])->name('admin.home_brochures');
+    Route::post('/home/brochures', [AdminController::class, 'updateHomeBrochuresSettings'])->name('admin.home_brochures.update');
     
     // Sub-sections under home that were previously top-level
     Route::get('/home/hero', [AdminController::class, 'heroSettings'])->name('admin.hero');
-    Route::post('/home/hero', [AdminController::class, 'updateSettings'])->name('admin.hero.update');
+    Route::post('/home/hero', [AdminController::class, 'updateHeroSettings'])->name('admin.hero.update');
     Route::post('/home/hero/organizers', [AdminController::class, 'storeHeroOrganizer'])->name('admin.hero.organizers.store');
     Route::put('/home/hero/organizers/{id}', [AdminController::class, 'updateHeroOrganizer'])->name('admin.hero.organizers.update');
     Route::delete('/home/hero/organizers/{id}', [AdminController::class, 'destroyHeroOrganizer'])->name('admin.hero.organizers.destroy');
     Route::post('/home/hero/organizers/reorder', [AdminController::class, 'reorderHeroOrganizers'])->name('admin.hero.organizers.reorder');
     Route::get('/home/about', [AdminController::class, 'aboutSettings'])->name('admin.about');
-    Route::post('/home/about', [AdminController::class, 'updateSettings'])->name('admin.about.update');
+    Route::post('/home/about', [AdminController::class, 'updateAboutSettings'])->name('admin.about.update');
     Route::get('/home/objectives', [AdminController::class, 'objectivesSettings'])->name('admin.objectives');
     Route::post('/home/objectives', [AdminController::class, 'updateObjectivesSettings'])->name('admin.objectives.update');
     Route::get('/home/highlights', [AdminController::class, 'highlights'])->name('admin.highlights');
@@ -527,6 +418,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/navigation', [AdminController::class, 'navigationSettings'])->name('admin.navigation');
     Route::post('/navigation', [AdminController::class, 'updateNavigationSettings'])->name('admin.navigation.update');
 
+    // 11a. Floating Side Widgets
+    Route::get('/floating-widgets', [AdminController::class, 'floatingWidgetsSettings'])->name('admin.floating_widgets');
+    Route::post('/floating-widgets', [AdminController::class, 'updateFloatingWidgetsSettings'])->name('admin.floating_widgets.update');
+
     // 11b. Topbar & Announcements Settings
     Route::get('/topbar', [AdminController::class, 'topbarSettings'])->name('admin.topbar');
     Route::post('/topbar', [AdminController::class, 'updateTopbarSettings'])->name('admin.topbar.update');
@@ -552,7 +447,15 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::post('/settings/registration/interest-options', [AdminController::class, 'storeInterestOption'])->name('admin.interest_options.store');
     Route::delete('/settings/registration/interest-options/{id}', [AdminController::class, 'deleteInterestOption'])->name('admin.interest_options.delete');
     Route::get('/about-organizer', [AdminController::class, 'aboutOrganizerSettings'])->name('admin.about_organizer');
-    Route::post('/about-organizer', [AdminController::class, 'updateSettings'])->name('admin.about_organizer.update');
+    Route::post('/about-organizer', [AdminController::class, 'updateAboutOrganizerSettings'])->name('admin.about_organizer.update');
+
+    // Admin Account, Password & Login Portal Security CRUD
+    Route::get('/account', [AdminController::class, 'accountSettings'])->name('admin.account');
+    Route::post('/account/profile', [AdminController::class, 'updateOwnAccount'])->name('admin.account.profile.update');
+    Route::post('/account/portal', [AdminController::class, 'updateLoginPortalSettings'])->name('admin.account.portal.update');
+    Route::post('/account/admins', [AdminController::class, 'storeAdminUser'])->name('admin.account.admins.store');
+    Route::put('/account/admins/{id}', [AdminController::class, 'updateAdminUser'])->name('admin.account.admins.update');
+    Route::delete('/account/admins/{id}', [AdminController::class, 'destroyAdminUser'])->name('admin.account.admins.destroy');
 });
 
 // Award Application Routes
@@ -601,23 +504,33 @@ Route::post('/awards/apply', function (\Illuminate\Http\Request $request) {
     $extension = $file->getClientOriginalExtension();
     $filename = time() . '_' . $awardNameClean . '.' . $extension;
     
-    // Ensure upload directory exists and is writable
+    // Ensure upload directory exists
     $awardDir = storage_path('app/public/award_applications');
-    if (!file_exists($awardDir)) {
-        @mkdir($awardDir, 0777, true);
+    if (!is_dir($awardDir)) {
+        @mkdir($awardDir, 0755, true);
     }
-    @chmod($awardDir, 0777);
 
     // Store in storage/app/public/award_applications
     $path = $file->storeAs('award_applications', $filename, 'public');
     
-    \App\Models\AwardApplication::create([
+    $appRecord = \App\Models\AwardApplication::create([
         'award_name' => $awardTitle,
         'file_path' => $path,
         'original_filename' => $originalName,
     ]);
 
-    return redirect()->back()->with('success', 'Your award application has been submitted successfully!');
+    if ($request->ajax() || $request->wantsJson()) {
+        return response()->json([
+            'success' => true,
+            'id' => $appRecord->id,
+            'award_name' => $awardTitle,
+            'file_path' => $path,
+            'original_name' => $originalName,
+            'message' => 'Your prize application has been submitted successfully!'
+        ]);
+    }
+
+    return redirect()->back()->with('success', 'Your prize application has been submitted successfully!');
 })->name('awards.apply');
 
 Route::get('/pre-conference', function () {
@@ -630,15 +543,20 @@ Route::get('/mcc-memorial', function () {
     $settings = \App\Models\SiteSetting::where('group', 'mcc_memorial')->pluck('value', 'key')->toArray();
     $images = [];
     $seen = [];
-    $files = array_merge(
-        glob(public_path('images/mcc_memorial_*.*')) ?: [],
-        glob(storage_path('app/public/images/mcc_memorial_*.*')) ?: []
-    );
-    foreach ($files as $file) {
-        $base = basename($file);
-        if (!isset($seen[$base])) {
-            $seen[$base] = true;
-            $images[] = asset('images/' . $base);
+    $sources = [
+        ['glob' => storage_path('app/public/mcc_memorial/mcc_memorial_*.*'), 'prefix' => 'storage/mcc_memorial/'],
+        ['glob' => storage_path('app/public/images/mcc_memorial_*.*'), 'prefix' => 'storage/images/'],
+        ['glob' => base_path('public/images/mcc_memorial_*.*'), 'prefix' => 'images/'],
+        ['glob' => public_path('images/mcc_memorial_*.*'), 'prefix' => 'images/'],
+    ];
+    foreach ($sources as $src) {
+        $found = @glob($src['glob']) ?: [];
+        foreach ($found as $file) {
+            $base = basename($file);
+            if (!isset($seen[$base])) {
+                $seen[$base] = true;
+                $images[] = asset($src['prefix'] . $base);
+            }
         }
     }
     usort($images, function($a, $b) {
@@ -694,32 +612,6 @@ Route::get('/sync-db-settings', function () {
         \App\Models\SiteSetting::updateOrCreate(['key' => 'hero_btn2_text'], ['value' => 'APPLY FOR AWARDS', 'group' => 'hero', 'type' => 'text', 'label' => 'Secondary Button Text']);
         \App\Models\SiteSetting::updateOrCreate(['key' => 'hero_btn2_link'], ['value' => '/awards', 'group' => 'hero', 'type' => 'text', 'label' => 'Secondary Button Link']);
 
-        // Keep brochure banner completely clean and empty by default as requested
-        \App\Models\SiteSetting::updateOrCreate(
-            ['key' => 'stall_home_brochures_json', 'group' => 'stall_booking'],
-            ['value' => json_encode([])]
-        );
-
-        // Also clean stall_brochures_json to be completely empty
-        \App\Models\SiteSetting::updateOrCreate(
-            ['key' => 'stall_brochures_json', 'group' => 'stall_booking'],
-            ['value' => json_encode([])]
-        );
-
-        // Permanently purge all old brochure flyer files from all directories
-        $unwantedBrochureFiles = [
-            'stall_brochure_1.png', 'stall_brochure_1.jpg', 'stall_brochure_2.png', 'stall_brochure_3.png', 'stall_brochure_4.png',
-            'conference_brochure_official.png', '1794506923_Illuminated_INNOVEITY_Corporate_Lobby_Sign.png',
-            '1794550530_Illuminated_INNOVEITY_Corporate_Lobby_Sign__1_.png', '1794550533_Illuminated_INNOVEITY_Corporate_Lobby_Sign__1_.png',
-            '1794552156_zubair_innov.png', '1794566359_zubair_innov.png', '1794570026_Modern_INNOVEITY_Reception_Wall.png'
-        ];
-        foreach ($unwantedBrochureFiles as $oldF) {
-            @unlink(public_path('images/stall_booking/' . $oldF));
-            @unlink(storage_path('app/public/images/stall_booking/' . $oldF));
-            @unlink(base_path('../public_html/images/stall_booking/' . $oldF));
-            @unlink(base_path('../public_html/storage/images/stall_booking/' . $oldF));
-        }
-
         $seeder = new \Database\Seeders\SiteSettingSeeder();
         $seeder->run();
 
@@ -744,6 +636,38 @@ Route::get('/clear-all-cache', function () {
     \Illuminate\Support\Facades\Artisan::call('cache:clear');
     \Illuminate\Support\Facades\Artisan::call('config:clear');
     \Illuminate\Support\Facades\Artisan::call('route:clear');
+
+    // Normalize any legacy storage-file/ references in DB to standard storage/
+    try {
+        $rows = \Illuminate\Support\Facades\DB::table('site_settings')
+            ->where('value', 'like', '%storage-file%')
+            ->get(['id', 'value']);
+        foreach ($rows as $row) {
+            $cleaned = str_replace(['storage-file\\/', 'storage-file/'], ['storage\\/', 'storage/'], (string) $row->value);
+            if ($cleaned !== $row->value) {
+                \Illuminate\Support\Facades\DB::table('site_settings')->where('id', $row->id)->update(['value' => $cleaned]);
+            }
+        }
+        \Illuminate\Support\Facades\DB::table('partner_logos')
+            ->where('logo_path', 'like', 'storage-file/%')
+            ->get(['id', 'logo_path'])
+            ->each(function ($row) {
+                \Illuminate\Support\Facades\DB::table('partner_logos')->where('id', $row->id)->update([
+                    'logo_path' => preg_replace('#^/?storage-file/#', 'storage/', (string) $row->logo_path),
+                ]);
+            });
+        \Illuminate\Support\Facades\DB::table('hero_organizers')
+            ->where('image_path', 'like', 'storage-file/%')
+            ->get(['id', 'image_path'])
+            ->each(function ($row) {
+                \Illuminate\Support\Facades\DB::table('hero_organizers')->where('id', $row->id)->update([
+                    'image_path' => preg_replace('#^/?storage-file/#', 'storage/', (string) $row->image_path),
+                ]);
+            });
+    } catch (\Throwable $e) {
+        // Ignore if tables do not exist yet
+    }
+
     return "<div style='font-family: sans-serif; padding: 40px; background: #f0fdf4; color: #166534; border-radius: 12px; margin: 30px auto; max-width: 600px; border: 1px solid #bbf7d0;'>
         <h2>All Caches Cleared!</h2>
         <p>Views, routes, config, and cache have been reset.</p>
@@ -760,63 +684,7 @@ Route::get('/git-pull', function () {
             @exec('git pull origin main 2>&1', $output, $returnVar);
             @exec('git log -n 1 --oneline 2>&1', $gitLog);
         } else {
-            $output[] = "PHP exec() is disabled on this server. Proceeding with direct GitHub repository synchronization...";
-        }
-
-        // Direct GitHub synchronization fallback if git command line is not accessible
-        if (!empty($output) && ($returnVar !== 0 || !function_exists('exec'))) {
-            $githubFiles = [
-                'routes/web.php',
-                'app/Http/Controllers/AdminController.php',
-                'app/Providers/AppServiceProvider.php',
-                'bootstrap/app.php',
-                'resources/views/sections/stall-brochures.blade.php',
-                'resources/views/stall_booking_details.blade.php',
-                'resources/views/stall_booking.blade.php',
-                'resources/views/admin/stall_booking/details.blade.php',
-                'resources/views/admin/stall_booking/index.blade.php',
-                'resources/views/admin/brochures/index.blade.php',
-                'resources/views/admin/conference_brochures/index.blade.php',
-            ];
-            $syncCount = 0;
-            $rawBases = [
-                'https://raw.githubusercontent.com/MCCMRF-Projects/Global-Confluence-/main/',
-                'https://raw.githubusercontent.com/Zubairyasalam/Global-Confluence-/main/',
-            ];
-            $ctx = stream_context_create([
-                'http' => [
-                    'timeout' => 8,
-                    'header' => "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64)\r\n"
-                ],
-                'ssl' => [
-                    'verify_peer' => false,
-                    'verify_peer_name' => false,
-                ]
-            ]);
-
-            foreach ($githubFiles as $rel) {
-                $rawContent = false;
-                foreach ($rawBases as $base) {
-                    $rawContent = @file_get_contents($base . $rel, false, $ctx);
-                    if ($rawContent !== false && strlen($rawContent) > 20) {
-                        break;
-                    }
-                }
-                if ($rawContent !== false && strlen($rawContent) > 20) {
-                    $dest = base_path($rel);
-                    $destDir = dirname($dest);
-                    if (!file_exists($destDir)) {
-                        @mkdir($destDir, 0755, true);
-                    }
-                    if (@file_put_contents($dest, $rawContent) !== false) {
-                        @chmod($dest, 0644);
-                        $syncCount++;
-                    }
-                }
-            }
-            if ($syncCount > 0) {
-                $output[] = "Direct GitHub Sync: Updated {$syncCount} core files directly from GitHub main branch!";
-            }
+            $output[] = "PHP exec() is disabled on this server. Please pull changes via cPanel Git Version Control or SSH terminal.";
         }
         
         \Illuminate\Support\Facades\Artisan::call('view:clear');
@@ -825,27 +693,25 @@ Route::get('/git-pull', function () {
         \Illuminate\Support\Facades\Artisan::call('route:clear');
         
         try {
-            $seeder = new \Database\Seeders\PartnerLogoSeeder();
-            $seeder->run();
+            if (\App\Models\PartnerLogo::count() === 0) {
+                $seeder = new \Database\Seeders\PartnerLogoSeeder();
+                $seeder->run();
+            }
         } catch (\Throwable $se) {}
 
-        // Ensure all media upload directories exist and are writable
+        // Ensure storage upload directories exist in a single canonical location (storage/app/public)
         $uploadDirs = [
-            public_path('images'),
-            public_path('images/stall_booking'),
-            public_path('images/sponsors'),
-            public_path('images/settings'),
-            public_path('images/speakers'),
-            public_path('images/venue'),
-            public_path('images/event'),
             storage_path('app/public'),
-            storage_path('app/public/images'),
-            storage_path('app/public/images/stall_booking'),
-            storage_path('app/public/images/sponsors'),
-            storage_path('app/public/images/settings'),
-            storage_path('app/public/images/speakers'),
-            storage_path('app/public/images/venue'),
-            storage_path('app/public/images/event'),
+            storage_path('app/public/stall_booking'),
+            storage_path('app/public/sponsors'),
+            storage_path('app/public/settings'),
+            storage_path('app/public/speakers'),
+            storage_path('app/public/venue'),
+            storage_path('app/public/event'),
+            storage_path('app/public/partner_logos'),
+            storage_path('app/public/visit'),
+            storage_path('app/public/mcc_memorial'),
+            storage_path('app/public/uploads'),
             storage_path('app/public/abstracts'),
             storage_path('app/public/id_cards'),
             storage_path('app/public/receipts'),
@@ -855,37 +721,16 @@ Route::get('/git-pull', function () {
             storage_path('framework/sessions'),
         ];
         foreach ($uploadDirs as $dir) {
-            if (!file_exists($dir)) {
+            if (!is_dir($dir)) {
                 @mkdir($dir, 0755, true);
             }
-            @chmod($dir, 0755);
         }
-
-        // Sync images to ../public_html/images/stall_booking if public_html exists
-        $publicHtml = base_path('../public_html');
-        if (file_exists($publicHtml) && is_dir($publicHtml)) {
-            $srcStall = public_path('images/stall_booking');
-            $dstStall = $publicHtml . '/images/stall_booking';
-            if (!file_exists($dstStall)) {
-                @mkdir($dstStall, 0755, true);
-            }
-            if (file_exists($srcStall) && is_dir($srcStall)) {
-                $files = @scandir($srcStall) ?: [];
-                foreach ($files as $f) {
-                    if ($f !== '.' && $f !== '..' && is_file($srcStall . '/' . $f)) {
-                        @copy($srcStall . '/' . $f, $dstStall . '/' . $f);
-                        @chmod($dstStall . '/' . $f, 0644);
-                    }
-                }
-            }
-        }
-
 
         return "<div style='font-family: sans-serif; padding: 30px; max-width: 650px; margin: 30px auto; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px;'>
             <h2 style='color: #166534;'>Git Pull & Live Update</h2>
             <p><strong>Current Live Commit:</strong> " . (!empty($gitLog) ? implode('<br>', $gitLog) : 'N/A (exec disabled)') . "</p>
             <p><strong>Git Pull Output:</strong><br><pre style='background: #1e293b; color: #f8fafc; padding: 12px; border-radius: 8px;'>" . (!empty($output) ? implode("\n", $output) : 'Executed') . "</pre></p>
-            <p style='color: #166534;'>Caches cleared and PartnerLogos synchronized!</p>
+            <p style='color: #166534;'>Caches cleared and storage directories verified!</p>
             <a href='/' style='display: inline-block; background: #16a34a; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: bold;'>Visit Homepage</a>
         </div>";
     } catch (\Throwable $e) {

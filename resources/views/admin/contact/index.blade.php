@@ -274,6 +274,7 @@
                     </button>
                 </div>
 
+                <input type="hidden" name="contact_persons_submitted" value="1">
                 <div id="persons-container" style="display: flex; flex-direction: column; gap: 12px;">
                     @foreach($previewPersons as $idx => $p)
                         <div class="person-item-row">

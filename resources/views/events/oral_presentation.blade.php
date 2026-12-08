@@ -177,72 +177,90 @@
         <!-- Formatting Card -->
         <div class="formatting-card">
             <h4 style="margin: 0 0 10px; font-weight: 700; color: #0f172a; font-size: 1.05rem;">
-                <i class="fa-solid fa-sliders" style="color: #00A896; margin-right: 6px;"></i> Document Formatting Specifications
+                <i class="fa-solid fa-sliders" style="color: #00A896; margin-right: 6px;"></i> {{ $oralSettings['oral_fmt_heading'] ?? 'Document Formatting Specifications' }}
             </h4>
             <div class="formatting-grid">
                 <div class="fmt-item">
-                    <strong>Title Format</strong>
-                    Times New Roman, 14 pt, Bold, Centered
+                    <strong>{{ $oralSettings['oral_fmt_title_label'] ?? 'Title Format' }}</strong>
+                    {{ $oralSettings['oral_fmt_title_val'] ?? 'Times New Roman, 14 pt, Bold, Centered' }}
                 </div>
                 <div class="fmt-item">
-                    <strong>Authors & Affiliations</strong>
-                    Times New Roman, 12 pt, Italic, Centered
+                    <strong>{{ $oralSettings['oral_fmt_authors_label'] ?? 'Authors & Affiliations' }}</strong>
+                    {{ $oralSettings['oral_fmt_authors_val'] ?? 'Times New Roman, 12 pt, Italic, Centered' }}
                 </div>
                 <div class="fmt-item">
-                    <strong>Body Text</strong>
-                    Times New Roman, 12 pt, Justified
+                    <strong>{{ $oralSettings['oral_fmt_body_label'] ?? 'Body Text' }}</strong>
+                    {{ $oralSettings['oral_fmt_body_val'] ?? 'Times New Roman, 12 pt, Justified' }}
                 </div>
                 <div class="fmt-item">
-                    <strong>Line Spacing</strong>
-                    1.5 Line Spacing
+                    <strong>{{ $oralSettings['oral_fmt_spacing_label'] ?? 'Line Spacing' }}</strong>
+                    {{ $oralSettings['oral_fmt_spacing_val'] ?? '1.5 Line Spacing' }}
                 </div>
             </div>
         </div>
 
         <!-- Oral Presentation Guidelines -->
         <div class="section-title">
-            <i class="fa-solid fa-microphone" style="color: #00A896;"></i> Oral Presentation Guidelines
+            <i class="fa-solid fa-microphone" style="color: #00A896;"></i> {{ $oralSettings['oral_guide_heading'] ?? 'Oral Presentation Guidelines' }}
         </div>
 
         <!-- Quick Specs Cards -->
         <div class="spec-grid">
             <div class="spec-card">
-                <h4><i class="fa-solid fa-clock" style="color: #00A896;"></i> Time & Presentation Slot</h4>
-                <p><strong>10 minutes presentation + 5 minutes Q&A</strong>.<br>Arrive 15 mins early to load slides with tech team.</p>
+                <h4><i class="fa-solid fa-clock" style="color: #00A896;"></i> {{ $oralSettings['oral_slot_title'] ?? 'Time & Presentation Slot' }}</h4>
+                <p>{!! nl2br(e($oralSettings['oral_slot_desc'] ?? "10 minutes presentation + 5 minutes Q&A.\nArrive 15 mins early to load slides with tech team.")) !!}</p>
             </div>
             <div class="spec-card">
-                <h4><i class="fa-solid fa-file-powerpoint" style="color: #00A896;"></i> Slide Format & Length</h4>
-                <p>PowerPoint or PDF (16:9 ratio). Max <strong>10–12 slides</strong> for a 10-minute talk (1 slide/min).</p>
+                <h4><i class="fa-solid fa-file-powerpoint" style="color: #00A896;"></i> {{ $oralSettings['oral_slide_title'] ?? 'Slide Format & Length' }}</h4>
+                <p>{!! nl2br(e($oralSettings['oral_slide_desc'] ?? 'PowerPoint or PDF (16:9 ratio). Max 10–12 slides for a 10-minute talk (1 slide/min).')) !!}</p>
             </div>
             <div class="spec-card">
-                <h4><i class="fa-solid fa-font" style="color: #00A896;"></i> Slide Design</h4>
-                <p>Minimum <strong>24 pt font</strong>. One key message per slide. Use high-contrast colors & clear charts.</p>
+                <h4><i class="fa-solid fa-font" style="color: #00A896;"></i> {{ $oralSettings['oral_design_title'] ?? 'Slide Design' }}</h4>
+                <p>{!! nl2br(e($oralSettings['oral_design_desc'] ?? 'Minimum 24 pt font. One key message per slide. Use high-contrast colors & clear charts.')) !!}</p>
             </div>
         </div>
+
+        @php
+            $defaultDelivery = [
+                'Do not read directly from slides or a script.',
+                'Speak clearly at a steady pace and rehearse beforehand.',
+                'Session chairs will signal at 2 mins remaining; presentations exceeding time limits will be stopped.',
+                'No promotional material unrelated to the topic.',
+            ];
+            $deliveryItems = !empty($oralSettings['oral_delivery_items']) ? json_decode($oralSettings['oral_delivery_items'], true) : $defaultDelivery;
+            if (!is_array($deliveryItems) || empty($deliveryItems)) $deliveryItems = $defaultDelivery;
+
+            $defaultConduct = [
+                'Presentations must be delivered in English.',
+                'Include title, author name, affiliation & conflict-of-interest disclosure on slides 1 & 2.',
+                'Add a final "Key Takeaways" slide with contact details.',
+                'Be respectful in Q&A and acknowledge funding sources & co-authors.',
+            ];
+            $conductItems = !empty($oralSettings['oral_conduct_items']) ? json_decode($oralSettings['oral_conduct_items'], true) : $defaultConduct;
+            if (!is_array($conductItems) || empty($conductItems)) $conductItems = $defaultConduct;
+        @endphp
 
         <!-- Delivery & Conduct Rules -->
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px; margin-top: 25px;">
             <div style="background: #f8fafc; padding: 25px; border-radius: 12px; border: 1px solid #e2e8f0;">
                 <h4 style="color: #0f172a; font-weight: 700; margin-bottom: 12px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
-                    <i class="fa-solid fa-comments" style="color: #00A896;"></i> Presentation Delivery
+                    <i class="fa-solid fa-comments" style="color: #00A896;"></i> {{ $oralSettings['oral_delivery_title'] ?? 'Presentation Delivery' }}
                 </h4>
                 <ul class="guideline-list" style="margin: 0;">
-                    <li><i class="fa-solid fa-check" style="font-size: 0.9rem;"></i> Do not read directly from slides or a script.</li>
-                    <li><i class="fa-solid fa-check" style="font-size: 0.9rem;"></i> Speak clearly at a steady pace and rehearse beforehand.</li>
-                    <li><i class="fa-solid fa-check" style="font-size: 0.9rem;"></i> Session chairs will signal at 2 mins remaining; presentations exceeding time limits will be stopped.</li>
-                    <li><i class="fa-solid fa-check" style="font-size: 0.9rem;"></i> No promotional material unrelated to the topic.</li>
+                    @foreach($deliveryItems as $dItem)
+                        <li><i class="fa-solid fa-check" style="font-size: 0.9rem;"></i> {{ $dItem }}</li>
+                    @endforeach
                 </ul>
             </div>
 
             <div style="background: #f8fafc; padding: 25px; border-radius: 12px; border: 1px solid #e2e8f0;">
                 <h4 style="color: #0f172a; font-weight: 700; margin-bottom: 12px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
-                    <i class="fa-solid fa-earth-americas" style="color: #00A896;"></i> Language & Conduct
+                    <i class="fa-solid fa-earth-americas" style="color: #00A896;"></i> {{ $oralSettings['oral_conduct_title'] ?? 'Language & Conduct' }}
                 </h4>
                 <ul class="guideline-list" style="margin: 0;">
-                    <li><i class="fa-solid fa-check" style="font-size: 0.9rem;"></i> Presentations must be delivered in English.</li>
-                    <li><i class="fa-solid fa-check" style="font-size: 0.9rem;"></i> Include title, author name, affiliation & conflict-of-interest disclosure on slides 1 & 2.</li>
-                    <li><i class="fa-solid fa-check" style="font-size: 0.9rem;"></i> Add a final "Key Takeaways" slide with contact details.</li>
-                    <li><i class="fa-solid fa-check" style="font-size: 0.9rem;"></i> Be respectful in Q&A and acknowledge funding sources & co-authors.</li>
+                    @foreach($conductItems as $cItem)
+                        <li><i class="fa-solid fa-check" style="font-size: 0.9rem;"></i> {{ $cItem }}</li>
+                    @endforeach
                 </ul>
             </div>
         </div>

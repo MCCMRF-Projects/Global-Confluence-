@@ -12,6 +12,11 @@ class PartnerLogoSeeder extends Seeder
         // Remove old invalid test entries
         PartnerLogo::whereIn('name', ['---', '77', 'test', 'Test'])->delete();
 
+        // Only populate initial partner logos if none exist yet (never overwrite dynamic admin uploads)
+        if (PartnerLogo::count() > 0) {
+            return;
+        }
+
         $defaultLogos = [
             [
                 'name' => 'Microbiologists Society, India',

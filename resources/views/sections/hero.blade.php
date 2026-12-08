@@ -5,20 +5,22 @@
         <!-- Collaboration Header -->
         <div class="hero-collab" style="margin-bottom: 16px;">
             <div style="font-family: 'Georgia', serif; font-size: clamp(1.8rem, 3.5vw, 2.4rem); font-weight: 800; color: var(--navy-dark); line-height: 1.1;">
-                {{ $settings['hero_institution'] ?? 'Madras Christian College' }}
-            </div>
-            <div style="font-size: 1.1rem; color: var(--text-body); font-weight: 500; margin-top: 4px; letter-spacing: 0.5px;">
-                {{ $settings['hero_institution_type'] ?? 'Autonomous' }}
+                {{ $settings['hero_institution'] ?? 'Madras Christian College' }} <span style="font-size: 0.72em; font-weight: 700;">({{ $settings['hero_institution_type'] ?? 'Autonomous' }})</span>
             </div>
             <div style="font-size: 0.95rem; color: var(--text-body); margin-top: 4px;">
-                {{ $settings['hero_institution_address'] ?? 'Madras Christian College, Tambaram, Chennai' }}
+                {{ $settings['hero_institution_address'] ?? 'Tambaram East, Chennai – 600059, Tamil Nadu, India' }}
             </div>
         </div>
 
-        <!-- Action Connector -->
-        <div style="margin-bottom: 16px; font-size: 0.9rem; font-weight: 700; color: var(--teal-accent); text-transform: lowercase; letter-spacing: 1px; display: flex; align-items: center; gap: 8px;">
-            <span style="width: 24px; height: 2px; background: var(--teal-accent); display: inline-block;"></span>
-            {{ $settings['hero_pre_title'] ?? 'organizes' }}
+        <!-- Sponsor & Action Connector -->
+        <div style="margin-bottom: 16px; line-height: 1.45;">
+            <div style="font-size: 0.96rem; font-weight: 700; color: var(--navy-dark);">
+                {!! nl2br(e($settings['hero_sponsor_text'] ?? "Anusandhan National Research Foundation (ANRF) &\nCouncil of Scientific & Industrial Research (CSIR- INDIA)")) !!}
+            </div>
+            <div style="margin-top: 6px; font-size: 0.9rem; font-weight: 700; color: var(--teal-accent); letter-spacing: 0.8px; display: flex; align-items: center; gap: 8px;">
+                <span style="width: 24px; height: 2px; background: var(--teal-accent); display: inline-block;"></span>
+                {{ $settings['hero_pre_title'] ?? 'Sponsored' }}
+            </div>
         </div>
 
         <!-- Main Title -->
@@ -45,7 +47,7 @@
         <!-- Organizers (Departments) -->
         <div class="hero-organizers" style="margin-bottom: 28px; line-height: 1.5;">
             <div style="font-size: 0.8rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 4px;">
-                BY
+                {{ $settings['hero_by_label'] ?? 'BY' }}
             </div>
             @if(isset($organizers) && count($organizers) > 0)
                 @foreach($organizers as $org)
@@ -64,19 +66,41 @@
         </div>
 
         <!-- Call to Action -->
+        @php
+            $heroButtons = isset($settings['hero_buttons_json'])
+                ? (json_decode($settings['hero_buttons_json'], true) ?: [])
+                : null;
+            if ($heroButtons === null) {
+                $heroButtons = [];
+                if (($settings['hero_btn1_show'] ?? '1') != '0') {
+                    $heroButtons[] = [
+                        'text' => !empty($settings['hero_btn1_text']) ? $settings['hero_btn1_text'] : 'REGISTER NOW',
+                        'link' => !empty($settings['hero_btn1_link']) ? $settings['hero_btn1_link'] : '/registration',
+                        'style' => 'navy',
+                    ];
+                }
+                if (($settings['hero_btn2_show'] ?? '1') != '0') {
+                    $heroButtons[] = [
+                        'text' => !empty($settings['hero_btn2_text']) ? $settings['hero_btn2_text'] : 'Innov Pitch/ Hackathon',
+                        'link' => !empty($settings['hero_btn2_link']) ? $settings['hero_btn2_link'] : '/events/hackathon',
+                        'style' => 'green',
+                    ];
+                }
+            }
+        @endphp
+        @if(!empty($heroButtons))
         <div class="hero-actions" style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
-            @if(($settings['hero_btn1_show'] ?? '1') != '0')
-                <a href="{{ !empty($settings['hero_btn1_link']) ? url($settings['hero_btn1_link']) : route('registration') }}" class="btn btn-navy">
-                    {{ !empty($settings['hero_btn1_text']) ? $settings['hero_btn1_text'] : 'REGISTER NOW' }}
+            @foreach($heroButtons as $hBtn)
+                @php
+                    $isGreen = ($hBtn['style'] ?? 'navy') === 'green';
+                    $href = !empty($hBtn['link']) ? (str_starts_with($hBtn['link'], 'http') ? $hBtn['link'] : url($hBtn['link'])) : '#';
+                @endphp
+                <a href="{{ $href }}" class="btn {{ $isGreen ? 'btn-green' : 'btn-navy' }}" style="{{ $isGreen ? 'box-shadow: 0 4px 15px rgba(0, 168, 150, 0.3); display: inline-flex; align-items: center; gap: 8px;' : '' }}">
+                    {{ $hBtn['text'] ?? 'Button' }} @if($isGreen)<i class="fa-solid fa-arrow-right"></i>@endif
                 </a>
-            @endif
-
-            @if(($settings['hero_btn2_show'] ?? '1') != '0')
-                <a href="{{ !empty($settings['hero_btn2_link']) ? url($settings['hero_btn2_link']) : route('awards') }}" class="btn btn-green" style="box-shadow: 0 4px 15px rgba(0, 168, 150, 0.3); display: inline-flex; align-items: center; gap: 8px;">
-                    {{ !empty($settings['hero_btn2_text']) ? $settings['hero_btn2_text'] : 'APPLY FOR AWARDS' }} <i class="fa-solid fa-arrow-right"></i>
-                </a>
-            @endif
+            @endforeach
         </div>
+        @endif
 </section>
 
 <!-- Partner & Accreditation Logos Strip (Below Hero) -->

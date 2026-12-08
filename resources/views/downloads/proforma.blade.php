@@ -19,10 +19,10 @@ th, td { padding: 8px; text-align: left; }
     <h3>Chennai</h3>
     <h2>GLOBAL ONE HEALTH CONFLUENCE 2026</h2>
     <p>Organized by<br>Department of Microbiology<br>&<br>Department of Chemistry (SFS)</p>
-    <h2>Faculty Award for Excellence in One Health Research</h2>
+    <h2>Faculty Prize for Excellence in One Health Research</h2>
 </div>
 
-<p>The Faculty Award for Excellence in One Health Research aims to assess and recognize a faculty member for their dedicated interdisciplinary research that encompasses human, animal, and environmental health, along with their interconnections. This award also considers the impact of their research, collaboration efforts, innovation, funding secured, publications, mentorship of students, and overall relevance to society.</p>
+<p>The Faculty Prize for Excellence in One Health Research aims to assess and recognize a faculty member for their dedicated interdisciplinary research that encompasses human, animal, and environmental health, along with their interconnections. This prize also considers the impact of their research, collaboration efforts, innovation, funding secured, publications, mentorship of students, and overall relevance to society.</p>
 
 <h3 style="text-decoration: underline;">PROFORMA FOR NOMINATION</h3>
 
@@ -216,14 +216,14 @@ Indicate compliance with relevant:<br>
 ☐ Biodiversity/access and benefit-sharing requirements, where applicable</p>
 
 <p class="section-title">PART M – RESEARCH RECOGNITION</p>
-<p><strong>14. Awards, Fellowships and Recognition</strong></p>
+<p><strong>14. Prizes, Fellowships and Recognition</strong></p>
 <table>
-    <tr><th>Sl. No.</th><th>Award / Fellowship / Honour</th><th>Awarding Organization</th><th>Year</th><th>National / International</th></tr>
+    <tr><th>Sl. No.</th><th>Prize / Fellowship / Honour</th><th>Awarding Organization</th><th>Year</th><th>National / International</th></tr>
     <tr><td></td><td></td><td></td><td></td><td></td></tr>
     <tr><td></td><td></td><td></td><td></td><td></td></tr>
     <tr><td></td><td></td><td></td><td></td><td></td></tr>
 </table>
-<p>Include: Government organization awards, Research awards, Fellowships, Best paper awards, National/international recognition, Editorial positions, Reviewer roles, Professional society recognition, Recognition awards from NGOs.</p>
+<p>Include: Government organization prizes, Research prizes, Fellowships, Best paper prizes, National/international recognition, Editorial positions, Reviewer roles, Professional society recognition, Recognition prizes from NGOs.</p>
 
 <p class="section-title">PART N – KNOWLEDGE CREATION AND INTELLECTUAL PROPERTY</p>
 <p><strong>15. A. Intellectual Property</strong></p>
@@ -275,7 +275,7 @@ Key areas to address: Originality, Interdisciplinarity, Scientific contribution,
 ☐ Grant details<br>
 ☐ Patents / IP documents<br>
 ☐ Citation / bibliometric evidence<br>
-☐ Awards and recognitions<br>
+☐ Prizes and recognitions<br>
 ☐ Ph.D. supervision details<br>
 ☐ Collaboration / MoU documents<br>
 ☐ Technology transfer documents<br>

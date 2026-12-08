@@ -133,7 +133,7 @@
                     </div>
                     <div style="background: #f8fafc; border-left: 4px solid #00A896; border-radius: 8px; padding: 15px;">
                         <h4 style="color: #0f172a; font-size: 0.95rem; font-weight: 700; margin: 0 0 4px 0;"><i class="fa-solid fa-award" style="color: #00A896;"></i> Cash Prizes & Incubation</h4>
-                        <p style="color: #475569; font-size: 0.85rem; margin: 0;">{{ $settings['hackathon_spec_prizes'] ?? 'Cash Awards + Fast-track Incubation Support' }}</p>
+                        <p style="color: #475569; font-size: 0.85rem; margin: 0;">{{ $settings['hackathon_spec_prizes'] ?? 'Cash Prizes + Fast-track Incubation Support' }}</p>
                     </div>
                 </div>
 
@@ -206,7 +206,7 @@
                     </div>
                     <div>
                         <label class="form-label">Prizes & Recognition</label>
-                        <input type="text" name="hackathon_spec_prizes" value="{{ $settings['hackathon_spec_prizes'] ?? 'Cash Awards + Fast-track Incubation Support' }}" class="form-input">
+                        <input type="text" name="hackathon_spec_prizes" value="{{ $settings['hackathon_spec_prizes'] ?? 'Cash Prizes + Fast-track Incubation Support' }}" class="form-input">
                     </div>
                 </div>
             </div>
@@ -223,6 +223,11 @@
                     <button type="button" onclick="addHackathonTrackRow()" style="background: #e6fffa; color: #0d9488; border: 1.5px solid #99f6e4; padding: 9px 18px; border-radius: 8px; font-weight: 700; font-size: 0.88rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
                         <i class="fa-solid fa-plus"></i> Add Problem Track
                     </button>
+                </div>
+
+                <div style="margin-bottom: 16px;">
+                    <label class="form-label">Registration Button Label (Shown when an item is a URL)</label>
+                    <input type="text" name="hackathon_cta_label" value="{{ $settings['hackathon_cta_label'] ?? 'Register for Hackathon' }}" class="form-input">
                 </div>
 
                 <div id="hackathon-guidelines-container" style="display: flex; flex-direction: column; gap: 10px;">

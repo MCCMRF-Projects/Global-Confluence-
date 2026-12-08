@@ -47,10 +47,9 @@ class PaperSubmissionController extends Controller
             $file = $request->file('abstract_file');
             $originalName = $file->getClientOriginalName();
             $destDir = storage_path('app/public/abstracts');
-            if (!file_exists($destDir)) {
-                @mkdir($destDir, 0777, true);
+            if (!is_dir($destDir)) {
+                @mkdir($destDir, 0755, true);
             }
-            @chmod($destDir, 0777);
             $path = $file->storeAs('abstracts', time() . '_' . $originalName, 'public');
             $absolutePath = storage_path('app/public/' . $path);
 

@@ -22,6 +22,7 @@
     @php
         $currentLogoHeight = (int)(\App\Models\SiteSetting::where('key', 'partner_strip_logo_height')->value('value') ?? 95);
         $currentLogoSpeed = (int)(\App\Models\SiteSetting::where('key', 'partner_strip_speed')->value('value') ?? 40);
+        $partnerSettings = \App\Models\SiteSetting::pluck('value', 'key')->toArray();
     @endphp
 
     <style>
@@ -64,7 +65,7 @@
 
     <!-- Logo Size & Scroll Speed Controller Card -->
     <div class="card" style="background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; padding: 24px 28px; margin-bottom: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.03);">
-        <form action="{{ route('admin.settings.update') }}" method="POST" style="margin: 0;">
+        <form action="{{ route('admin.partner_logos.settings') }}" method="POST" enctype="multipart/form-data" style="margin: 0;">
             @csrf
             
             <!-- Row 1: Logo Size Slider -->
@@ -158,6 +159,187 @@
                     <span id="speedSaveStatusBadge" style="font-size: 0.82rem; font-weight: 700; color: #16a34a; min-width: 75px;"></span>
                     <button type="submit" style="background: linear-gradient(135deg, #0284c7, #0369a1); color: #ffffff; border: none; padding: 11px 22px; border-radius: 10px; font-weight: 700; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25); transition: all 0.2s ease;">
                         <i class="fa-solid fa-floppy-disk"></i> Save Speed
+                    </button>
+                </div>
+            </div>
+
+            <!-- Divider -->
+            <div style="width: 100%; height: 1px; background: #e2e8f0; margin: 22px 0;"></div>
+
+            <!-- Row 3: Strip Badge & Funding/Knowledge Partners Page Settings -->
+            <div>
+                <h3 style="margin: 0 0 14px 0; font-size: 1.15rem; font-weight: 800; color: #0a192f; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-award" style="color: #00a896;"></i> Strip Badge &amp; Funding / Knowledge Partners Page
+                </h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+                    <div>
+                        <label style="display:block; font-size:0.84rem; font-weight:700; color:#475569; margin-bottom:6px;">Home Strip Badge Text</label>
+                        <input type="text" name="partner_strip_badge_text" value="{{ $partnerSettings['partner_strip_badge_text'] ?? 'OUR PARTNERS/SPONSORS' }}" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:0.84rem; font-weight:700; color:#475569; margin-bottom:6px;">Partners Page Banner Title</label>
+                        <input type="text" name="funding_page_title" value="{{ $partnerSettings['funding_page_title'] ?? 'OUR PARTNERS' }}" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:0.84rem; font-weight:700; color:#475569; margin-bottom:6px;">Partners Page Subtitle</label>
+                        <input type="text" name="funding_page_sub" value="{{ $partnerSettings['funding_page_sub'] ?? 'Global One Health Confluence 2026 | Madras Christian College' }}" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:0.84rem; font-weight:700; color:#475569; margin-bottom:6px;">Funding Section Badge</label>
+                        <input type="text" name="funding_sec_badge" value="{{ $partnerSettings['funding_sec_badge'] ?? 'Sponsored By' }}" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:0.84rem; font-weight:700; color:#475569; margin-bottom:6px;">Funding Section Title</label>
+                        <input type="text" name="funding_sec_title" value="{{ $partnerSettings['funding_sec_title'] ?? 'Funding Partners' }}" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:0.84rem; font-weight:700; color:#475569; margin-bottom:6px;">Knowledge Section Badge</label>
+                        <input type="text" name="knowledge_sec_badge" value="{{ $partnerSettings['knowledge_sec_badge'] ?? 'Collaborating Institutions' }}" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:0.84rem; font-weight:700; color:#475569; margin-bottom:6px;">Knowledge Section Title</label>
+                        <input type="text" name="knowledge_sec_title" value="{{ $partnerSettings['knowledge_sec_title'] ?? 'Knowledge Partners' }}" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:0.84rem; font-weight:700; color:#475569; margin-bottom:6px;">Empty Section Notice</label>
+                        <input type="text" name="partner_empty_text" value="{{ $partnerSettings['partner_empty_text'] ?? 'Partner details will be updated soon.' }}" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;">
+                    </div>
+                </div>
+
+                @php
+                    $fundingPartnersList = !empty($partnerSettings['funding_partners_json'])
+                        ? (json_decode($partnerSettings['funding_partners_json'], true) ?: [])
+                        : [
+                            [
+                                'name' => $partnerSettings['funding_partner_1_name'] ?? 'Anusandhan National Research Foundation (ANRF)',
+                                'logo' => $partnerSettings['funding_partner_1_logo'] ?? 'images/anrf-logo.jpg',
+                            ],
+                            [
+                                'name' => $partnerSettings['funding_partner_2_name'] ?? 'Council of Scientific & Industrial Research (CSIR - India)',
+                                'logo' => $partnerSettings['funding_partner_2_logo'] ?? 'images/csir-logo.jpg',
+                            ],
+                        ];
+                @endphp
+                <div style="margin-top: 20px; padding-top: 16px; border-top: 1px dashed #cbd5e1;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+                        <h4 style="margin: 0; font-size: 0.98rem; font-weight: 800; color: #0f172a;">
+                            <i class="fa-solid fa-building-columns" style="color: #0284c7;"></i> Funding Partners List (Dynamic CRUD)
+                        </h4>
+                        <button type="button" onclick="addFundingPartnerRow()" style="background: #e0f2fe; color: #0369a1; border: 1.5px solid #bae6fd; padding: 7px 14px; border-radius: 8px; font-weight: 700; font-size: 0.84rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                            <i class="fa-solid fa-plus"></i> Add Funding Partner
+                        </button>
+                    </div>
+                    <input type="hidden" name="funding_partners_submitted" value="1">
+                    <div id="funding-partners-container" style="display: flex; flex-direction: column; gap: 12px;">
+                        @foreach($fundingPartnersList as $fp)
+                            <div class="funding-partner-row" style="display: grid; grid-template-columns: 85px 1fr 1fr auto; gap: 14px; align-items: center; background: #f8fafc; padding: 12px 14px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                                <div style="text-align: center;">
+                                    @if(!empty($fp['logo']))
+                                        <img src="{{ asset($fp['logo']) }}" style="max-height: 55px; max-width: 75px; object-fit: contain; background: #fff; padding: 4px; border-radius: 6px; border: 1px solid #cbd5e1;">
+                                    @else
+                                        <span style="font-size: 0.75rem; color: #94a3b8; font-weight: 700;">NO LOGO</span>
+                                    @endif
+                                    <input type="hidden" name="funding_partner_existing[]" value="{{ $fp['logo'] ?? '' }}">
+                                </div>
+                                <input type="text" name="funding_partner_names[]" value="{{ $fp['name'] ?? '' }}" placeholder="Funding Partner Name" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" required>
+                                <input type="file" name="funding_partner_files[]" accept="image/*" style="width:100%; padding:7px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; box-sizing:border-box;">
+                                <button type="button" onclick="this.closest('.funding-partner-row').remove()" style="background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; width: 38px; height: 38px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center;" title="Delete Funding Partner">
+                                    <i class="fa-regular fa-trash-can"></i>
+                                </button>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                @php
+                    $extraPartnerConfigs = [
+                        [
+                            'prefix' => 'events_partner',
+                            'title' => 'Events Partner List (Dynamic CRUD)',
+                            'icon' => 'fa-calendar-check',
+                            'badgeKey' => 'events_partner_sec_badge',
+                            'badgeDefault' => 'Event Collaborators',
+                            'titleKey' => 'events_partner_sec_title',
+                            'titleDefault' => 'Events Partner',
+                            'jsonKey' => 'events_partners_json',
+                        ],
+                        [
+                            'prefix' => 'tech_partner',
+                            'title' => 'Tech Partner List (Dynamic CRUD)',
+                            'icon' => 'fa-microchip',
+                            'badgeKey' => 'tech_partner_sec_badge',
+                            'badgeDefault' => 'Technology Collaborators',
+                            'titleKey' => 'tech_partner_sec_title',
+                            'titleDefault' => 'Tech Partner',
+                            'jsonKey' => 'tech_partners_json',
+                        ],
+                        [
+                            'prefix' => 'media_partner',
+                            'title' => 'Media Partner List (Dynamic CRUD)',
+                            'icon' => 'fa-bullhorn',
+                            'badgeKey' => 'media_partner_sec_badge',
+                            'badgeDefault' => 'Media & Outreach',
+                            'titleKey' => 'media_partner_sec_title',
+                            'titleDefault' => 'Media Partner',
+                            'jsonKey' => 'media_partners_json',
+                        ],
+                    ];
+                @endphp
+
+                @foreach($extraPartnerConfigs as $cfg)
+                    @php
+                        $epList = !empty($partnerSettings[$cfg['jsonKey']])
+                            ? (json_decode($partnerSettings[$cfg['jsonKey']], true) ?: [])
+                            : [];
+                    @endphp
+                    <div style="margin-top: 22px; padding-top: 18px; border-top: 1px dashed #cbd5e1;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+                            <h4 style="margin: 0; font-size: 0.98rem; font-weight: 800; color: #0f172a;">
+                                <i class="fa-solid {{ $cfg['icon'] }}" style="color: #00a896;"></i> {{ $cfg['title'] }}
+                            </h4>
+                            <button type="button" onclick="addDynamicPartnerRow('{{ $cfg['prefix'] }}')" style="background: #e6f7f5; color: #00796b; border: 1.5px solid #99f6e4; padding: 7px 14px; border-radius: 8px; font-weight: 700; font-size: 0.84rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                                <i class="fa-solid fa-plus"></i> Add {{ $cfg['titleDefault'] }}
+                            </button>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 12px;">
+                            <div>
+                                <label style="display:block; font-size:0.82rem; font-weight:700; color:#475569; margin-bottom:5px;">Section Badge</label>
+                                <input type="text" name="{{ $cfg['badgeKey'] }}" value="{{ $partnerSettings[$cfg['badgeKey']] ?? $cfg['badgeDefault'] }}" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;">
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:0.82rem; font-weight:700; color:#475569; margin-bottom:5px;">Section Heading</label>
+                                <input type="text" name="{{ $cfg['titleKey'] }}" value="{{ $partnerSettings[$cfg['titleKey']] ?? $cfg['titleDefault'] }}" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;">
+                            </div>
+                        </div>
+
+                        <input type="hidden" name="{{ $cfg['prefix'] }}_submitted" value="1">
+                        <div id="{{ $cfg['prefix'] }}-container" style="display: flex; flex-direction: column; gap: 10px;">
+                            @foreach($epList as $ep)
+                                <div class="dynamic-partner-row" style="display: grid; grid-template-columns: 80px 1fr 1fr 1fr auto; gap: 12px; align-items: center; background: #f8fafc; padding: 12px 14px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                                    <div style="text-align: center;">
+                                        @if(!empty($ep['logo']))
+                                            <img src="{{ asset($ep['logo']) }}" style="max-height: 50px; max-width: 70px; object-fit: contain; background: #fff; padding: 4px; border-radius: 6px; border: 1px solid #cbd5e1;">
+                                        @else
+                                            <span style="font-size: 0.72rem; color: #94a3b8; font-weight: 700;">NO LOGO</span>
+                                        @endif
+                                        <input type="hidden" name="{{ $cfg['prefix'] }}_existing[]" value="{{ $ep['logo'] ?? '' }}">
+                                    </div>
+                                    <input type="text" name="{{ $cfg['prefix'] }}_names[]" value="{{ $ep['name'] ?? '' }}" placeholder="Partner Name" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" required>
+                                    <input type="text" name="{{ $cfg['prefix'] }}_links[]" value="{{ $ep['link'] ?? '' }}" placeholder="Website URL (optional)" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;">
+                                    <input type="file" name="{{ $cfg['prefix'] }}_files[]" accept="image/*" style="width:100%; padding:7px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; box-sizing:border-box;">
+                                    <button type="button" onclick="this.closest('.dynamic-partner-row').remove()" style="background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; width: 38px; height: 38px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center;" title="Delete Partner">
+                                        <i class="fa-regular fa-trash-can"></i>
+                                    </button>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endforeach
+
+                <div style="text-align: right; margin-top: 16px;">
+                    <button type="submit" style="background: linear-gradient(135deg, #00a896, #028090); color: #ffffff; border: none; padding: 11px 24px; border-radius: 10px; font-weight: 700; font-size: 0.92rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
+                        <i class="fa-solid fa-floppy-disk"></i> Save Partner Page Settings
                     </button>
                 </div>
             </div>
@@ -415,6 +597,40 @@
             if (slider) slider.value = val;
             updateSpeedTrack(val);
             syncLogoSpeedSlider(val);
+        }
+
+        function addFundingPartnerRow() {
+            const container = document.getElementById('funding-partners-container');
+            const row = document.createElement('div');
+            row.className = 'funding-partner-row';
+            row.style.cssText = 'display: grid; grid-template-columns: 85px 1fr 1fr auto; gap: 14px; align-items: center; background: #f8fafc; padding: 12px 14px; border-radius: 10px; border: 1px solid #e2e8f0;';
+            row.innerHTML = `
+                <div style="text-align: center; font-size: 0.75rem; color: #94a3b8; font-weight: 700;">NEW LOGO<input type="hidden" name="funding_partner_existing[]" value=""></div>
+                <input type="text" name="funding_partner_names[]" placeholder="Funding Partner Name" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" required>
+                <input type="file" name="funding_partner_files[]" accept="image/*" style="width:100%; padding:7px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; box-sizing:border-box;" required>
+                <button type="button" onclick="this.closest('.funding-partner-row').remove()" style="background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; width: 38px; height: 38px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center;" title="Delete Funding Partner">
+                    <i class="fa-regular fa-trash-can"></i>
+                </button>
+            `;
+            container.appendChild(row);
+        }
+
+        function addDynamicPartnerRow(prefix) {
+            const container = document.getElementById(prefix + '-container');
+            if (!container) return;
+            const row = document.createElement('div');
+            row.className = 'dynamic-partner-row';
+            row.style.cssText = 'display: grid; grid-template-columns: 80px 1fr 1fr 1fr auto; gap: 12px; align-items: center; background: #f8fafc; padding: 12px 14px; border-radius: 10px; border: 1px solid #e2e8f0;';
+            row.innerHTML = `
+                <div style="text-align: center; font-size: 0.72rem; color: #94a3b8; font-weight: 700;">NEW LOGO<input type="hidden" name="${prefix}_existing[]" value=""></div>
+                <input type="text" name="${prefix}_names[]" placeholder="Partner Name" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;" required>
+                <input type="text" name="${prefix}_links[]" placeholder="Website URL (optional)" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px; box-sizing:border-box;">
+                <input type="file" name="${prefix}_files[]" accept="image/*" style="width:100%; padding:7px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; box-sizing:border-box;">
+                <button type="button" onclick="this.closest('.dynamic-partner-row').remove()" style="background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; width: 38px; height: 38px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center;" title="Delete Partner">
+                    <i class="fa-regular fa-trash-can"></i>
+                </button>
+            `;
+            container.appendChild(row);
         }
     </script>
 @endsection

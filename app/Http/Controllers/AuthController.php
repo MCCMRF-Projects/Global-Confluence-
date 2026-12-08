@@ -9,7 +9,8 @@ class AuthController extends Controller
 {
     public function showLoginForm()
     {
-        return view('auth.login');
+        $settings = \App\Models\SiteSetting::pluck('value', 'key')->toArray();
+        return view('auth.login', compact('settings'));
     }
 
     public function login(Request $request)
@@ -19,7 +20,7 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        if (Auth::attempt($credentials)) {
+        if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
 
             return redirect()->intended('/admin');

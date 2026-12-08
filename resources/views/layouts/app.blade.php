@@ -64,8 +64,11 @@
         <i class="fa-brands fa-whatsapp"></i>
     </a>
 
-    <!-- Floating QR Code Widget (Bottom Right) -->
-    @include('sections.floating-qr-widget')
+    <!-- Floating Partner Journals Widget -->
+    @include('sections.floating-journals-widget')
+
+    <!-- Floating IPA-Hack QR Scanner Widget -->
+    @include('sections.floating-ipa-qr-widget')
 
     @yield('scripts')
 </body>

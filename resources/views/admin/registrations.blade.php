@@ -38,6 +38,8 @@
                                 $regType = $reg->registration_type ?? ($formData['registration_type'] ?? 'Participation');
                                 $presType = $formData['presentation_event_type'] ?? null;
                                 $track = $formData['presentation_track'] ?? null;
+                                $distPrize = $formData['distinguished_prize'] ?? null;
+                                $prizeAppFile = $formData['prize_application_file'] ?? null;
                                 $abstractFile = $reg->abstract_file ?? ($formData['abstract_file'] ?? null);
                                 $idCardFile = $formData['id_card_file'] ?? null;
                                 $category = $reg->category_name ?? ($formData['category_name'] ?? 'Delegate');
@@ -78,9 +80,18 @@
                                                 • {{ $presType }}
                                             </div>
                                         @endif
+                                    @elseif($regType === 'Distinguished Prizes')
+                                        <span style="background: rgba(245, 158, 11, 0.18); color: #b45309; padding: 4px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 800; text-transform: uppercase; display: inline-block;">
+                                            Distinguished Prizes
+                                        </span>
+                                        @if($distPrize)
+                                            <div style="font-size: 0.82rem; color: #d97706; font-weight: 700; margin-top: 4px; max-width: 240px; white-space: normal; line-height: 1.35;">
+                                                • {{ $distPrize }}
+                                            </div>
+                                        @endif
                                     @else
                                         <span style="background: rgba(17, 35, 64, 0.08); color: var(--admin-sidebar); padding: 4px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; display: inline-block;">
-                                            Participation
+                                            {{ $regType }}
                                         </span>
                                     @endif
                                 </td>
@@ -102,12 +113,17 @@
                                                 Abstract
                                             </span>
                                         @endif
+                                        @if($prizeAppFile)
+                                            <span title="Prize Application Proforma Uploaded" style="background: rgba(245, 158, 11, 0.18); color: #b45309; padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; display: inline-block;">
+                                                Prize Form
+                                            </span>
+                                        @endif
                                         @if(!empty($formData['payment_receipt_file']))
                                             <span title="Payment Receipt Uploaded" style="background: #fef3c7; color: #b45309; padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; display: inline-block;">
                                                 Receipt
                                             </span>
                                         @endif
-                                        @if(!$idCardFile && !$abstractFile && empty($formData['payment_receipt_file']))
+                                        @if(!$idCardFile && !$abstractFile && !$prizeAppFile && empty($formData['payment_receipt_file']))
                                             <span style="color: #94a3b8; font-size: 0.8rem;">None</span>
                                         @endif
                                     </div>
@@ -217,10 +233,10 @@
                         <div class="crm-detail-value" id="m-type">-</div>
                     </div>
                     <div class="crm-detail-item">
-                        <div class="crm-detail-label">Presentation Event Type</div>
+                        <div class="crm-detail-label" id="m-pres-type-label">Presentation Event Type</div>
                         <div class="crm-detail-value" id="m-pres-type" style="font-weight: 700; color: #0284c7;">-</div>
                     </div>
-                    <div class="crm-detail-item crm-full-width">
+                    <div class="crm-detail-item crm-full-width" id="m-track-wrap">
                         <div class="crm-detail-label">Selected Conference Track</div>
                         <div class="crm-detail-value" id="m-track" style="font-size: 1rem; background: #f8fafc; padding: 10px 14px; border-radius: 8px; border: 1px solid #e2e8f0;">-</div>
                     </div>
@@ -245,6 +261,17 @@
                             <div id="m-document-actions"></div>
                         </div>
                         <div id="m-document-content" style="margin-top: 10px;">-</div>
+                    </div>
+
+                    <!-- 5B. Distinguished Prize Proforma Document Card -->
+                    <div id="m-prize-card" class="crm-detail-item crm-full-width" style="display: none; background: #fff7ed; padding: 22px 25px; border-radius: 12px; border: 1.5px solid #fed7aa; margin-top: 5px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+                            <div class="crm-detail-label" style="color: #c2410c; font-size: 0.95rem; margin: 0; display: flex; align-items: center; gap: 8px;">
+                                <i class="fa-solid fa-trophy" style="font-size: 1.1rem;"></i> Distinguished Prize Application Proforma
+                            </div>
+                            <div id="m-prize-actions"></div>
+                        </div>
+                        <div id="m-prize-content" style="margin-top: 10px;">-</div>
                     </div>
 
                     <!-- 6. Payment Receipt Card -->
@@ -409,16 +436,36 @@
                 const catName = reg.category_name || formData.category_name || 'Delegate';
                 document.getElementById('m-category').innerText = catName;
                 
-                // Registration & Presentation Type
+                // Registration & Presentation / Prize Type
                 const regType = reg.registration_type || formData.registration_type || 'Participation';
                 const presType = formData.presentation_event_type || 'N/A';
+                const distPrize = formData.distinguished_prize || 'N/A';
                 const track = formData.presentation_track || 'N/A';
-                
-                document.getElementById('m-type').innerHTML = `<span style="background: ${regType === 'Presentation' ? 'rgba(0, 168, 150, 0.15)' : 'rgba(17, 35, 64, 0.1)'}; color: ${regType === 'Presentation' ? '#006b5f' : 'var(--admin-sidebar)'}; padding: 5px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 800; text-transform: uppercase;">${regType}</span>`;
-                document.getElementById('m-badge-type').innerHTML = `<span style="background: ${regType === 'Presentation' ? '#00a896' : '#334155'}; color: #fff; padding: 4px 12px; border-radius: 15px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase;">${regType}</span>`;
-                
-                document.getElementById('m-pres-type').innerText = regType === 'Presentation' ? presType : 'N/A (Participation Only)';
-                document.getElementById('m-track').innerText = regType === 'Presentation' ? track : 'N/A';
+                const isPres = regType === 'Presentation';
+                const isPrize = regType === 'Distinguished Prizes';
+
+                const typeBg = isPres ? 'rgba(0, 168, 150, 0.15)' : (isPrize ? 'rgba(245, 158, 11, 0.18)' : 'rgba(17, 35, 64, 0.1)');
+                const typeColor = isPres ? '#006b5f' : (isPrize ? '#b45309' : 'var(--admin-sidebar)');
+                const badgeBg = isPres ? '#00a896' : (isPrize ? '#d97706' : '#334155');
+
+                document.getElementById('m-type').innerHTML = `<span style="background: ${typeBg}; color: ${typeColor}; padding: 5px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 800; text-transform: uppercase;">${regType}</span>`;
+                document.getElementById('m-badge-type').innerHTML = `<span style="background: ${badgeBg}; color: #fff; padding: 4px 12px; border-radius: 15px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase;">${regType}</span>`;
+
+                const presLabelEl = document.getElementById('m-pres-type-label');
+                const presValEl = document.getElementById('m-pres-type');
+                const trackWrapEl = document.getElementById('m-track-wrap');
+                if (isPrize) {
+                    if (presLabelEl) presLabelEl.innerText = 'Selected Distinguished Prize';
+                    presValEl.style.color = '#d97706';
+                    presValEl.innerText = distPrize;
+                    if (trackWrapEl) trackWrapEl.style.display = 'none';
+                } else {
+                    if (presLabelEl) presLabelEl.innerText = 'Presentation Event Type';
+                    presValEl.style.color = '#0284c7';
+                    presValEl.innerText = isPres ? presType : 'N/A (Participation Only)';
+                    if (trackWrapEl) trackWrapEl.style.display = 'block';
+                    document.getElementById('m-track').innerText = isPres ? track : 'N/A';
+                }
 
                 // Proof of Eligibility (ID Card)
                 const idCardFile = formData.id_card_file || reg.id_card_file;
@@ -507,6 +554,46 @@
                 } else {
                     document.getElementById('m-document-actions').innerHTML = '';
                     document.getElementById('m-document-content').innerHTML = '<span style="color: #94a3b8; font-size: 0.95rem;">No Abstract Document Uploaded</span>';
+                }
+
+                // Distinguished Prize Proforma Document
+                const prizeCardEl = document.getElementById('m-prize-card');
+                const prizeFile = formData.prize_application_file;
+                if (prizeCardEl) {
+                    if (isPrize || prizeFile) {
+                        prizeCardEl.style.display = 'block';
+                        if (prizeFile) {
+                            const cleanPrizePath = prizeFile.replace(/^public\//, '').replace(/^storage\//, '');
+                            const prizeFileUrl = '{{ url("storage-file") }}/' + encodeURI(cleanPrizePath);
+                            const isPrizePdf = cleanPrizePath.toLowerCase().endsWith('.pdf');
+                            const prizeOriginalName = formData.prize_application_original_name || cleanPrizePath.split('/').pop().replace(/^\d+_/, '');
+
+                            document.getElementById('m-prize-actions').innerHTML = `
+                                <div style="display: flex; gap: 8px;">
+                                    <a href="${prizeFileUrl}" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; background: #d97706; color: #fff; padding: 6px 14px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; text-decoration: none;">
+                                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Full View
+                                    </a>
+                                    <a href="${prizeFileUrl}" download="${prizeOriginalName}" style="display: inline-flex; align-items: center; gap: 6px; background: #ffedd5; color: #c2410c; padding: 6px 14px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; text-decoration: none;">
+                                        <i class="fa-solid fa-download"></i> Download Proforma
+                                    </a>
+                                </div>
+                            `;
+                            document.getElementById('m-prize-content').innerHTML = isPrizePdf
+                                ? `<iframe src="${prizeFileUrl}" style="width: 100%; height: 420px; border: 1px solid #fed7aa; border-radius: 8px; background: #fff;"></iframe>`
+                                : `<div style="padding: 25px; text-align: center; background: #fff; border-radius: 8px; border: 1px solid #fed7aa;">
+                                        <i class="fa-solid fa-file-word" style="font-size: 2.5rem; color: #d97706; margin-bottom: 8px; display: block;"></i>
+                                        <div style="font-weight: 700; font-size: 0.95rem; color: #1e293b;">${prizeOriginalName}</div>
+                                        <a href="${prizeFileUrl}" download="${prizeOriginalName}" style="display: inline-flex; align-items: center; gap: 6px; background: #d97706; color: #fff; padding: 7px 16px; border-radius: 6px; font-size: 0.85rem; font-weight: 700; text-decoration: none; margin-top: 10px;">
+                                            <i class="fa-solid fa-download"></i> Download Form
+                                        </a>
+                                   </div>`;
+                        } else {
+                            document.getElementById('m-prize-actions').innerHTML = '';
+                            document.getElementById('m-prize-content').innerHTML = '<span style="color: #9a3412; font-size: 0.95rem;">No Proforma Form Uploaded</span>';
+                        }
+                    } else {
+                        prizeCardEl.style.display = 'none';
+                    }
                 }
 
                 // Payment Receipt Document

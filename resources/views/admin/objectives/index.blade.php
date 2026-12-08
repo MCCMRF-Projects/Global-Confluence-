@@ -1,6 +1,6 @@
 @extends('layouts.admin_cms')
 
-@section('header_title', 'Conference Objectives & Strategic Framework Settings')
+@section('header_title', 'Our Participants Settings')
 
 @section('content')
 <style>
@@ -184,7 +184,7 @@
     }
 </style>
 
-<div class="page-title">Conference Objectives & Strategic Framework</div>
+<div class="page-title">Our Participants (Who Can Attend)</div>
 
 @if(session('success'))
     <div class="success-alert">
@@ -196,61 +196,12 @@
 <form method="POST" action="{{ route('admin.objectives.update') }}">
     @csrf
 
-    <!-- SECTION 1: CONFERENCE OBJECTIVES -->
-    <div class="config-card">
-        <div class="card-header">
-            <div class="card-title">
-                <i class="fa-solid fa-bullseye"></i>
-                1. Conference Objectives Cards
-            </div>
-            <button type="button" class="btn-add" onclick="addObjectiveItem()">
-                <i class="fa-solid fa-plus"></i> Add Objective Card
-            </button>
-        </div>
-
-        <div class="form-group">
-            <label class="form-label">Section Heading Title</label>
-            <input type="text" name="objectives_section_title" class="form-control" value="{{ $settings['objectives_section_title'] ?? 'Conference Objectives' }}">
-        </div>
-
-        <div id="objectives-wrapper">
-            @php $count = 0; @endphp
-            @for($i = 1; $i <= 20; $i++)
-                @if(isset($settings['obj_' . $i . '_title']))
-                @php $count++; @endphp
-                <div class="card-box-item objective-item">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                        <div class="badge-item"><i class="fa-solid fa-star"></i> Objective Card</div>
-                        <button type="button" class="btn-delete-item" onclick="this.closest('.card-box-item').remove()"><i class="fa-solid fa-trash"></i> Delete</button>
-                    </div>
-                    
-                    <div class="grid-2">
-                        <div class="form-group">
-                            <label class="form-label">Objective Title</label>
-                            <input type="text" name="obj_titles[]" class="form-control" value="{{ $settings['obj_' . $i . '_title'] }}">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">FontAwesome Icon Class</label>
-                            <input type="text" name="obj_icons[]" class="form-control" value="{{ $settings['obj_' . $i . '_icon'] ?? 'fa-solid fa-check' }}">
-                        </div>
-                    </div>
-
-                    <div class="form-group" style="margin-bottom: 0;">
-                        <label class="form-label">Objective Description</label>
-                        <textarea name="obj_descs[]" class="form-control" rows="2">{{ $settings['obj_' . $i . '_desc'] ?? '' }}</textarea>
-                    </div>
-                </div>
-                @endif
-            @endfor
-        </div>
-    </div>
-
-    <!-- SECTION 2: WHO CAN ATTEND (PARTICIPANTS) -->
+    <!-- WHO CAN ATTEND (PARTICIPANTS) -->
     <div class="config-card">
         <div class="card-header">
             <div class="card-title">
                 <i class="fa-solid fa-users"></i>
-                2. Who Can Attend (Our Participants)
+                Who Can Attend (Our Participants)
             </div>
             <button type="button" class="btn-add" onclick="addParticipantItem()">
                 <i class="fa-solid fa-plus"></i> Add Category Card
@@ -297,101 +248,6 @@
         </div>
     </div>
 
-    <!-- SECTION 3: KEY EXPECTED OUTCOMES -->
-    <div class="config-card">
-        <div class="card-header">
-            <div class="card-title">
-                <i class="fa-solid fa-chart-line"></i>
-                3. Key Expected Outcomes
-            </div>
-            <button type="button" class="btn-add" onclick="addOutcomeItem()">
-                <i class="fa-solid fa-plus"></i> Add Outcome Card
-            </button>
-        </div>
-
-        <div class="form-group">
-            <label class="form-label">Section Heading Title</label>
-            <input type="text" name="outcomes_title" class="form-control" value="{{ $settings['outcomes_title'] ?? 'Key Expected Outcomes' }}">
-        </div>
-
-        <div class="form-group">
-            <label class="form-label">Section Subtitle / Description</label>
-            <textarea name="outcomes_sub" class="form-control" rows="2">{{ $settings['outcomes_sub'] ?? 'Tangible impacts and key deliverables driving the Global One Health vision forward through innovation, policy, and education.' }}</textarea>
-        </div>
-
-        <div id="outcomes-wrapper">
-            @for($i = 1; $i <= 20; $i++)
-                @if(isset($settings['out_' . $i . '_title']))
-                <div class="card-box-item outcome-item">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                        <div class="badge-item"><i class="fa-solid fa-star"></i> Outcome Card</div>
-                        <button type="button" class="btn-delete-item" onclick="this.closest('.card-box-item').remove()"><i class="fa-solid fa-trash"></i> Delete</button>
-                    </div>
-                    <div class="grid-3">
-                        <div class="form-group" style="margin-bottom: 0;">
-                            <label class="form-label">Category Tag (e.g. Collaboration)</label>
-                            <input type="text" name="out_tags[]" class="form-control" value="{{ $settings['out_' . $i . '_tag'] ?? 'Outcome' }}">
-                        </div>
-                        <div class="form-group" style="margin-bottom: 0;">
-                            <label class="form-label">FontAwesome Icon Class</label>
-                            <input type="text" name="out_icons[]" class="form-control" value="{{ $settings['out_' . $i . '_icon'] ?? 'fa-solid fa-check' }}">
-                        </div>
-                        <div class="form-group" style="margin-bottom: 0; grid-column: span 3;">
-                            <label class="form-label">Outcome Description / Title</label>
-                            <input type="text" name="out_titles[]" class="form-control" value="{{ $settings['out_' . $i . '_title'] }}">
-                        </div>
-                    </div>
-                </div>
-                @endif
-            @endfor
-        </div>
-    </div>
-
-    <!-- SECTION 4: OUR JOURNEY TO IMPACT -->
-    <div class="config-card">
-        <div class="card-header">
-            <div class="card-title">
-                <i class="fa-solid fa-route"></i>
-                4. Our Journey to Impact (4-Step Pathway)
-            </div>
-            <button type="button" class="btn-add" onclick="addJourneyItem()">
-                <i class="fa-solid fa-plus"></i> Add Pathway Step
-            </button>
-        </div>
-
-        <div class="grid-2">
-            <div class="form-group">
-                <label class="form-label">Section Heading Title</label>
-                <input type="text" name="journey_title" class="form-control" value="{{ $settings['journey_title'] ?? 'Our Journey to Impact' }}">
-            </div>
-            <div class="form-group">
-                <label class="form-label">Section Subtitle / Description</label>
-                <input type="text" name="journey_sub" class="form-control" value="{{ $settings['journey_sub'] ?? 'A strategic 4-step pathway driving global collaboration into sustainable transformation.' }}">
-            </div>
-        </div>
-
-        <div id="journey-wrapper">
-            @for($i = 1; $i <= 20; $i++)
-                @if(isset($settings['journey_' . $i . '_title']))
-                <div class="card-box-item journey-item">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                        <div class="badge-item"><i class="fa-solid fa-route"></i> Step Card</div>
-                        <button type="button" class="btn-delete-item" onclick="this.closest('.card-box-item').remove()"><i class="fa-solid fa-trash"></i> Delete</button>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Step Title (e.g. CONNECT, SHARE, INNOVATE, IMPACT)</label>
-                        <input type="text" name="journey_titles[]" class="form-control" value="{{ $settings['journey_' . $i . '_title'] }}">
-                    </div>
-                    <div class="form-group" style="margin-bottom: 0;">
-                        <label class="form-label">Step Description</label>
-                        <textarea name="journey_descs[]" class="form-control" rows="2">{{ $settings['journey_' . $i . '_desc'] ?? '' }}</textarea>
-                    </div>
-                </div>
-                @endif
-            @endfor
-        </div>
-    </div>
-
     <!-- Sticky Save Button -->
     <div style="position: sticky; bottom: 20px; z-index: 100; text-align: right; background: rgba(255,255,255,0.9); padding: 15px; border-radius: 12px; box-shadow: 0 5px 25px rgba(0,0,0,0.1); backdrop-filter: blur(8px); border: 1px solid #e2e8f0;">
         <button type="submit" class="btn-save">
@@ -401,31 +257,6 @@
 </form>
 
 <script>
-function addObjectiveItem() {
-    const html = `
-    <div class="card-box-item objective-item">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-            <div class="badge-item"><i class="fa-solid fa-star"></i> New Objective Card</div>
-            <button type="button" class="btn-delete-item" onclick="this.closest('.card-box-item').remove()"><i class="fa-solid fa-trash"></i> Delete</button>
-        </div>
-        <div class="grid-2">
-            <div class="form-group">
-                <label class="form-label">Objective Title</label>
-                <input type="text" name="obj_titles[]" class="form-control" placeholder="Objective Title">
-            </div>
-            <div class="form-group">
-                <label class="form-label">FontAwesome Icon Class</label>
-                <input type="text" name="obj_icons[]" class="form-control" value="fa-solid fa-check" placeholder="fa-solid fa-globe">
-            </div>
-        </div>
-        <div class="form-group" style="margin-bottom: 0;">
-            <label class="form-label">Objective Description</label>
-            <textarea name="obj_descs[]" class="form-control" rows="2" placeholder="Description"></textarea>
-        </div>
-    </div>`;
-    document.getElementById('objectives-wrapper').insertAdjacentHTML('beforeend', html);
-}
-
 function addParticipantItem() {
     const html = `
     <div class="card-box-item participant-item">
@@ -445,50 +276,6 @@ function addParticipantItem() {
         </div>
     </div>`;
     document.getElementById('participants-wrapper').insertAdjacentHTML('beforeend', html);
-}
-
-function addOutcomeItem() {
-    const html = `
-    <div class="card-box-item outcome-item">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-            <div class="badge-item"><i class="fa-solid fa-star"></i> New Outcome Card</div>
-            <button type="button" class="btn-delete-item" onclick="this.closest('.card-box-item').remove()"><i class="fa-solid fa-trash"></i> Delete</button>
-        </div>
-        <div class="grid-3">
-            <div class="form-group" style="margin-bottom: 0;">
-                <label class="form-label">Category Tag</label>
-                <input type="text" name="out_tags[]" class="form-control" value="Outcome">
-            </div>
-            <div class="form-group" style="margin-bottom: 0;">
-                <label class="form-label">FontAwesome Icon Class</label>
-                <input type="text" name="out_icons[]" class="form-control" value="fa-solid fa-check">
-            </div>
-            <div class="form-group" style="margin-bottom: 0; grid-column: span 3;">
-                <label class="form-label">Outcome Description / Title</label>
-                <input type="text" name="out_titles[]" class="form-control" placeholder="Outcome Title">
-            </div>
-        </div>
-    </div>`;
-    document.getElementById('outcomes-wrapper').insertAdjacentHTML('beforeend', html);
-}
-
-function addJourneyItem() {
-    const html = `
-    <div class="card-box-item journey-item">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-            <div class="badge-item"><i class="fa-solid fa-route"></i> New Pathway Step</div>
-            <button type="button" class="btn-delete-item" onclick="this.closest('.card-box-item').remove()"><i class="fa-solid fa-trash"></i> Delete</button>
-        </div>
-        <div class="form-group">
-            <label class="form-label">Step Title</label>
-            <input type="text" name="journey_titles[]" class="form-control" placeholder="e.g. CONNECT">
-        </div>
-        <div class="form-group" style="margin-bottom: 0;">
-            <label class="form-label">Step Description</label>
-            <textarea name="journey_descs[]" class="form-control" rows="2" placeholder="Description"></textarea>
-        </div>
-    </div>`;
-    document.getElementById('journey-wrapper').insertAdjacentHTML('beforeend', html);
 }
 </script>
 @endsection

@@ -31,7 +31,7 @@
                 
                 <ul style="list-style: none; padding: 0; margin: 0;">
                     @php
-                        $usefulLinksStr = $settings['footer_useful_links'] ?? "Home | /\nTechnical Events | /tracks\nSpeakers | /speakers\nDistinguished Awards | /awards\nCommittee | /committee\nRegistrations | /#pricing";
+                        $usefulLinksStr = $settings['footer_useful_links'] ?? "Home | /\nTechnical Events | /tracks\nSpeakers | /speakers\nDistinguished Prizes | /awards\nCommittee | /committee\nRegistrations | /#pricing";
                         $usefulLinks = explode("\n", str_replace("\r", "", $usefulLinksStr));
                     @endphp
                     @foreach($usefulLinks as $link)

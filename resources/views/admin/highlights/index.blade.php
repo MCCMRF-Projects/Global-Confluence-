@@ -1,6 +1,6 @@
 @extends('layouts.admin_cms')
 
-@section('header_title', 'Conference Highlights & Scientific Publications Settings')
+@section('header_title', 'Conference Highlights Settings')
 
 @section('content')
 <style>
@@ -118,7 +118,7 @@
     }
 </style>
 
-<div class="page-title">Conference Highlights & Scientific Publications</div>
+<div class="page-title">Conference Highlights</div>
 
 @if(session('success'))
     <div class="success-alert">
@@ -127,7 +127,7 @@
     </div>
 @endif
 
-<form method="POST" action="{{ route('admin.about.update') }}">
+<form method="POST" action="{{ route('admin.highlights.update_settings') }}">
     @csrf
 
     <!-- Section Header Settings -->
@@ -147,38 +147,6 @@
                 <label class="form-label">Section Subtitle</label>
                 <input type="text" name="highlights_subtitle" class="form-control" value="{{ $settings['highlights_subtitle'] ?? 'Key features and interactive forums scheduled for the Global One Health Confluence 2026' }}">
             </div>
-        </div>
-    </div>
-
-    <!-- Scientific Publications Card -->
-    <div class="config-card">
-        <div class="card-header">
-            <div class="card-title">
-                <i class="fa-solid fa-book-journal-whills"></i>
-                Scientific Publications Box Configuration
-            </div>
-        </div>
-        <div class="grid-2">
-            <div class="form-group">
-                <label class="form-label">Box Heading Title</label>
-                <input type="text" name="pub_title" class="form-control" value="{{ $settings['pub_title'] ?? 'Scientific Publications' }}">
-            </div>
-            <div class="form-group">
-                <label class="form-label">Box Subtitle / Description</label>
-                <input type="text" name="pub_subtitle" class="form-control" value="{{ $settings['pub_subtitle'] ?? 'Selected peer-reviewed manuscripts will be considered for publication in:' }}">
-            </div>
-        </div>
-        <div class="form-group">
-            <label class="form-label">Publication Option 1</label>
-            <input type="text" name="pub_item_1" class="form-control" value="{{ $settings['pub_item_1'] ?? 'Scopus-indexed journals' }}">
-        </div>
-        <div class="form-group">
-            <label class="form-label">Publication Option 2</label>
-            <input type="text" name="pub_item_2" class="form-control" value="{{ $settings['pub_item_2'] ?? 'Edited ISBN conference proceedings' }}">
-        </div>
-        <div class="form-group">
-            <label class="form-label">Publication Option 3</label>
-            <input type="text" name="pub_item_3" class="form-control" value="{{ $settings['pub_item_3'] ?? 'Special issues with partnering international journals (subject to review)' }}">
         </div>
     </div>
 

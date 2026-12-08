@@ -1,11 +1,11 @@
 @extends('layouts.admin_cms')
 
-@section('header_title', 'Abstracts & Awards')
+@section('header_title', 'Abstracts & Prizes')
 
 @section('content')
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
-        <h2 style="color: var(--admin-sidebar); font-size: 1.5rem;">Abstracts & Awards Content</h2>
-        <p style="color: #64748b; font-size: 0.9rem;">Manage the content for the Abstract Submission Guidelines and Awards & Recognitions sections.</p>
+        <h2 style="color: var(--admin-sidebar); font-size: 1.5rem;">Abstracts & Prizes Content</h2>
+        <p style="color: #64748b; font-size: 0.9rem;">Manage the content for the Abstract Submission Guidelines and Prizes & Recognitions sections.</p>
     </div>
 
     @if(session('success'))
@@ -18,7 +18,7 @@
         @csrf
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 30px;">
             
-            @foreach(['abstract' => 'Abstract Submission Guidelines', 'awards' => 'Awards & Recognitions'] as $groupKey => $groupName)
+            @foreach(['abstract' => 'Abstract Submission Guidelines', 'awards' => 'Prizes & Recognitions'] as $groupKey => $groupName)
                 @if(isset($settings[$groupKey]))
                     <div class="card" style="margin-bottom: 0;">
                         <h3 style="color: var(--admin-sidebar); font-size: 1.2rem; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--admin-border);">{{ $groupName }}</h3>

@@ -121,7 +121,7 @@
         @endphp
 
         <h3 style="font-size: 1.35rem; font-weight: 700; color: #0f172a; margin-top: 35px; margin-bottom: 15px;">
-            Key Presentation Instructions:
+            {{ $posterSettings['poster_instructions_title'] ?? 'Key Presentation Instructions:' }}
         </h3>
 
         <ul class="guideline-list">

@@ -15,15 +15,20 @@
     $hasCustomPubItems = false;
     $customPubItems = [];
     for ($i = 1; $i <= 20; $i++) {
-        if (!empty($settings['pub_item_' . $i])) {
-            $customPubItems[] = $settings['pub_item_' . $i];
+        $textVal = trim((string) ($settings['pub_item_' . $i] ?? ''));
+        $linkVal = trim((string) ($settings['pub_item_' . $i . '_link'] ?? ''));
+        if ($textVal !== '' || $linkVal !== '') {
+            $customPubItems[] = [
+                'text' => $textVal,
+                'link' => $linkVal,
+            ];
             $hasCustomPubItems = true;
         }
     }
 
     $defaultPubItems = [
-        'All the Presentation will be published as a conference proceedings in ISBN indexed book',
-        'Quality presentation will be peer reviewed and considered for further publication in selected Scopus/ WoS indexed journals'
+        ['text' => 'All the Presentation will be published as a conference proceedings in ISBN indexed book', 'link' => ''],
+        ['text' => 'Quality presentation will be peer reviewed and considered for further publication in selected Scopus/ WoS indexed journals', 'link' => ''],
     ];
 
     $displayItems = $hasCustomPubItems ? $customPubItems : $defaultPubItems;
@@ -116,6 +121,36 @@
         font-weight: 500;
     }
 
+    .pub-item-title-link {
+        color: #0f172a;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.2s ease;
+    }
+
+    .pub-item-title-link:hover {
+        color: #00A896;
+    }
+
+    .pub-item-url-wrap {
+        margin-top: 3px;
+    }
+
+    .pub-item-url {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #00A896;
+        font-size: 0.88rem;
+        font-weight: 600;
+        text-decoration: underline;
+        word-break: break-all;
+    }
+
+    .pub-item-url:hover {
+        color: #007f71;
+    }
+
     /* Announcement Box matching screenshot */
     .pub-announcement-box {
         background: #f0fdfa;
@@ -178,10 +213,35 @@
             <!-- Bullet Points List -->
             <div class="pub-list">
                 @foreach($displayItems as $item)
+                    @php
+                        $itemText = is_array($item) ? ($item['text'] ?? '') : $item;
+                        $itemLink = is_array($item) ? ($item['link'] ?? '') : '';
+                        if ($itemText !== '' && stripos($itemText, '<a ') === false && preg_match('/^https?:\/\/\S+$/i', $itemText) && $itemLink === '') {
+                            $itemLink = $itemText;
+                        } elseif ($itemText !== '' && stripos($itemText, '<a ') === false) {
+                            $itemText = preg_replace('/(https?:\/\/[^\s<]+)/i', '<a href="$1" target="_blank" rel="noopener noreferrer" class="pub-item-url">$1 <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.78em;"></i></a>', $itemText);
+                        }
+                    @endphp
                     <div class="pub-item">
                         <i class="fa-solid fa-circle-check pub-check-icon"></i>
                         <div class="pub-item-text">
-                            {!! $item !!}
+                            @if(!empty($itemLink))
+                                @if(!empty($itemText))
+                                    <div>
+                                        <a href="{{ $itemLink }}" target="_blank" rel="noopener noreferrer" class="pub-item-title-link">
+                                            {!! $itemText !!}
+                                        </a>
+                                    </div>
+                                @endif
+                                <div class="pub-item-url-wrap">
+                                    <a href="{{ $itemLink }}" target="_blank" rel="noopener noreferrer" class="pub-item-url">
+                                        <span>{{ $itemLink }}</span>
+                                        <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.78em; flex-shrink: 0;"></i>
+                                    </a>
+                                </div>
+                            @else
+                                {!! $itemText !!}
+                            @endif
                         </div>
                     </div>
                 @endforeach

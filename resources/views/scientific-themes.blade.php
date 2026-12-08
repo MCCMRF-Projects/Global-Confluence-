@@ -11,9 +11,9 @@
 @endphp
 
 <!-- Page Banner -->
-<div class="page-banner" style="background: linear-gradient(135deg, #0a192f 0%, #0f172a 50%, #112240 100%); padding: 65px 20px 60px; text-align: center; color: #fff; position: relative;">
+<div class="page-banner" style="background: linear-gradient(135deg, #0a192f 0%, #0f172a 50%, #112240 100%); padding: 44px 20px 40px; min-height: auto; text-align: center; color: #fff; position: relative;">
     <div class="page-banner-content" style="max-width: 900px; margin: 0 auto; position: relative; z-index: 5;">
-        <h1 style="text-transform: uppercase; font-size: 2.2rem; font-weight: 800; letter-spacing: 1.5px; color: #ffffff !important; margin: 0 0 12px 0; text-shadow: 0 2px 10px rgba(0,0,0,0.5);">
+        <h1 style="text-transform: uppercase; font-size: 2.2rem; font-weight: 800; letter-spacing: 1.5px; color: #ffffff !important; margin: 0 0 10px 0; text-shadow: 0 2px 10px rgba(0,0,0,0.5);">
             {{ $bannerTitle }}
         </h1>
         @if(!empty($bannerSubtitle))
@@ -25,7 +25,7 @@
 </div>
 
 <!-- Content Section -->
-<div style="padding: 40px 0;">
+<div style="padding: 16px 0 30px;">
     @include('sections.thrust-areas')
 </div>
 

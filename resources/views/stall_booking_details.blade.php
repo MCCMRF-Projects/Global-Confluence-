@@ -26,15 +26,17 @@
     $bannerTitle = $detailsSettings['stall_details_title'] ?? 'Stall Booking & Merchandise';
     $subtitle = $detailsSettings['stall_details_subtitle'] ?? 'Partnership Avenues, Tariff Details & Sponsorship Opportunities | Global One Health Confluence 2026';
 
-    // Strictly keep only 1 official conference brochure as requested
     $homeBrochures = [];
-    if (!empty($stallSettings['stall_home_brochures_json'])) {
-        $homeBrochures = json_decode($stallSettings['stall_home_brochures_json'], true) ?: [];
-    }
-    $homeBrochures = array_slice($homeBrochures, 0, 1);
-
-    if (empty($homeBrochures)) {
-        $homeBrochures = [];
+    if (!empty($detailsSettings['stall_details_flyers_json'])) {
+        $decoded = json_decode($detailsSettings['stall_details_flyers_json'], true);
+        if (is_array($decoded)) {
+            $homeBrochures = array_values(array_filter($decoded, fn($item) => !empty($item['image'])));
+        }
+    } elseif (!empty($stallSettings['stall_home_brochures_json'])) {
+        $decoded = json_decode($stallSettings['stall_home_brochures_json'], true);
+        if (is_array($decoded)) {
+            $homeBrochures = array_values(array_filter($decoded, fn($item) => !empty($item['image'])));
+        }
     }
 @endphp
 
@@ -150,29 +152,19 @@
 <div class="stall-details-wrapper">
     <div class="stall-details-container">
 
-        <!-- Official Conference Brochure (Master HD Quality) -->
+        <!-- Official Conference Brochures -->
         @forelse($homeBrochures as $index => $brochure)
             @php
-                $rawImg = $brochure['image'] ?? '';
-                if (empty($rawImg)) continue;
+                $rawImg = trim((string) ($brochure['image'] ?? ''));
+                if ($rawImg === '') continue;
                 if (str_starts_with($rawImg, 'http://')) {
                     $imgSrc = 'https://' . substr($rawImg, 7);
                 } elseif (str_starts_with($rawImg, 'https://')) {
                     $imgSrc = $rawImg;
                 } else {
-                    $cleanImg = ltrim($rawImg, '/');
-                    if (str_starts_with($cleanImg, 'storage/')) {
-                        $imgSrc = asset($cleanImg);
-                    } elseif (preg_match('/^\d+_/', basename($cleanImg)) || file_exists(storage_path('app/public/' . $cleanImg))) {
-                        $imgSrc = asset('storage/' . $cleanImg);
-                    } else {
-                        $imgSrc = asset($cleanImg);
-                    }
-                    if (!app()->environment('local') && str_starts_with($imgSrc, 'http://')) {
-                        $imgSrc = 'https://' . substr($imgSrc, 7);
-                    }
+                    $imgSrc = asset(ltrim($rawImg, '/'));
                 }
-                $bTitle = $brochure['title'] ?? 'Conference Brochure';
+                $bTitle = $brochure['title'] ?? 'Brochure ' . ($index + 1);
             @endphp
             <div class="details-brochure-card">
                 <!-- High Quality Brochure Image -->
@@ -180,7 +172,6 @@
                      alt="{{ $bTitle }}" 
                      class="details-brochure-img" 
                      loading="lazy" 
-                     onerror="if (!this.dataset.triedStorage && this.src.indexOf('/storage/') === -1) { this.dataset.triedStorage = '1'; this.src = this.src.replace('/images/', '/storage/images/'); }"
                      onclick="openLightboxModal('{{ $imgSrc }}', '{{ addslashes($bTitle) }}')" 
                      title="Click to open Full Resolution Zoom">
 
@@ -195,10 +186,8 @@
                 </div>
             </div>
         @empty
-            <div style="text-align: center; padding: 60px 20px; background: #ffffff; border-radius: 16px; border: 1.5px dashed #cbd5e1; color: #64748b; margin-bottom: 30px;">
-                <i class="fa-regular fa-file-image" style="font-size: 3rem; color: #94a3b8; margin-bottom: 15px; display: block;"></i>
-                <h3 style="font-size: 1.25rem; font-weight: 700; color: #0f172a; margin-bottom: 8px;">Brochure Details Coming Soon</h3>
-                <p style="margin: 0; font-size: 0.95rem;">New conference brochures will be updated here shortly.</p>
+            <div style="background: #ffffff; border-radius: 18px; border: 1px solid #e2e8f0; padding: 45px 24px; text-align: center; color: #64748b;">
+                {{ $detailsSettings['stall_details_empty_text'] ?? 'Conference brochures will be updated soon.' }}
             </div>
         @endforelse
 

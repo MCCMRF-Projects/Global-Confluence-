@@ -12,7 +12,7 @@
     $mainContent = $hackathonSettings['hackathon_main_content'] ?? 'Join multidisciplinary teams of engineers, healthcare professionals, data scientists, and developers to build rapid digital and hardware solutions for One Health surveillance, pandemic preparedness, antimicrobial resistance tracking, and environmental monitoring.';
     $specTeam = $hackathonSettings['hackathon_spec_team'] ?? '2 to 5 Developers / Researchers per Team';
     $specDuration = $hackathonSettings['hackathon_spec_duration'] ?? '24-Hour Intensive Prototyping Sprint';
-    $specPrizes = $hackathonSettings['hackathon_spec_prizes'] ?? 'Cash Awards + Fast-track Incubation Support';
+    $specPrizes = $hackathonSettings['hackathon_spec_prizes'] ?? 'Cash Prizes + Fast-track Incubation Support';
     $guidelines = $hackathonSettings['hackathon_guidelines_content'] ?? null;
     $flyerImage = $hackathonSettings['hackathon_flyer_image'] ?? (file_exists(public_path('images/event/hackathon_flyer.png')) ? 'images/event/hackathon_flyer.png' : null);
 @endphp
@@ -145,7 +145,7 @@
                 <p>{{ $specDuration }}</p>
             </div>
             <div class="spec-card">
-                <h4><i class="fa-solid fa-trophy" style="color: #00A896;"></i> Cash Awards & Recognition</h4>
+                <h4><i class="fa-solid fa-trophy" style="color: #00A896;"></i> Cash Prizes & Recognition</h4>
                 <p>{{ $specPrizes }}</p>
             </div>
         </div>
@@ -162,7 +162,26 @@
         @if(!empty($hackathonItems) && is_array($hackathonItems))
             <ul class="guideline-list">
                 @foreach($hackathonItems as $item)
-                    <li><i class="fa-solid fa-circle-check"></i> {!! $item !!}</li>
+                    @php $trimmedItem = trim((string)$item); @endphp
+                    @if(preg_match('/^https?:\/\/\S+$/i', $trimmedItem))
+                        <li style="padding-left: 0; margin-top: 14px;">
+                            <a href="{{ $trimmedItem }}" target="_blank" rel="noopener noreferrer"
+                               style="background: linear-gradient(135deg, #00a896, #028090); color: #ffffff; padding: 14px 32px; border-radius: 30px; font-weight: 700; text-decoration: none; font-size: 1.05rem; box-shadow: 0 8px 20px rgba(0, 168, 150, 0.25); display: inline-flex; align-items: center; gap: 10px; transition: transform 0.2s ease;">
+                                <i class="fa-solid fa-paper-plane" style="position: static; color: #ffffff; font-size: 1rem;"></i>
+                                <span>{{ $hackathonSettings['hackathon_cta_label'] ?? 'Register for Hackathon' }}</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square" style="position: static; color: #ffffff; font-size: 0.85rem;"></i>
+                            </a>
+                        </li>
+                    @else
+                        @php
+                            $linkedItem = preg_replace(
+                                '/(?<!href=["\'])(https?:\/\/[^\s<]+)/i',
+                                '<a href="$1" target="_blank" rel="noopener noreferrer" style="color: #009688; font-weight: 600; text-decoration: underline;">$1</a>',
+                                $trimmedItem
+                            );
+                        @endphp
+                        <li><i class="fa-solid fa-circle-check"></i> <span>{!! $linkedItem !!}</span></li>
+                    @endif
                 @endforeach
             </ul>
         @elseif($guidelines)

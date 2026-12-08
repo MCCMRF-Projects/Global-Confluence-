@@ -123,21 +123,21 @@
 
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 25px;">
                     <div style="background: #f8fafc; border-left: 4px solid #00A896; border-radius: 8px; padding: 15px;">
-                        <h4 style="color: #0f172a; font-size: 0.95rem; font-weight: 700; margin: 0 0 4px 0;"><i class="fa-solid fa-ruler-combined" style="color: #00A896;"></i> Dimensions</h4>
-                        <p style="color: #475569; font-size: 0.85rem; margin: 0;">{{ $settings['poster_spec_size'] ?? 'A0 Size (841 mm × 1189 mm)' }}</p>
+                        <h4 style="color: #0f172a; font-size: 0.95rem; font-weight: 700; margin: 0 0 4px 0;"><i class="fa-solid fa-ruler-combined" style="color: #00A896;"></i> {{ $settings['poster_dim_title'] ?? 'Dimensions & Layout' }}</h4>
+                        <p style="color: #475569; font-size: 0.85rem; margin: 0;">{{ $settings['poster_dim_desc'] ?? 'Portrait orientation — A0 Size (841 × 1189 mm) unless specified otherwise.' }}</p>
                     </div>
                     <div style="background: #f8fafc; border-left: 4px solid #00A896; border-radius: 8px; padding: 15px;">
-                        <h4 style="color: #0f172a; font-size: 0.95rem; font-weight: 700; margin: 0 0 4px 0;"><i class="fa-solid fa-arrows-up-down" style="color: #00A896;"></i> Orientation</h4>
-                        <p style="color: #475569; font-size: 0.85rem; margin: 0;">{{ $settings['poster_spec_orientation'] ?? 'Vertical / Portrait Mode Only' }}</p>
+                        <h4 style="color: #0f172a; font-size: 0.95rem; font-weight: 700; margin: 0 0 4px 0;"><i class="fa-solid fa-text-height" style="color: #00A896;"></i> {{ $settings['poster_font_title'] ?? 'Font Specifications' }}</h4>
+                        <p style="color: #475569; font-size: 0.85rem; margin: 0;">{{ $settings['poster_font_desc'] ?? 'Title: 80 pt or larger | Body Text: At least 24 pt (Concise & Readable)' }}</p>
                     </div>
                     <div style="background: #f8fafc; border-left: 4px solid #00A896; border-radius: 8px; padding: 15px;">
-                        <h4 style="color: #0f172a; font-size: 0.95rem; font-weight: 700; margin: 0 0 4px 0;"><i class="fa-solid fa-medal" style="color: #00A896;"></i> Awards</h4>
-                        <p style="color: #475569; font-size: 0.85rem; margin: 0;">{{ $settings['poster_spec_award'] ?? 'Best Poster Awards across all 6 Tracks' }}</p>
+                        <h4 style="color: #0f172a; font-size: 0.95rem; font-weight: 700; margin: 0 0 4px 0;"><i class="fa-solid fa-stopwatch" style="color: #00A896;"></i> {{ $settings['poster_summary_title'] ?? 'Verbal Summary' }}</h4>
+                        <p style="color: #475569; font-size: 0.85rem; margin: 0;">{{ $settings['poster_summary_desc'] ?? 'Presenters should be ready to give a 2–3 minute summary to visitors and judges.' }}</p>
                     </div>
                 </div>
 
                 <!-- Guidelines Preview -->
-                <h4 style="color: #0f172a; font-size: 1.1rem; font-weight: 700; margin-bottom: 12px;"><i class="fa-solid fa-circle-check" style="color: #00A896;"></i> Poster Presentation Rules</h4>
+                <h4 style="color: #0f172a; font-size: 1.1rem; font-weight: 700; margin-bottom: 12px;"><i class="fa-solid fa-circle-check" style="color: #00A896;"></i> {{ $settings['poster_instructions_title'] ?? 'Key Presentation Instructions:' }}</h4>
                 <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
                     @foreach($guidelineList as $g)
                         <li style="display: flex; align-items: flex-start; gap: 10px; color: #334155; font-size: 0.92rem; line-height: 1.6;">
@@ -180,21 +180,27 @@
 
             <div class="admin-card-section">
                 <h3 style="margin: 0 0 18px 0; font-size: 1.25rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px;">
-                    <i class="fa-solid fa-list-check" style="color: #00A896;"></i> 2. Poster Specifications
+                    <i class="fa-solid fa-list-check" style="color: #00A896;"></i> 2. Quick Specification Cards (Matches Live UI 1-to-1)
                 </h3>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 20px;">
-                    <div>
-                        <label class="form-label">Dimensions</label>
-                        <input type="text" name="poster_spec_size" value="{{ $settings['poster_spec_size'] ?? 'A0 Size (841 mm × 1189 mm)' }}" class="form-input">
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 10px;">
+                    <div style="background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                        <label class="form-label">Card 1 Title</label>
+                        <input type="text" name="poster_dim_title" value="{{ $settings['poster_dim_title'] ?? 'Dimensions & Layout' }}" class="form-input" style="margin-bottom: 10px;">
+                        <label class="form-label">Card 1 Description</label>
+                        <textarea name="poster_dim_desc" rows="2" class="form-input">{{ $settings['poster_dim_desc'] ?? 'Portrait orientation — A0 Size (841 × 1189 mm) unless specified otherwise.' }}</textarea>
                     </div>
-                    <div>
-                        <label class="form-label">Orientation</label>
-                        <input type="text" name="poster_spec_orientation" value="{{ $settings['poster_spec_orientation'] ?? 'Vertical / Portrait Mode Only' }}" class="form-input">
+                    <div style="background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                        <label class="form-label">Card 2 Title</label>
+                        <input type="text" name="poster_font_title" value="{{ $settings['poster_font_title'] ?? 'Font Specifications' }}" class="form-input" style="margin-bottom: 10px;">
+                        <label class="form-label">Card 2 Description</label>
+                        <textarea name="poster_font_desc" rows="2" class="form-input">{{ $settings['poster_font_desc'] ?? 'Title: 80 pt or larger | Body Text: At least 24 pt (Concise & Readable)' }}</textarea>
                     </div>
-                    <div>
-                        <label class="form-label">Awards & Recognition</label>
-                        <input type="text" name="poster_spec_award" value="{{ $settings['poster_spec_award'] ?? 'Best Poster Awards across all 6 Tracks' }}" class="form-input">
+                    <div style="background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                        <label class="form-label">Card 3 Title</label>
+                        <input type="text" name="poster_summary_title" value="{{ $settings['poster_summary_title'] ?? 'Verbal Summary' }}" class="form-input" style="margin-bottom: 10px;">
+                        <label class="form-label">Card 3 Description</label>
+                        <textarea name="poster_summary_desc" rows="2" class="form-input">{{ $settings['poster_summary_desc'] ?? 'Presenters should be ready to give a 2–3 minute summary to visitors and judges.' }}</textarea>
                     </div>
                 </div>
             </div>
@@ -204,14 +210,20 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px;">
                     <div>
                         <h3 style="margin: 0 0 4px 0; font-size: 1.25rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px;">
-                            <i class="fa-solid fa-list-ol" style="color: #00A896;"></i> 3. Dynamic Poster Instructions & Guidelines
+                            <i class="fa-solid fa-list-ol" style="color: #00A896;"></i> 3. Key Presentation Instructions (Dynamic CRUD)
                         </h3>
-                        <p style="color: #64748b; font-size: 0.9rem; margin: 0;">Add, edit in place, or delete poster instructions.</p>
+                        <p style="color: #64748b; font-size: 0.9rem; margin: 0;">Add, edit in place, or delete poster instructions shown on the live page.</p>
                     </div>
                     <button type="button" onclick="addPosterGuidelineRow()" style="background: #e6fffa; color: #0d9488; border: 1.5px solid #99f6e4; padding: 9px 18px; border-radius: 8px; font-weight: 700; font-size: 0.88rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
                         <i class="fa-solid fa-plus"></i> Add Instruction
                     </button>
                 </div>
+
+                <div style="margin-bottom: 16px;">
+                    <label class="form-label">Instructions List Heading</label>
+                    <input type="text" name="poster_instructions_title" value="{{ $settings['poster_instructions_title'] ?? 'Key Presentation Instructions:' }}" class="form-input">
+                </div>
+                <input type="hidden" name="poster_guidelines_submitted" value="1">
 
                 <div id="poster-guidelines-container" style="display: flex; flex-direction: column; gap: 10px;">
                     @foreach($guidelineList as $idx => $item)

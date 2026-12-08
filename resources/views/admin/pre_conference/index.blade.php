@@ -187,8 +187,8 @@
         </div>
     </div>
 
-    <!-- 2. EDIT FORM (Hero, Preamble & Objectives) -->
-    <form method="POST" action="{{ route('admin.pre_conference.update') }}">
+    <!-- 2. EDIT FORM (Hero, Preamble, Objectives & AMR Series) -->
+    <form method="POST" action="{{ route('admin.pre_conference.update') }}" enctype="multipart/form-data">
         @csrf
 
         <div style="display: flex; flex-direction: column; gap: 30px;">
@@ -289,6 +289,71 @@
                             </button>
                         </div>
                     @endforeach
+                </div>
+            </div>
+
+            <!-- SECTION 4: AMR AWARENESS SERIES 2026 -->
+            @php
+                $defaultAmrBody = "The AMR Awareness Programme at Madras Christian College, part of the Global One Health Confluence 2026 and organised with the MCC-MRF Innovation Park, the Health and Literacy Clubs, and the National Service Scheme (NSS), aims to raise awareness of antimicrobial resistance (AMR) among students and faculty and to move them from passive awareness to action under the call \"Don't just know about AMR. Be part of the solution!\" Because misuse and overuse of antibiotics drive resistance, the programme uses games, quizzes and antibiotic awareness activities in place of a lecture alone, and frames AMR as a One Health issue in which human, animal and environmental health are closely linked. Participants are expected to understand what AMR is, how it develops and why misuse drives it, to learn responsible practices such as not self-medicating, completing prescribed courses and not sharing leftover antibiotics, and to see how the three domains of health connect, with the interactive formats improving retention and engagement compared with a lecture alone.";
+                $defaultAmrGallery = [
+                    'images/pre_conference/amr_1.jpeg',
+                    'images/pre_conference/amr_2.jpeg',
+                    'images/pre_conference/amr_3.jpeg',
+                ];
+                $amrGallery = isset($settings['amr_gallery_json']) ? json_decode($settings['amr_gallery_json'], true) : $defaultAmrGallery;
+                if (!is_array($amrGallery)) {
+                    $amrGallery = $defaultAmrGallery;
+                }
+            @endphp
+            <div class="admin-card-section">
+                <h3 style="margin: 0 0 16px 0; font-size: 1.25rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-shield-virus" style="color: #009688;"></i> 4. AMR Awareness Series 2026 &amp; Gallery
+                </h3>
+                <input type="hidden" name="amr_gallery_submitted" value="1">
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label class="form-label">AMR Banner Title</label>
+                        <input type="text" name="amr_banner_title" value="{{ $settings['amr_banner_title'] ?? 'AMR AWARENESS SERIES 2026' }}" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">AMR Banner Subtitle Line 1</label>
+                        <input type="text" name="amr_banner_sub1" value="{{ $settings['amr_banner_sub1'] ?? 'AMR Awareness Programme at Madras Christian College' }}" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">AMR Banner Highlighted Line (Teal)</label>
+                        <input type="text" name="amr_banner_sub2" value="{{ $settings['amr_banner_sub2'] ?? 'GLOBAL ONE HEALTH CONFLUENCE 2026' }}" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">AMR Banner Tagline</label>
+                        <input type="text" name="amr_banner_sub3" value="{{ $settings['amr_banner_sub3'] ?? "Don't just know about AMR. Be part of the solution!" }}" class="form-input" required>
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label class="form-label">AMR Card Heading</label>
+                        <input type="text" name="amr_card_title" value="{{ $settings['amr_card_title'] ?? 'AMR Awareness Series 2026' }}" class="form-input" required>
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label class="form-label">AMR Card Description</label>
+                        <textarea name="amr_card_body" rows="6" class="form-input" style="resize: vertical; line-height: 1.7;" required>{{ $settings['amr_card_body'] ?? $defaultAmrBody }}</textarea>
+                    </div>
+                </div>
+
+                <div style="border-top: 1px dashed #cbd5e1; padding-top: 20px;">
+                    <label class="form-label">AMR Gallery Images (Existing)</label>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; margin-bottom: 18px;">
+                        @foreach($amrGallery as $imgPath)
+                            <div class="amr-img-box" style="position: relative; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px; background: #f8fafc; text-align: center;">
+                                <input type="hidden" name="amr_gallery_existing[]" value="{{ $imgPath }}">
+                                <img src="{{ asset($imgPath) }}" alt="AMR Image" style="width: 100%; height: 140px; object-fit: contain; border-radius: 6px; display: block; margin-bottom: 8px;">
+                                <button type="button" onclick="this.closest('.amr-img-box').remove()" style="background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; padding: 5px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; cursor: pointer;">
+                                    <i class="fa-solid fa-trash-can"></i> Remove
+                                </button>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <label class="form-label">Upload New Gallery Images (Multiple Allowed)</label>
+                    <input type="file" name="amr_gallery_uploads[]" multiple accept="image/*" class="form-input">
                 </div>
             </div>
 

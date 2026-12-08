@@ -21,7 +21,7 @@
         ['title' => 'Conference proceedings as Publications in Scopus / WoS Journals', 'icon' => 'fa-solid fa-book-journal-whills'],
         ['title' => 'Panel Discussions', 'icon' => 'fa-solid fa-users-rectangle'],
         ['title' => 'Policy Roundtable Discussions', 'icon' => 'fa-solid fa-people-group'],
-        ['title' => 'Distinguished Awards and Prizes', 'icon' => 'fa-solid fa-award'],
+        ['title' => 'Distinguished Prizes', 'icon' => 'fa-solid fa-award'],
     ];
 
     // Helper map for icons
@@ -37,7 +37,7 @@
         'Conference proceedings as Publications in Scopus / WoS Journals' => 'fa-solid fa-book-journal-whills',
         'Panel Discussions' => 'fa-solid fa-users-rectangle',
         'Policy Roundtable Discussions' => 'fa-solid fa-people-group',
-        'Distinguished Awards and Prizes' => 'fa-solid fa-award',
+        'Distinguished Prizes' => 'fa-solid fa-award',
     ];
 
     $col1 = (isset($dbHighlights[1]) && count($dbHighlights[1]) > 0) ? $dbHighlights[1]->map(fn($item) => ['title' => $item->title, 'icon' => $iconMap[$item->title] ?? 'fa-solid fa-circle-check'])->toArray() : $defaultCol1;
@@ -95,52 +95,6 @@
 
             </div>
             @endforeach
-        </div>
-
-        <!-- Scientific Publications -->
-        <div style="margin-top: 80px; position: relative;">
-            <div style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-radius: 30px; padding: 50px 40px; display: flex; flex-direction: column; align-items: center; text-align: center; box-shadow: 0 25px 50px -12px rgba(15,23,42,0.25); position: relative; overflow: hidden;">
-                
-                <!-- Abstract dark background shapes -->
-                <div style="position: absolute; top: -50px; left: -20px; width: 200px; height: 200px; background: rgba(0,150,136,0.2); filter: blur(60px); border-radius: 50%;"></div>
-                <div style="position: absolute; bottom: -50px; right: -20px; width: 250px; height: 250px; background: rgba(56,189,248,0.15); filter: blur(60px); border-radius: 50%;"></div>
-
-                <div style="position: relative; z-index: 1; max-width: 900px; margin: 0 auto;">
-                    <div style="display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 20px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); margin-bottom: 24px; backdrop-filter: blur(10px);">
-                        <i class="fa-solid fa-scroll" style="font-size: 1.8rem; color: #38bdf8;"></i>
-                    </div>
-                    
-                    <h3 style="font-size: 2.2rem; font-weight: 800; color: #ffffff; margin: 0 0 16px 0; letter-spacing: -0.5px;">
-                        {{ $highlightsSettings['pub_title'] ?? 'Scientific Publications' }}
-                    </h3>
-                    <p style="font-size: 1.15rem; color: #94a3b8; margin: 0 0 35px 0; max-width: 750px; line-height: 1.7;">
-                        {{ $highlightsSettings['pub_subtitle'] ?? 'Selected peer-reviewed manuscripts will be considered for publication in:' }}
-                    </p>
-                    
-                    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 20px;">
-                        <div style="background: rgba(255,255,255,0.03); backdrop-filter: blur(10px); padding: 18px 26px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); font-weight: 600; color: #f8fafc; display: flex; align-items: center; gap: 14px; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.1);"
-                             onmouseover="this.style.background='rgba(255,255,255,0.08)'; this.style.borderColor='rgba(56,189,248,0.5)'; this.style.transform='translateY(-4px)';"
-                             onmouseout="this.style.background='rgba(255,255,255,0.03)'; this.style.borderColor='rgba(255,255,255,0.1)'; this.style.transform='translateY(0)';">
-                            <i class="fa-solid fa-book-journal-whills" style="color: #38bdf8; font-size: 1.3rem;"></i>
-                            <span style="letter-spacing: 0.3px;">{{ $highlightsSettings['pub_item_1'] ?? 'Scopus-indexed journals' }}</span>
-                        </div>
-
-                        <div style="background: rgba(255,255,255,0.03); backdrop-filter: blur(10px); padding: 18px 26px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); font-weight: 600; color: #f8fafc; display: flex; align-items: center; gap: 14px; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.1);"
-                             onmouseover="this.style.background='rgba(255,255,255,0.08)'; this.style.borderColor='rgba(56,189,248,0.5)'; this.style.transform='translateY(-4px)';"
-                             onmouseout="this.style.background='rgba(255,255,255,0.03)'; this.style.borderColor='rgba(255,255,255,0.1)'; this.style.transform='translateY(0)';">
-                            <i class="fa-solid fa-book" style="color: #38bdf8; font-size: 1.3rem;"></i>
-                            <span style="letter-spacing: 0.3px;">{{ $highlightsSettings['pub_item_2'] ?? 'Edited ISBN conference proceedings' }}</span>
-                        </div>
-
-                        <div style="background: rgba(255,255,255,0.03); backdrop-filter: blur(10px); padding: 18px 26px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); font-weight: 600; color: #f8fafc; display: flex; align-items: center; gap: 14px; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.1);"
-                             onmouseover="this.style.background='rgba(255,255,255,0.08)'; this.style.borderColor='rgba(56,189,248,0.5)'; this.style.transform='translateY(-4px)';"
-                             onmouseout="this.style.background='rgba(255,255,255,0.03)'; this.style.borderColor='rgba(255,255,255,0.1)'; this.style.transform='translateY(0)';">
-                            <i class="fa-solid fa-globe" style="color: #38bdf8; font-size: 1.3rem;"></i>
-                            <span style="letter-spacing: 0.3px;">{{ $highlightsSettings['pub_item_3'] ?? 'Special issues with partnering international journals (subject to peer review)' }}</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
         </div>
 
     </div>

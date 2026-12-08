@@ -11,6 +11,9 @@ use App\Models\Deadline;
 use App\Models\Addon;
 use App\Models\Policy;
 use App\Models\HeroOrganizer;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class AdminController extends Controller
 {
@@ -75,7 +78,7 @@ class AdminController extends Controller
             \Illuminate\Support\Facades\Storage::disk('public')->delete($application->file_path);
         }
         $application->delete();
-        return back()->with('success', 'Award application deleted successfully.');
+        return back()->with('success', 'Prize application deleted successfully.');
     }
 
     // CMS: Registration Fees
@@ -143,9 +146,138 @@ class AdminController extends Controller
     public function heroSettings()
     {
         $settings = SiteSetting::whereIn('group', ['hero', 'contact'])->get()->groupBy('group');
+        $allSettings = SiteSetting::pluck('value', 'key')->toArray();
         $deadlines = Deadline::orderBy('sort_order')->get();
         $organizers = HeroOrganizer::orderBy('sort_order')->get();
-        return view('admin.hero.index', compact('settings', 'deadlines', 'organizers'));
+        return view('admin.hero.index', compact('settings', 'allSettings', 'deadlines', 'organizers'));
+    }
+
+    public function updateHeroSettings(Request $request)
+    {
+        $scalarFields = [
+            'hero_institution' => 'hero',
+            'hero_institution_type' => 'hero',
+            'hero_institution_address' => 'hero',
+            'hero_sponsor_text' => 'hero',
+            'hero_pre_title' => 'hero',
+            'hero_title_part1' => 'hero',
+            'hero_title_highlight' => 'hero',
+            'hero_title_part2' => 'hero',
+            'hero_subtitle' => 'hero',
+            'hero_dates' => 'hero',
+            'hero_mode' => 'hero',
+            'hero_by_label' => 'hero',
+            'nav_sponsor_logo_height' => 'navigation',
+            'contact_whatsapp_link' => 'contact',
+            'topbar_bg_color' => 'topbar',
+            'topbar_text_color' => 'topbar',
+            'topbar_speed' => 'topbar',
+        ];
+
+        foreach ($scalarFields as $key => $group) {
+            if ($request->has($key)) {
+                SiteSetting::updateOrCreate(
+                    ['key' => $key],
+                    ['value' => $request->input($key), 'group' => $group]
+                );
+            }
+        }
+
+        // Handle Hero background & main left header logo uploads/removals
+        if ($request->boolean('remove_hero_bg_image')) {
+            $oldBg = SiteSetting::where('key', 'hero_bg_image')->value('value');
+            if ($oldBg) {
+                $this->deleteStoredFile($oldBg);
+            }
+            SiteSetting::updateOrCreate(['key' => 'hero_bg_image'], ['value' => '', 'group' => 'hero']);
+        } elseif ($request->hasFile('hero_bg_image') && $request->file('hero_bg_image')->isValid()) {
+            $oldBg = SiteSetting::where('key', 'hero_bg_image')->value('value');
+            $newBg = $this->safeUploadImage($request->file('hero_bg_image'), 'settings');
+            if ($oldBg && $oldBg !== $newBg) {
+                $this->deleteStoredFile($oldBg);
+            }
+            SiteSetting::updateOrCreate(['key' => 'hero_bg_image'], ['value' => $newBg, 'group' => 'hero']);
+        }
+
+        if ($request->hasFile('nav_logo_main') && $request->file('nav_logo_main')->isValid()) {
+            $oldMain = SiteSetting::where('key', 'nav_logo_main')->value('value');
+            $newMain = $this->safeUploadImage($request->file('nav_logo_main'), 'settings');
+            if ($oldMain && $oldMain !== $newMain) {
+                $this->deleteStoredFile($oldMain);
+            }
+            SiteSetting::updateOrCreate(['key' => 'nav_logo_main'], ['value' => $newMain, 'group' => 'navigation']);
+        }
+
+        // Dynamic Hero CTA Buttons CRUD
+        if ($request->has('hero_buttons_submitted')) {
+            $texts = $request->input('hero_btn_texts', []);
+            $links = $request->input('hero_btn_links', []);
+            $styles = $request->input('hero_btn_styles', []);
+            $buttons = [];
+            foreach ($texts as $idx => $txt) {
+                $cleanText = trim((string)$txt);
+                if ($cleanText === '') continue;
+                $buttons[] = [
+                    'text' => $cleanText,
+                    'link' => trim((string)($links[$idx] ?? '/registration')) ?: '#',
+                    'style' => ($styles[$idx] ?? 'navy') === 'green' ? 'green' : 'navy',
+                ];
+            }
+            SiteSetting::updateOrCreate(
+                ['key' => 'hero_buttons_json'],
+                ['value' => json_encode(array_values($buttons)), 'group' => 'hero']
+            );
+        }
+
+        // Dynamic Header Right-Side Sponsor Logos CRUD
+        if ($request->has('nav_sponsor_logos_submitted')) {
+            $labels = $request->input('sponsor_logo_labels', []);
+            $existing = $request->input('sponsor_logo_existing', []);
+            $sponsorLogos = [];
+            foreach ($labels as $idx => $lbl) {
+                $imgPath = $this->normalizeMediaPath($existing[$idx] ?? '');
+                $uploaded = $request->file("sponsor_logo_files.$idx");
+                if ($uploaded && $uploaded->isValid()) {
+                    $oldImg = $imgPath;
+                    $imgPath = $this->safeUploadImage($uploaded, 'settings');
+                    if ($oldImg && $oldImg !== $imgPath && str_contains($oldImg, 'storage/')) {
+                        $this->deleteStoredFile($oldImg);
+                    }
+                }
+                if ($imgPath === '') continue;
+                $sponsorLogos[] = [
+                    'label' => trim((string)$lbl) ?: 'Sponsor Logo',
+                    'image' => $imgPath,
+                ];
+            }
+            SiteSetting::updateOrCreate(
+                ['key' => 'nav_sponsor_logos_json'],
+                ['value' => json_encode(array_values($sponsorLogos)), 'group' => 'navigation']
+            );
+        }
+
+        // Dynamic Topbar Ticker Announcements CRUD
+        if ($request->has('topbar_tickers_submitted')) {
+            SiteSetting::where('group', 'topbar')
+                ->where('key', 'like', 'topbar\_ticker\_%')
+                ->whereNotIn('key', ['topbar_ticker_mode', 'topbar_ticker_count'])
+                ->delete();
+
+            $items = $request->input('custom_ticker_items', []);
+            $tCount = 0;
+            if (is_array($items)) {
+                foreach ($items as $item) {
+                    $trimmed = trim((string)$item);
+                    if ($trimmed !== '') {
+                        $tCount++;
+                        SiteSetting::updateOrCreate(['key' => "topbar_ticker_{$tCount}"], ['value' => $trimmed, 'group' => 'topbar']);
+                    }
+                }
+            }
+            SiteSetting::updateOrCreate(['key' => 'topbar_ticker_count'], ['value' => $tCount, 'group' => 'topbar']);
+        }
+
+        return back()->with('success', 'Hero Banner & Header Configuration saved successfully.');
     }
 
     public function storeHeroOrganizer(Request $request)
@@ -187,8 +319,28 @@ class AdminController extends Controller
     // CMS: About Section Settings
     public function aboutSettings()
     {
-        $settings = SiteSetting::where('group', 'about')->pluck('value', 'key')->all();
+        $aboutKeys = [
+            'about_banner_title', 'about_banner_subtitle', 'about_section_title',
+            'about_conference', 'about_mission_title', 'about_mission',
+            'about_vision_title', 'about_vision', 'about_countdown_title', 'about_countdown_date'
+        ];
+        $settings = SiteSetting::where('group', 'about')
+            ->orWhereIn('key', $aboutKeys)
+            ->pluck('value', 'key')
+            ->all();
         return view('admin.about.index', compact('settings'));
+    }
+
+    public function updateAboutSettings(Request $request)
+    {
+        $data = $request->except('_token');
+        foreach ($data as $key => $value) {
+            SiteSetting::updateOrCreate(
+                ['key' => $key],
+                ['value' => $value, 'group' => 'about']
+            );
+        }
+        return back()->with('success', 'About Conference settings updated successfully.');
     }
 
     // CMS: Conference Objectives & Framework Settings
@@ -313,8 +465,53 @@ class AdminController extends Controller
     // CMS: About Organizer Settings
     public function aboutOrganizerSettings()
     {
-        $settings = SiteSetting::where('group', 'about_organizer')->pluck('value', 'key')->all();
+        $settings = SiteSetting::whereIn('group', ['about_organizer'])
+            ->orWhereIn('key', ['organizers_badge', 'organizers_title', 'organizers_tabs_json'])
+            ->pluck('value', 'key')
+            ->all();
         return view('admin.about_organizer.index', compact('settings'));
+    }
+
+    public function updateAboutOrganizerSettings(Request $request)
+    {
+        foreach (['organizers_badge', 'organizers_title'] as $key) {
+            if ($request->has($key)) {
+                SiteSetting::updateOrCreate(
+                    ['key' => $key],
+                    ['value' => $request->input($key), 'group' => 'about_organizer']
+                );
+            }
+        }
+
+        if ($request->has('org_tabs_submitted')) {
+            $cats = $request->input('tab_categories', []);
+            $titles = $request->input('tab_titles', []);
+            $subs = $request->input('tab_subs', []);
+            $taglines = $request->input('tab_taglines', []);
+            $headings = $request->input('tab_headings', []);
+            $bodies = $request->input('tab_bodies', []);
+
+            $tabs = [];
+            foreach ($titles as $idx => $title) {
+                $cleanTitle = trim((string)$title);
+                if ($cleanTitle === '') continue;
+                $tabs[] = [
+                    'category' => trim((string)($cats[$idx] ?? 'Institution')),
+                    'tab_title' => $cleanTitle,
+                    'tab_sub' => trim((string)($subs[$idx] ?? '')),
+                    'tagline' => trim((string)($taglines[$idx] ?? '')),
+                    'heading' => trim((string)($headings[$idx] ?? $cleanTitle)),
+                    'body' => trim((string)($bodies[$idx] ?? '')),
+                ];
+            }
+
+            SiteSetting::updateOrCreate(
+                ['key' => 'organizers_tabs_json'],
+                ['value' => json_encode(array_values($tabs)), 'group' => 'about_organizer']
+            );
+        }
+
+        return back()->with('success', 'Host Institution & Departments updated successfully.');
     }
 
     // CMS: Guidelines Settings
@@ -389,11 +586,17 @@ class AdminController extends Controller
         if ($request->has('pub_items')) {
             SiteSetting::where('group', 'guidelines')->where('key', 'like', 'pub\_item\_%')->delete();
             $items = $request->input('pub_items', []);
+            $links = $request->input('pub_item_links', []);
             $count = 0;
-            foreach ($items as $item) {
-                if (!empty($item)) {
+            foreach ($items as $idx => $item) {
+                $itemText = trim((string) $item);
+                $itemLink = trim((string) ($links[$idx] ?? ''));
+                if ($itemText !== '' || $itemLink !== '') {
                     $count++;
-                    SiteSetting::updateOrCreate(['key' => "pub_item_{$count}"], ['value' => $item, 'group' => 'guidelines']);
+                    SiteSetting::updateOrCreate(['key' => "pub_item_{$count}"], ['value' => $itemText, 'group' => 'guidelines']);
+                    if ($itemLink !== '') {
+                        SiteSetting::updateOrCreate(['key' => "pub_item_{$count}_link"], ['value' => $itemLink, 'group' => 'guidelines']);
+                    }
                 }
             }
             SiteSetting::updateOrCreate(['key' => 'pub_count'], ['value' => $count, 'group' => 'guidelines']);
@@ -518,7 +721,11 @@ class AdminController extends Controller
         $data = $request->except('_token');
         foreach ($data as $key => $value) {
             if ($request->hasFile($key)) {
-                $value = $this->safeUploadImage($request->file($key), 'images/settings');
+                $oldVal = SiteSetting::where('key', $key)->value('value');
+                $value = $this->safeUploadImage($request->file($key), 'settings');
+                if ($oldVal && $oldVal !== $value) {
+                    $this->deleteStoredFile($oldVal);
+                }
             } elseif ($value === null && SiteSetting::where('key', $key)->value('type') === 'image') {
                 continue;
             }
@@ -610,19 +817,19 @@ class AdminController extends Controller
         foreach ($keys as $key) {
             if ($request->has($key)) {
                 SiteSetting::updateOrCreate(
-                    ['key' => $key, 'group' => 'tracks_page'],
-                    ['value' => $request->input($key)]
+                    ['key' => $key],
+                    ['value' => $request->input($key), 'group' => 'tracks_page']
                 );
             }
         }
 
         // Handle dynamic references
-        if ($request->has('references_list')) {
+        if ($request->has('references_list') || $request->has('references_submitted')) {
             $rawRefs = $request->input('references_list', []);
             $cleanRefs = array_values(array_filter(array_map('trim', (array)$rawRefs), fn($r) => !empty($r)));
             SiteSetting::updateOrCreate(
-                ['key' => 'tracks_references_json', 'group' => 'tracks_page'],
-                ['value' => json_encode($cleanRefs)]
+                ['key' => 'tracks_references_json'],
+                ['value' => json_encode($cleanRefs), 'group' => 'tracks_page']
             );
         }
 
@@ -694,14 +901,18 @@ class AdminController extends Controller
             if (str_ends_with($key, '_file')) {
                 if ($request->hasFile($key)) {
                     $originalKey = str_replace('_file', '', $key);
-                    $path = $this->safeUploadImage($request->file($key), 'images/settings');
+                    $oldVal = SiteSetting::where('key', $originalKey)->value('value');
+                    $path = $this->safeUploadImage($request->file($key), 'settings');
                     SiteSetting::where('key', $originalKey)->update(['value' => $path]);
+                    if ($oldVal && $oldVal !== $path) {
+                        $this->deleteStoredFile($oldVal);
+                    }
                 }
                 continue;
             }
             SiteSetting::where('key', $key)->update(['value' => $value]);
         }
-        return back()->with('success', 'Abstracts & Awards settings updated successfully.');
+        return back()->with('success', 'Abstracts & Prizes settings updated successfully.');
     }
 
     // CMS: Venue Highlights
@@ -725,11 +936,15 @@ class AdminController extends Controller
             if (str_ends_with($key, '_file')) {
                 if ($request->hasFile($key)) {
                     $originalKey = str_replace('_file', '', $key);
-                    $path = $this->safeUploadImage($request->file($key), 'images/venue');
+                    $oldVal = SiteSetting::where('key', $originalKey)->value('value');
+                    $path = $this->safeUploadImage($request->file($key), 'venue');
                     SiteSetting::updateOrCreate(
                         ['key' => $originalKey, 'group' => 'venue'],
                         ['value' => $path]
                     );
+                    if ($oldVal && $oldVal !== $path) {
+                        $this->deleteStoredFile($oldVal);
+                    }
                 }
                 continue;
             }
@@ -919,7 +1134,11 @@ class AdminController extends Controller
         $settings = $request->except(['_token']);
         foreach ($settings as $key => $value) {
             if ($request->hasFile($key)) {
-                $value = $this->safeUploadImage($request->file($key), 'images/settings');
+                $oldVal = SiteSetting::where('key', $key)->value('value');
+                $value = $this->safeUploadImage($request->file($key), 'settings');
+                if ($oldVal && $oldVal !== $value) {
+                    $this->deleteStoredFile($oldVal);
+                }
             } elseif ($value === null && SiteSetting::where('key', $key)->value('type') === 'image') {
                 continue;
             } elseif ($value === null && SiteSetting::where('key', $key)->value('type') === 'file') {
@@ -954,7 +1173,11 @@ class AdminController extends Controller
         $settings = $request->except(['_token']);
         foreach ($settings as $key => $value) {
             if ($request->hasFile($key)) {
-                $value = $this->safeUploadImage($request->file($key), 'images/settings');
+                $oldVal = SiteSetting::where('key', $key)->value('value');
+                $value = $this->safeUploadImage($request->file($key), 'settings');
+                if ($oldVal && $oldVal !== $value) {
+                    $this->deleteStoredFile($oldVal);
+                }
             } elseif ($value === null && SiteSetting::where('key', $key)->value('type') === 'image') {
                 continue;
             }
@@ -1056,7 +1279,7 @@ class AdminController extends Controller
         }
 
         if ($request->hasFile('image')) {
-            $data['image_path'] = $this->safeUploadImage($request->file('image'), 'images/speakers');
+            $data['image_path'] = $this->safeUploadImage($request->file('image'), 'speakers');
         } else {
             $data['image_path'] = null;
         }
@@ -1089,7 +1312,11 @@ class AdminController extends Controller
         }
 
         if ($request->hasFile('image')) {
-            $data['image_path'] = $this->safeUploadImage($request->file('image'), 'images/speakers');
+            $oldImage = $speaker->image_path;
+            $data['image_path'] = $this->safeUploadImage($request->file('image'), 'speakers');
+            if ($oldImage && $oldImage !== $data['image_path']) {
+                $this->deleteStoredFile($oldImage);
+            }
         }
 
         $speaker->update($data);
@@ -1099,6 +1326,7 @@ class AdminController extends Controller
     public function destroySpeaker($id)
     {
         $speaker = \App\Models\Speaker::findOrFail($id);
+        $this->deleteStoredFile($speaker->image_path);
         $speaker->delete();
         return back()->with('success', 'Speaker deleted successfully.');
     }
@@ -1120,8 +1348,12 @@ class AdminController extends Controller
             if (str_ends_with($key, '_file')) {
                 if ($request->hasFile($key)) {
                     $originalKey = str_replace('_file', '', $key);
-                    $path = $this->safeUploadImage($request->file($key), 'images/settings');
+                    $oldVal = \App\Models\SiteSetting::where('key', $originalKey)->value('value');
+                    $path = $this->safeUploadImage($request->file($key), 'settings');
                     \App\Models\SiteSetting::updateOrCreate(['key' => $originalKey, 'group' => 'topics'], ['value' => $path]);
+                    if ($oldVal && $oldVal !== $path) {
+                        $this->deleteStoredFile($oldVal);
+                    }
                 }
                 continue;
             }
@@ -1180,12 +1412,16 @@ class AdminController extends Controller
             if (str_ends_with($key, '_file')) {
                 if ($request->hasFile($key)) {
                     $originalKey = str_replace('_file', '', $key);
-                    $path = $this->safeUploadImage($request->file($key), 'images/settings');
-                    \App\Models\SiteSetting::updateOrCreate(['key' => $originalKey, 'group' => 'highlights'], ['value' => $path]);
+                    $oldVal = \App\Models\SiteSetting::where('key', $originalKey)->value('value');
+                    $path = $this->safeUploadImage($request->file($key), 'settings');
+                    \App\Models\SiteSetting::updateOrCreate(['key' => $originalKey], ['value' => $path, 'group' => 'highlights']);
+                    if ($oldVal && $oldVal !== $path) {
+                        $this->deleteStoredFile($oldVal);
+                    }
                 }
                 continue;
             }
-            \App\Models\SiteSetting::updateOrCreate(['key' => $key, 'group' => 'highlights'], ['value' => $value]);
+            \App\Models\SiteSetting::updateOrCreate(['key' => $key], ['value' => $value, 'group' => 'highlights']);
         }
         return back()->with('success', 'Highlight settings updated successfully.');
     }
@@ -1425,43 +1661,77 @@ class AdminController extends Controller
     public function updateAwardsSettings(Request $request)
     {
         if ($request->has('awards_banner_title')) {
-            \App\Models\SiteSetting::updateOrCreate(['key' => 'banner_awards_title', 'group' => 'page_banners'], ['value' => $request->awards_banner_title]);
-            \App\Models\SiteSetting::updateOrCreate(['key' => 'awards_banner_title', 'group' => 'awards_page'], ['value' => $request->awards_banner_title]);
+            \App\Models\SiteSetting::updateOrCreate(['key' => 'banner_awards_title'], ['value' => $request->awards_banner_title, 'group' => 'page_banners']);
+            \App\Models\SiteSetting::updateOrCreate(['key' => 'awards_banner_title'], ['value' => $request->awards_banner_title, 'group' => 'awards_page']);
         }
         if ($request->has('awards_section_title')) \App\Models\SiteSetting::updateOrCreate(['key' => 'awards_section_title'], ['value' => $request->awards_section_title, 'group' => 'awards_page']);
         if ($request->has('awards_section_sub')) \App\Models\SiteSetting::updateOrCreate(['key' => 'awards_section_sub'], ['value' => $request->awards_section_sub, 'group' => 'awards_page']);
         if ($request->has('awards_footer_icon')) \App\Models\SiteSetting::updateOrCreate(['key' => 'awards_footer_icon'], ['value' => $request->awards_footer_icon, 'group' => 'awards_page']);
         if ($request->has('awards_footer_note')) \App\Models\SiteSetting::updateOrCreate(['key' => 'awards_footer_note'], ['value' => $request->awards_footer_note, 'group' => 'awards_page']);
 
+        $stepKeys = [
+            'awards_apply_btn_label',
+            'awards_step1_title',
+            'awards_step1_btn_label',
+            'awards_step2_title',
+            'awards_step2_label',
+            'awards_step2_cancel_label',
+            'awards_step2_submit_label',
+        ];
+        foreach ($stepKeys as $sKey) {
+            if ($request->has($sKey)) {
+                \App\Models\SiteSetting::updateOrCreate(['key' => $sKey], ['value' => $request->input($sKey), 'group' => 'awards_page']);
+            }
+        }
+
         if ($request->has('award_titles')) {
-            \App\Models\SiteSetting::where('group', 'awards_page')->where(function($q) {
+            \App\Models\SiteSetting::whereIn('group', ['awards', 'awards_page'])->where(function($q) {
                 $q->where('key', 'like', 'award\_%\_title')
                   ->orWhere('key', 'like', 'award\_%\_amount')
                   ->orWhere('key', 'like', 'award\_%\_icon')
-                  ->orWhere('key', 'like', 'award\_%\_proforma');
+                  ->orWhere('key', 'like', 'award\_%\_proforma')
+                  ->orWhere('key', 'like', 'award\_%\_proforma\_file');
             })->delete();
 
             $titles = $request->input('award_titles', []);
             $amounts = $request->input('award_amounts', []);
             $icons = $request->input('award_icons', []);
             $proformas = $request->input('award_proformas', []);
+            $existingFiles = $request->input('award_proforma_existing_files', []);
+            $uploadedFiles = $request->file('award_proforma_files', []);
 
             $count = 0;
             foreach ($titles as $idx => $title) {
                 if (!empty(trim($title))) {
                     $count++;
-                    \App\Models\SiteSetting::updateOrCreate(['key' => "award_{$count}_title", 'group' => 'awards_page'], ['value' => trim($title)]);
-                    \App\Models\SiteSetting::updateOrCreate(['key' => "award_{$count}_amount", 'group' => 'awards_page'], ['value' => trim($amounts[$idx] ?? '')]);
-                    \App\Models\SiteSetting::updateOrCreate(['key' => "award_{$count}_icon", 'group' => 'awards_page'], ['value' => trim($icons[$idx] ?? 'fa-solid fa-award')]);
+                    \App\Models\SiteSetting::updateOrCreate(['key' => "award_{$count}_title"], ['value' => trim($title), 'group' => 'awards_page']);
+                    \App\Models\SiteSetting::updateOrCreate(['key' => "award_{$count}_amount"], ['value' => trim($amounts[$idx] ?? ''), 'group' => 'awards_page']);
+                    \App\Models\SiteSetting::updateOrCreate(['key' => "award_{$count}_icon"], ['value' => trim($icons[$idx] ?? 'fa-solid fa-award'), 'group' => 'awards_page']);
                     if (isset($proformas[$idx])) {
-                        \App\Models\SiteSetting::updateOrCreate(['key' => "award_{$count}_proforma", 'group' => 'awards_page'], ['value' => trim($proformas[$idx])]);
+                        \App\Models\SiteSetting::updateOrCreate(['key' => "award_{$count}_proforma"], ['value' => trim($proformas[$idx]), 'group' => 'awards_page']);
+                    }
+
+                    $proformaFilePath = trim((string) ($existingFiles[$idx] ?? ''));
+                    if (isset($uploadedFiles[$idx]) && $uploadedFiles[$idx] && $uploadedFiles[$idx]->isValid()) {
+                        $file = $uploadedFiles[$idx];
+                        $dir = storage_path('app/public/proformas');
+                        if (!is_dir($dir)) {
+                            @mkdir($dir, 0755, true);
+                        }
+                        $ext = $file->getClientOriginalExtension() ?: 'doc';
+                        $fname = time() . '_award_' . $count . '.' . $ext;
+                        $file->storeAs('proformas', $fname, 'public');
+                        $proformaFilePath = 'storage/proformas/' . $fname;
+                    }
+                    if ($proformaFilePath !== '') {
+                        \App\Models\SiteSetting::updateOrCreate(['key' => "award_{$count}_proforma_file"], ['value' => $proformaFilePath, 'group' => 'awards_page']);
                     }
                 }
             }
-            \App\Models\SiteSetting::updateOrCreate(['key' => 'awards_count', 'group' => 'awards_page'], ['value' => $count]);
+            \App\Models\SiteSetting::updateOrCreate(['key' => 'awards_count'], ['value' => $count, 'group' => 'awards_page']);
         }
 
-        return back()->with('success', 'Conference Awards settings updated successfully.');
+        return back()->with('success', 'Distinguished Prizes settings updated successfully.');
     }
 
     public function storeAward(Request $request)
@@ -1478,7 +1748,7 @@ class AdminController extends Controller
         ]);
         
         \App\Models\Award::create($data);
-        return back()->with('success', 'Award created successfully.');
+        return back()->with('success', 'Prize created successfully.');
     }
 
     public function updateAward(Request $request, $id)
@@ -1496,13 +1766,13 @@ class AdminController extends Controller
         ]);
 
         $award->update($data);
-        return back()->with('success', 'Award updated successfully.');
+        return back()->with('success', 'Prize updated successfully.');
     }
 
     public function destroyAward($id)
     {
         \App\Models\Award::findOrFail($id)->delete();
-        return back()->with('success', 'Award deleted successfully.');
+        return back()->with('success', 'Prize deleted successfully.');
     }
 
 
@@ -1528,11 +1798,15 @@ class AdminController extends Controller
             if (str_ends_with($key, '_file')) {
                 if ($request->hasFile($key)) {
                     $originalKey = str_replace('_file', '', $key);
-                    $path = $this->safeUploadImage($request->file($key), 'images/event');
+                    $oldVal = \App\Models\SiteSetting::where('key', $originalKey)->value('value');
+                    $path = $this->safeUploadImage($request->file($key), 'event');
                     \App\Models\SiteSetting::updateOrCreate(
                         ['key' => $originalKey],
                         ['value' => $path, 'group' => 'venue']
                     );
+                    if ($oldVal && $oldVal !== $path) {
+                        $this->deleteStoredFile($oldVal);
+                    }
                 }
                 continue;
             }
@@ -1549,7 +1823,7 @@ class AdminController extends Controller
 
     public function homeSettings()
     {
-        return view('admin.home.index');
+        return redirect()->route('admin.hero');
     }
 
     public function updateHomeSettings(Request $request)
@@ -1575,15 +1849,37 @@ class AdminController extends Controller
             'pre_conf_preamble',
             'pre_conf_obj_title',
             'pre_conf_obj_icon',
+            'amr_banner_title',
+            'amr_banner_sub1',
+            'amr_banner_sub2',
+            'amr_banner_sub3',
+            'amr_card_title',
+            'amr_card_body',
         ];
 
         foreach ($fields as $field) {
             if ($request->has($field)) {
                 \App\Models\SiteSetting::updateOrCreate(
-                    ['key' => $field, 'group' => 'pre_conference'],
-                    ['value' => $request->input($field)]
+                    ['key' => $field],
+                    ['value' => $request->input($field), 'group' => 'pre_conference']
                 );
             }
+        }
+
+        // Save AMR Gallery Images (existing kept + newly uploaded)
+        if ($request->has('amr_gallery_submitted')) {
+            $kept = array_values(array_filter(array_map('trim', (array) $request->input('amr_gallery_existing', []))));
+            if ($request->hasFile('amr_gallery_uploads')) {
+                foreach ($request->file('amr_gallery_uploads') as $file) {
+                    if ($file && $file->isValid()) {
+                        $kept[] = $this->safeUploadImage($file, 'pre_conference');
+                    }
+                }
+            }
+            \App\Models\SiteSetting::updateOrCreate(
+                ['key' => 'amr_gallery_json'],
+                ['value' => json_encode($kept), 'group' => 'pre_conference']
+            );
         }
 
         // Save Objectives List
@@ -1614,20 +1910,25 @@ class AdminController extends Controller
     {
         $settings = \App\Models\SiteSetting::where('group', 'mcc_memorial')->get();
         $images = [];
-        $files = array_merge(
-            glob(public_path('images/mcc_memorial_*.*')) ?: [],
-            glob(storage_path('app/public/images/mcc_memorial_*.*')) ?: []
-        );
         $seen = [];
-        foreach ($files as $file) {
-            $base = basename($file);
-            if (!isset($seen[$base])) {
-                $seen[$base] = true;
-                $images[] = [
-                    'name' => $base,
-                    'url' => asset('images/' . $base),
-                    'path' => $file
-                ];
+        $sources = [
+            ['glob' => storage_path('app/public/mcc_memorial/mcc_memorial_*.*'), 'prefix' => 'storage/mcc_memorial/'],
+            ['glob' => storage_path('app/public/images/mcc_memorial_*.*'), 'prefix' => 'storage/images/'],
+            ['glob' => base_path('public/images/mcc_memorial_*.*'), 'prefix' => 'images/'],
+            ['glob' => public_path('images/mcc_memorial_*.*'), 'prefix' => 'images/'],
+        ];
+        foreach ($sources as $src) {
+            $found = @glob($src['glob']) ?: [];
+            foreach ($found as $file) {
+                $base = basename($file);
+                if (!isset($seen[$base])) {
+                    $seen[$base] = true;
+                    $images[] = [
+                        'name' => $base,
+                        'url' => asset($src['prefix'] . $base),
+                        'path' => $file,
+                    ];
+                }
             }
         }
         usort($images, function($a, $b) {
@@ -1646,7 +1947,11 @@ class AdminController extends Controller
         $settings = $request->except(['_token']);
         foreach ($settings as $key => $value) {
             if ($request->hasFile($key)) {
-                $value = $this->safeUploadImage($request->file($key), 'images');
+                $oldVal = \App\Models\SiteSetting::where('key', $key)->value('value');
+                $value = $this->safeUploadImage($request->file($key), 'mcc_memorial');
+                if ($oldVal && $oldVal !== $value) {
+                    $this->deleteStoredFile($oldVal);
+                }
             }
             \App\Models\SiteSetting::updateOrCreate(
                 ['key' => $key],
@@ -1664,8 +1969,9 @@ class AdminController extends Controller
         ]);
 
         $files = array_merge(
-            glob(public_path('images/mcc_memorial_*.*')) ?: [],
-            glob(storage_path('app/public/images/mcc_memorial_*.*')) ?: []
+            @glob(storage_path('app/public/mcc_memorial/mcc_memorial_*.*')) ?: [],
+            @glob(storage_path('app/public/images/mcc_memorial_*.*')) ?: [],
+            @glob(public_path('images/mcc_memorial_*.*')) ?: []
         );
         $maxNum = 0;
         foreach ($files as $f) {
@@ -1678,9 +1984,9 @@ class AdminController extends Controller
         if ($request->hasFile('gallery_images')) {
             foreach ($request->file('gallery_images') as $file) {
                 $maxNum++;
-                $ext = $file->getClientOriginalExtension();
+                $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
                 $filename = 'mcc_memorial_' . $maxNum . '.' . $ext;
-                $this->safeUploadImage($file, 'images', $filename);
+                $this->safeUploadImage($file, 'mcc_memorial', $filename);
             }
         }
 
@@ -1689,15 +1995,17 @@ class AdminController extends Controller
 
     public function deleteMccMemorialImage(Request $request)
     {
-        $filename = basename($request->input('filename'));
-        if (!empty($filename) && str_startswith($filename, 'mcc_memorial_')) {
-            $filePath = public_path('images/' . $filename);
-            if (file_exists($filePath)) {
-                @unlink($filePath);
-            }
-            $storagePath = storage_path('app/public/images/' . $filename);
-            if (file_exists($storagePath)) {
-                @unlink($storagePath);
+        $filename = basename((string) $request->input('filename'));
+        if (!empty($filename) && str_starts_with($filename, 'mcc_memorial_')) {
+            $candidates = [
+                storage_path('app/public/mcc_memorial/' . $filename),
+                storage_path('app/public/images/' . $filename),
+                public_path('images/' . $filename),
+            ];
+            foreach ($candidates as $cand) {
+                if (@is_file($cand)) {
+                    @unlink($cand);
+                }
             }
         }
 
@@ -1720,7 +2028,11 @@ class AdminController extends Controller
         $settings = $request->except(['_token']);
         foreach ($settings as $key => $value) {
             if ($request->hasFile($key)) {
-                $value = $this->safeUploadImage($request->file($key), 'images/settings');
+                $oldVal = \App\Models\SiteSetting::where('key', $key)->value('value');
+                $value = $this->safeUploadImage($request->file($key), 'settings');
+                if ($oldVal && $oldVal !== $value) {
+                    $this->deleteStoredFile($oldVal);
+                }
             }
             \App\Models\SiteSetting::updateOrCreate(
                 ['key' => $key],
@@ -1738,17 +2050,27 @@ class AdminController extends Controller
 
     public function updateContactSettings(Request $request)
     {
-        $keys = ['contact_hero_title', 'contact_page_title', 'contact_website', 'contact_email'];
+        $keys = [
+            'contact_hero_title',
+            'contact_page_title',
+            'contact_website',
+            'contact_email',
+            'contact_foreign_title',
+            'contact_foreign_note',
+            'contact_foreign_email',
+            'contact_accom_title',
+            'contact_accom_note',
+        ];
         foreach ($keys as $key) {
             if ($request->has($key)) {
                 \App\Models\SiteSetting::updateOrCreate(
-                    ['key' => $key, 'group' => 'contact'],
-                    ['value' => $request->input($key)]
+                    ['key' => $key],
+                    ['value' => $request->input($key), 'group' => 'contact']
                 );
             }
         }
 
-        if ($request->has('person_titles')) {
+        if ($request->has('person_titles') || $request->has('contact_persons_submitted')) {
             \App\Models\SiteSetting::where('group', 'contact')->where('key', 'like', 'contact_person_%')->delete();
             $titles = $request->input('person_titles', []);
             $phones = $request->input('person_phones', []);
@@ -1775,20 +2097,299 @@ class AdminController extends Controller
 
     public function navigationSettings()
     {
-        $settings = \App\Models\SiteSetting::where('group', 'navigation')->pluck('value', 'key')->toArray();
-        return view('admin.navigation.index', compact('settings'));
+        $settings = \App\Models\SiteSetting::pluck('value', 'key')->toArray();
+
+        $leftLogos = !empty($settings['nav_left_logos_json'])
+            ? (json_decode($settings['nav_left_logos_json'], true) ?: [])
+            : [];
+        if (empty($leftLogos)) {
+            $leftLogos = [
+                [
+                    'label' => 'MMC Logo',
+                    'url' => '/',
+                    'image' => $settings['nav_logo_main'] ?? 'images/MMC-LOGO-2.jpg',
+                ]
+            ];
+        }
+
+        $sponsorLogos = !empty($settings['nav_sponsor_logos_json'])
+            ? (json_decode($settings['nav_sponsor_logos_json'], true) ?: [])
+            : [
+                ['label' => 'Anusandhan National Research Foundation (ANRF)', 'url' => '', 'image' => $settings['nav_sponsor_logo_1'] ?? 'images/anrf-logo.jpg'],
+                ['label' => 'Council of Scientific & Industrial Research (CSIR - India)', 'url' => '', 'image' => $settings['nav_sponsor_logo_2'] ?? 'images/csir-logo.jpg'],
+            ];
+
+        $menuItems = !empty($settings['nav_menu_items_json'])
+            ? (json_decode($settings['nav_menu_items_json'], true) ?: [])
+            : [];
+
+        if (empty($menuItems)) {
+            $menuItems = [
+                [
+                    'label' => $settings['nav_v2_home_label'] ?? 'Home',
+                    'url' => $settings['nav_v2_home_url'] ?? '/',
+                    'show' => ($settings['nav_v2_home_show'] ?? '1') == '1' ? '1' : '0',
+                    'children' => [],
+                ],
+                [
+                    'label' => $settings['nav_v2_about_label'] ?? 'About',
+                    'url' => $settings['nav_v2_about_url'] ?? '/about-conference',
+                    'show' => ($settings['nav_v2_about_show'] ?? '1') == '1' ? '1' : '0',
+                    'children' => [
+                        ['label' => $settings['nav_v2_about_conf_label'] ?? 'About Conference', 'url' => $settings['nav_v2_about_conf_url'] ?? '/about-conference', 'show' => ($settings['nav_v2_about_conf_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'normal'],
+                        ['label' => $settings['nav_v2_committee_label'] ?? 'Committee', 'url' => $settings['nav_v2_committee_url'] ?? '/committee', 'show' => ($settings['nav_v2_committee_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'normal'],
+                        ['label' => $settings['nav_v2_preconf_label'] ?? 'Pre Conference', 'url' => $settings['nav_v2_preconf_url'] ?? '/pre-conference', 'show' => ($settings['nav_v2_preconf_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'normal'],
+                        ['label' => $settings['nav_v2_mcc_gallery_label'] ?? 'MCC Gallery', 'url' => $settings['nav_v2_mcc_gallery_url'] ?? '/mcc-memorial', 'show' => ($settings['nav_v2_mcc_gallery_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'normal'],
+                        ['label' => $settings['nav_v2_places_label'] ?? 'Places to Visit', 'url' => $settings['nav_v2_places_url'] ?? '/venue', 'show' => ($settings['nav_v2_places_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'normal'],
+                    ],
+                ],
+                [
+                    'label' => $settings['nav_v2_event_reg_label'] ?? 'Event Registration',
+                    'url' => $settings['nav_v2_event_reg_url'] ?? '/registration',
+                    'show' => ($settings['nav_v2_event_reg_show'] ?? '1') == '1' ? '1' : '0',
+                    'children' => [
+                        ['label' => $settings['nav_v2_tracks_label'] ?? 'Tracks', 'url' => $settings['nav_v2_tracks_url'] ?? '/scientific-themes', 'show' => ($settings['nav_v2_tracks_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'bold'],
+                        ['label' => $settings['nav_v2_oral_label'] ?? 'Oral Presentation', 'url' => $settings['nav_v2_oral_url'] ?? '/events/oral-presentation', 'show' => ($settings['nav_v2_oral_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'indent'],
+                        ['label' => $settings['nav_v2_poster_label'] ?? 'Poster Presentation', 'url' => $settings['nav_v2_poster_url'] ?? '/events/poster-presentation', 'show' => ($settings['nav_v2_poster_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'indent'],
+                        ['label' => $settings['nav_v2_innovation_label'] ?? 'Innovation Pitch', 'url' => $settings['nav_v2_innovation_url'] ?? '/events/innovation-pitch', 'show' => ($settings['nav_v2_innovation_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'indent'],
+                        ['label' => $settings['nav_v2_hackathon_label'] ?? 'Hackathon', 'url' => $settings['nav_v2_hackathon_url'] ?? '/events/hackathon', 'show' => ($settings['nav_v2_hackathon_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'indent'],
+                        ['label' => $settings['nav_v2_publications_label'] ?? 'Publications', 'url' => $settings['nav_v2_publications_url'] ?? '/publications', 'show' => ($settings['nav_v2_publications_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'normal'],
+                        ['label' => $settings['nav_v2_prizes_label'] ?? 'Distinguished Prizes', 'url' => $settings['nav_v2_prizes_url'] ?? '/awards', 'show' => ($settings['nav_v2_prizes_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'normal'],
+                        ['label' => $settings['nav_v2_registration_label'] ?? 'Registration', 'url' => $settings['nav_v2_registration_url'] ?? '/registration', 'show' => ($settings['nav_v2_registration_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'normal'],
+                    ],
+                ],
+                [
+                    'label' => $settings['nav_v2_sponsors_label'] ?? 'Sponsors',
+                    'url' => $settings['nav_v2_sponsors_url'] ?? '/stall-booking',
+                    'show' => ($settings['nav_v2_sponsors_show'] ?? '1') == '1' ? '1' : '0',
+                    'children' => [
+                        ['label' => $settings['nav_v2_sponsors_sub_label'] ?? 'Sponsors', 'url' => $settings['nav_v2_sponsors_sub_url'] ?? '/stall-booking', 'show' => ($settings['nav_v2_sponsors_sub_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'normal'],
+                        ['label' => $settings['nav_v2_funding_partners_label'] ?? 'Funding and Knowledge partners', 'url' => $settings['nav_v2_funding_partners_url'] ?? '/funding-and-knowledge-partners', 'show' => ($settings['nav_v2_funding_partners_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'normal'],
+                        ['label' => $settings['nav_v2_stall_merch_label'] ?? 'Stall Booking and Merchandise', 'url' => $settings['nav_v2_stall_merch_url'] ?? '/stall-booking-details', 'show' => ($settings['nav_v2_stall_merch_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'normal'],
+                    ],
+                ],
+                [
+                    'label' => $settings['nav_v2_contact_label'] ?? 'Contact Us',
+                    'url' => $settings['nav_v2_contact_url'] ?? '/contact',
+                    'show' => ($settings['nav_v2_contact_show'] ?? '1') == '1' ? '1' : '0',
+                    'children' => [],
+                ],
+            ];
+        }
+
+        return view('admin.navigation.index', compact('settings', 'leftLogos', 'sponsorLogos', 'menuItems'));
+    }
+
+    public function floatingWidgetsSettings()
+    {
+        $settings = \App\Models\SiteSetting::pluck('value', 'key')->toArray();
+        return view('admin.floating_widgets.index', compact('settings'));
+    }
+
+    public function updateFloatingWidgetsSettings(Request $request)
+    {
+        $keys = [
+            'floating_ipa_qr_show',
+            'floating_ipa_qr_tab_label',
+            'floating_ipa_qr_title',
+            'floating_ipa_qr_btn_label',
+            'floating_ipa_qr_btn_url',
+            'floating_pub_show',
+            'floating_pub_badge',
+            'floating_pub_title',
+            'floating_pub_cta_label',
+            'floating_pub_cta_url',
+        ];
+
+        foreach ($keys as $key) {
+            if ($request->has($key)) {
+                \App\Models\SiteSetting::updateOrCreate(
+                    ['key' => $key],
+                    ['value' => $request->input($key), 'group' => 'floating_widgets']
+                );
+            }
+        }
+
+        if ($request->hasFile('floating_ipa_qr_image')) {
+            $oldVal = \App\Models\SiteSetting::where('key', 'floating_ipa_qr_image')->value('value');
+            $path = $this->safeUploadImage($request->file('floating_ipa_qr_image'), 'settings');
+            if ($oldVal && $oldVal !== $path) {
+                $this->deleteStoredFile($oldVal);
+            }
+            \App\Models\SiteSetting::updateOrCreate(
+                ['key' => 'floating_ipa_qr_image'],
+                ['value' => $path, 'group' => 'floating_widgets']
+            );
+        }
+
+        $names = $request->input('pub_names', []);
+        $urls = $request->input('pub_urls', []);
+        $items = [];
+        foreach ($names as $idx => $name) {
+            $cleanName = trim((string) $name);
+            $cleanUrl = trim((string) ($urls[$idx] ?? ''));
+            if ($cleanName !== '') {
+                $items[] = [
+                    'name' => $cleanName,
+                    'url' => $cleanUrl !== '' ? $cleanUrl : '#',
+                ];
+            }
+        }
+        \App\Models\SiteSetting::updateOrCreate(
+            ['key' => 'floating_pub_items_json'],
+            ['value' => json_encode($items), 'group' => 'floating_widgets']
+        );
+
+        return back()->with('success', 'Floating side widgets settings updated successfully.');
     }
 
     public function updateNavigationSettings(Request $request)
     {
-        $settings = $request->except(['_token']);
-        foreach ($settings as $key => $value) {
+        foreach (['nav_main_logo_height', 'nav_sponsor_logo_height'] as $scalarKey) {
+            if ($request->has($scalarKey)) {
+                \App\Models\SiteSetting::updateOrCreate(
+                    ['key' => $scalarKey],
+                    ['value' => (string) $request->input($scalarKey), 'group' => 'navigation']
+                );
+            }
+        }
+
+        // 1. Dynamic Header Left Logos CRUD
+        if ($request->has('nav_left_logos_submitted')) {
+            $labels = $request->input('left_logo_labels', []);
+            $urls = $request->input('left_logo_urls', []);
+            $existing = $request->input('left_logo_existing', []);
+            $oldJson = \App\Models\SiteSetting::where('key', 'nav_left_logos_json')->value('value');
+            $oldList = $oldJson ? (json_decode((string)$oldJson, true) ?: []) : [];
+            $oldPaths = array_filter(array_map(fn($x) => $x['image'] ?? '', $oldList));
+
+            $leftLogos = [];
+            $totalLeft = max(count($labels), count($existing));
+            for ($idx = 0; $idx < $totalLeft; $idx++) {
+                $imgPath = $this->normalizeMediaPath($existing[$idx] ?? '');
+                $uploaded = $request->file("left_logo_files.$idx");
+                if ($uploaded && $uploaded->isValid()) {
+                    $imgPath = $this->safeUploadImage($uploaded, 'settings');
+                }
+                if ($imgPath === '') {
+                    continue;
+                }
+                $leftLogos[] = [
+                    'label' => trim((string)($labels[$idx] ?? '')) ?: 'Header Logo',
+                    'url' => trim((string)($urls[$idx] ?? '/')) ?: '/',
+                    'image' => $imgPath,
+                ];
+            }
+
+            $kept = array_flip(array_map(fn($x) => $x['image'], $leftLogos));
+            foreach ($oldPaths as $op) {
+                if (!isset($kept[$op]) && str_contains($op, 'storage/')) {
+                    $this->deleteStoredFile($op);
+                }
+            }
+
+            \App\Models\SiteSetting::updateOrCreate(
+                ['key' => 'nav_left_logos_json'],
+                ['value' => json_encode(array_values($leftLogos)), 'group' => 'navigation']
+            );
+
+            if (!empty($leftLogos[0]['image'])) {
+                \App\Models\SiteSetting::updateOrCreate(
+                    ['key' => 'nav_logo_main'],
+                    ['value' => $leftLogos[0]['image'], 'group' => 'navigation']
+                );
+            }
+        }
+
+        // 2. Dynamic Header Right-Side Sponsor Logos CRUD
+        if ($request->has('nav_sponsor_logos_submitted')) {
+            $labels = $request->input('sponsor_logo_labels', []);
+            $urls = $request->input('sponsor_logo_urls', []);
+            $existing = $request->input('sponsor_logo_existing', []);
+            $oldJson = \App\Models\SiteSetting::where('key', 'nav_sponsor_logos_json')->value('value');
+            $oldList = $oldJson ? (json_decode((string)$oldJson, true) ?: []) : [];
+            $oldPaths = array_filter(array_map(fn($x) => $x['image'] ?? '', $oldList));
+
+            $sponsorLogos = [];
+            $totalRight = max(count($labels), count($existing));
+            for ($idx = 0; $idx < $totalRight; $idx++) {
+                $imgPath = $this->normalizeMediaPath($existing[$idx] ?? '');
+                $uploaded = $request->file("sponsor_logo_files.$idx");
+                if ($uploaded && $uploaded->isValid()) {
+                    $imgPath = $this->safeUploadImage($uploaded, 'settings');
+                }
+                if ($imgPath === '') {
+                    continue;
+                }
+                $sponsorLogos[] = [
+                    'label' => trim((string)($labels[$idx] ?? '')) ?: 'Sponsor Logo',
+                    'url' => trim((string)($urls[$idx] ?? '')),
+                    'image' => $imgPath,
+                ];
+            }
+
+            $kept = array_flip(array_map(fn($x) => $x['image'], $sponsorLogos));
+            foreach ($oldPaths as $op) {
+                if (!isset($kept[$op]) && str_contains($op, 'storage/')) {
+                    $this->deleteStoredFile($op);
+                }
+            }
+
+            \App\Models\SiteSetting::updateOrCreate(
+                ['key' => 'nav_sponsor_logos_json'],
+                ['value' => json_encode(array_values($sponsorLogos)), 'group' => 'navigation']
+            );
+        }
+
+        // 3. Dynamic Header Menu Items CRUD
+        if ($request->filled('nav_menu_items_json')) {
+            $decodedMenu = json_decode((string)$request->input('nav_menu_items_json'), true);
+            if (is_array($decodedMenu)) {
+                $cleanMenu = [];
+                foreach ($decodedMenu as $item) {
+                    $label = trim((string)($item['label'] ?? ''));
+                    if ($label === '') continue;
+                    $children = [];
+                    if (!empty($item['children']) && is_array($item['children'])) {
+                        foreach ($item['children'] as $child) {
+                            $cLabel = trim((string)($child['label'] ?? ''));
+                            if ($cLabel === '') continue;
+                            $children[] = [
+                                'label' => $cLabel,
+                                'url' => trim((string)($child['url'] ?? '#')) ?: '#',
+                                'show' => (($child['show'] ?? '1') == '1') ? '1' : '0',
+                                'style' => in_array(($child['style'] ?? 'normal'), ['normal', 'bold', 'indent'], true) ? $child['style'] : 'normal',
+                            ];
+                        }
+                    }
+                    $cleanMenu[] = [
+                        'label' => $label,
+                        'url' => trim((string)($item['url'] ?? '#')) ?: '#',
+                        'show' => (($item['show'] ?? '1') == '1') ? '1' : '0',
+                        'children' => $children,
+                    ];
+                }
+                \App\Models\SiteSetting::updateOrCreate(
+                    ['key' => 'nav_menu_items_json'],
+                    ['value' => json_encode($cleanMenu), 'group' => 'navigation']
+                );
+            }
+        }
+
+        // Preserve compatibility for any scalar nav_v2_* fields if submitted
+        foreach ($request->except([
+            '_token',
+            'nav_left_logos_submitted', 'left_logo_labels', 'left_logo_urls', 'left_logo_existing', 'left_logo_files',
+            'nav_sponsor_logos_submitted', 'sponsor_logo_labels', 'sponsor_logo_urls', 'sponsor_logo_existing', 'sponsor_logo_files',
+            'nav_menu_items_json', 'nav_main_logo_height', 'nav_sponsor_logo_height',
+        ]) as $key => $value) {
             \App\Models\SiteSetting::updateOrCreate(
                 ['key' => $key],
                 ['value' => is_array($value) ? json_encode($value) : $value, 'group' => 'navigation']
             );
         }
-        return back()->with('success', 'Navigation menu settings updated successfully.');
+
+        return back()->with('success', 'Header logos & navigation menu updated successfully.');
     }
 
     public function topbarSettings()
@@ -1870,7 +2471,7 @@ class AdminController extends Controller
 
     public function updatePosterPresentationSettings(Request $request)
     {
-        $settings = $request->except(['_token', 'poster_guideline_items']);
+        $settings = $request->except(['_token', 'poster_guideline_items', 'poster_guidelines_submitted']);
         foreach ($settings as $key => $value) {
             \App\Models\SiteSetting::updateOrCreate(
                 ['key' => $key],
@@ -1878,7 +2479,7 @@ class AdminController extends Controller
             );
         }
 
-        if ($request->has('poster_guideline_items')) {
+        if ($request->has('poster_guideline_items') || $request->has('poster_guidelines_submitted')) {
             $items = array_values(array_filter(array_map('trim', $request->input('poster_guideline_items', [])), 'strlen'));
             \App\Models\SiteSetting::updateOrCreate(
                 ['key' => 'poster_guidelines_json'],
@@ -1972,11 +2573,15 @@ class AdminController extends Controller
         }
 
         if ($request->hasFile('hackathon_flyer_image')) {
-            $flyerPath = $this->safeUploadImage($request->file('hackathon_flyer_image'), 'images/event');
+            $oldFlyer = \App\Models\SiteSetting::where('key', 'hackathon_flyer_image')->value('value');
+            $flyerPath = $this->safeUploadImage($request->file('hackathon_flyer_image'), 'event');
             \App\Models\SiteSetting::updateOrCreate(
                 ['key' => 'hackathon_flyer_image'],
                 ['value' => $flyerPath, 'group' => 'hackathon']
             );
+            if ($oldFlyer && $oldFlyer !== $flyerPath) {
+                $this->deleteStoredFile($oldFlyer);
+            }
         }
 
         if ($request->has('hackathon_guideline_items')) {
@@ -1997,6 +2602,83 @@ class AdminController extends Controller
         return view('admin.partner_logos.index', compact('logos'));
     }
 
+    public function updatePartnerPageSettings(Request $request)
+    {
+        $scalarKeys = [
+            'partner_strip_logo_height' => 'partner_strip',
+            'partner_strip_speed' => 'partner_strip',
+            'partner_strip_badge_text' => 'partner_strip',
+            'funding_page_title' => 'partner_strip',
+            'funding_page_sub' => 'partner_strip',
+            'funding_sec_badge' => 'partner_strip',
+            'funding_sec_title' => 'partner_strip',
+            'knowledge_sec_badge' => 'partner_strip',
+            'knowledge_sec_title' => 'partner_strip',
+            'events_partner_sec_badge' => 'partner_strip',
+            'events_partner_sec_title' => 'partner_strip',
+            'tech_partner_sec_badge' => 'partner_strip',
+            'tech_partner_sec_title' => 'partner_strip',
+            'media_partner_sec_badge' => 'partner_strip',
+            'media_partner_sec_title' => 'partner_strip',
+            'partner_empty_text' => 'partner_strip',
+        ];
+        foreach ($scalarKeys as $key => $group) {
+            if ($request->has($key)) {
+                SiteSetting::updateOrCreate(
+                    ['key' => $key],
+                    ['value' => $request->input($key), 'group' => $group]
+                );
+            }
+        }
+
+        $partnerGroups = [
+            'funding_partner' => ['jsonKey' => 'funding_partners_json', 'submittedKey' => 'funding_partners_submitted', 'fallbackName' => 'Funding Partner'],
+            'events_partner' => ['jsonKey' => 'events_partners_json', 'submittedKey' => 'events_partner_submitted', 'fallbackName' => 'Events Partner'],
+            'tech_partner' => ['jsonKey' => 'tech_partners_json', 'submittedKey' => 'tech_partner_submitted', 'fallbackName' => 'Tech Partner'],
+            'media_partner' => ['jsonKey' => 'media_partners_json', 'submittedKey' => 'media_partner_submitted', 'fallbackName' => 'Media Partner'],
+        ];
+
+        foreach ($partnerGroups as $prefix => $cfg) {
+            if (!$request->has($cfg['submittedKey'])) {
+                continue;
+            }
+            $names = $request->input("{$prefix}_names", []);
+            $links = $request->input("{$prefix}_links", []);
+            $existing = $request->input("{$prefix}_existing", []);
+            $items = [];
+            foreach ($names as $idx => $name) {
+                $cleanName = trim((string)$name);
+                $logoPath = $this->normalizeMediaPath($existing[$idx] ?? '');
+                $uploaded = $request->file("{$prefix}_files.$idx");
+                if ($uploaded && $uploaded->isValid()) {
+                    $oldLogo = $logoPath;
+                    $logoPath = $this->safeUploadImage($uploaded, 'partner_logos');
+                    if ($oldLogo && $oldLogo !== $logoPath && str_contains($oldLogo, 'storage/')) {
+                        $this->deleteStoredFile($oldLogo);
+                    }
+                }
+                if ($cleanName === '' && $logoPath === '') {
+                    continue;
+                }
+                $entry = [
+                    'name' => $cleanName ?: $cfg['fallbackName'],
+                    'logo' => $logoPath,
+                ];
+                $linkVal = trim((string)($links[$idx] ?? ''));
+                if ($linkVal !== '') {
+                    $entry['link'] = $linkVal;
+                }
+                $items[] = $entry;
+            }
+            SiteSetting::updateOrCreate(
+                ['key' => $cfg['jsonKey']],
+                ['value' => json_encode(array_values($items)), 'group' => 'partner_strip']
+            );
+        }
+
+        return back()->with('success', 'Partner Strip & Partner Directory settings saved successfully.');
+    }
+
     public function storePartnerLogo(Request $request)
     {
         $request->validate([
@@ -2007,7 +2689,7 @@ class AdminController extends Controller
 
         $logoPath = '';
         if ($request->hasFile('logo')) {
-            $logoPath = $this->safeUploadImage($request->file('logo'), 'images');
+            $logoPath = $this->safeUploadImage($request->file('logo'), 'partner_logos');
         }
 
         $maxSort = \App\Models\PartnerLogo::max('sort_order') ?? 0;
@@ -2040,7 +2722,11 @@ class AdminController extends Controller
         ];
 
         if ($request->hasFile('logo')) {
-            $data['logo_path'] = $this->safeUploadImage($request->file('logo'), 'images');
+            $oldLogo = $logo->logo_path;
+            $data['logo_path'] = $this->safeUploadImage($request->file('logo'), 'partner_logos');
+            if ($oldLogo && $oldLogo !== $data['logo_path']) {
+                $this->deleteStoredFile($oldLogo);
+            }
         }
 
         $logo->update($data);
@@ -2051,6 +2737,7 @@ class AdminController extends Controller
     public function destroyPartnerLogo($id)
     {
         $logo = \App\Models\PartnerLogo::findOrFail($id);
+        $this->deleteStoredFile($logo->logo_path);
         $logo->delete();
         return back()->with('success', 'Partner logo deleted successfully.');
     }
@@ -2064,93 +2751,215 @@ class AdminController extends Controller
         return response()->json(['status' => 'success']);
     }
 
-    private function safeUploadImage($file, $subfolder = 'images', $customFilename = null)
+    private function normalizeMediaPath(?string $path): string
     {
-        $filename = $customFilename ?: (time() . '_' . preg_replace('/[^a-zA-Z0-9._-]/', '_', $file->getClientOriginalName()));
-        $cleanSub = trim($subfolder, '/');
-        $primaryDir = public_path($cleanSub);
-        $storageDir = storage_path('app/public/' . $cleanSub);
-
-        // Ensure directories exist with 0755
-        if (!file_exists($primaryDir)) {
-            @mkdir($primaryDir, 0755, true);
+        $clean = trim(str_replace('\\', '/', (string) $path));
+        if ($clean === '') {
+            return '';
         }
-        @chmod($primaryDir, 0755);
 
-        if (!file_exists($storageDir)) {
+        return preg_replace('#^/?storage-file/#', 'storage/', $clean);
+    }
+
+    private function safeUploadImage($file, $subfolder = 'uploads', $customFilename = null)
+    {
+        $cleanSub = trim(str_replace('\\', '/', (string) $subfolder), '/');
+        $cleanSub = preg_replace('#^(public/|storage/|storage-file/|images/)+#', '', $cleanSub);
+        if ($cleanSub === '' || $cleanSub === 'images') {
+            $cleanSub = 'uploads';
+        }
+
+        if ($customFilename) {
+            $filename = preg_replace('/[^a-zA-Z0-9._-]/', '_', basename($customFilename));
+        } else {
+            $origName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+            $ext = strtolower((string) $file->getClientOriginalExtension());
+            if ($ext === '') {
+                try {
+                    $ext = strtolower((string) $file->guessExtension());
+                } catch (\Throwable $e) {
+                    $ext = '';
+                }
+            }
+            if ($ext === '') {
+                $ext = 'png';
+            }
+            $cleanBase = preg_replace('/[^a-zA-Z0-9_-]/', '_', $origName);
+            $cleanBase = trim(preg_replace('/_+/', '_', $cleanBase), '_') ?: 'image';
+            $filename = time() . '_' . mt_rand(1000, 9999) . '_' . substr($cleanBase, 0, 80) . '.' . $ext;
+        }
+
+        $storageDir = storage_path('app/public/' . $cleanSub);
+        if (!is_dir($storageDir)) {
             @mkdir($storageDir, 0755, true);
         }
-        @chmod($storageDir, 0755);
 
-        // Test if primaryDir is actually writable
-        $primaryWritable = false;
-        if (file_exists($primaryDir) && is_dir($primaryDir)) {
-            $testFile = $primaryDir . '/.perm_test_' . uniqid();
-            if (@file_put_contents($testFile, '1') !== false) {
-                @unlink($testFile);
-                $primaryWritable = true;
-            }
-        }
-
-        if ($primaryWritable) {
-            try {
-                $file->move($primaryDir, $filename);
-                @chmod($primaryDir . '/' . $filename, 0644);
-
-                // Also ensure a copy exists in storage/app/public/
-                @copy($primaryDir . '/' . $filename, $storageDir . '/' . $filename);
-                @chmod($storageDir . '/' . $filename, 0644);
-
-                // Also sync to ../public_html if running on cPanel structure
-                $publicHtmlDir = base_path('../public_html/' . $cleanSub);
-                if (file_exists(base_path('../public_html')) && is_dir(base_path('../public_html'))) {
-                    if (!file_exists($publicHtmlDir)) {
-                        @mkdir($publicHtmlDir, 0755, true);
-                    }
-                    @copy($primaryDir . '/' . $filename, $publicHtmlDir . '/' . $filename);
-                    @chmod($publicHtmlDir . '/' . $filename, 0644);
-                }
-
-                return 'storage/' . $cleanSub . '/' . $filename;
-            } catch (\Throwable $e) {
-                // If moving to primary still fails, proceed to storage fallback
-            }
-        }
-
-        // Fallback: move to storage/app/public/...
+        $storedPath = $cleanSub . '/' . $filename;
         try {
-            $file->move($storageDir, $filename);
-            @chmod($storageDir . '/' . $filename, 0644);
-            // Also attempt to copy to primaryDir if permissions permit
-            @copy($storageDir . '/' . $filename, $primaryDir . '/' . $filename);
-            @chmod($primaryDir . '/' . $filename, 0644);
-
-            // Also sync to ../public_html if present
-            $publicHtmlDir = base_path('../public_html/' . $cleanSub);
-            if (file_exists(base_path('../public_html')) && is_dir(base_path('../public_html'))) {
-                if (!file_exists($publicHtmlDir)) {
-                    @mkdir($publicHtmlDir, 0755, true);
-                }
-                @copy($storageDir . '/' . $filename, $publicHtmlDir . '/' . $filename);
-                @chmod($publicHtmlDir . '/' . $filename, 0644);
+            $stored = $file->storeAs($cleanSub, $filename, 'public');
+            if ($stored) {
+                $storedPath = ltrim(str_replace('\\', '/', $stored), '/');
             }
         } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::error('safeUploadImage failed: ' . $e->getMessage());
+            try {
+                $file->move($storageDir, $filename);
+            } catch (\Throwable $moveEx) {
+                \Illuminate\Support\Facades\Log::error('safeUploadImage failed: ' . $moveEx->getMessage());
+                throw $moveEx;
+            }
         }
 
-        return 'storage/' . $cleanSub . '/' . $filename;
+        $fullPath = storage_path('app/public/' . $storedPath);
+        if (@is_file($fullPath)) {
+            @chmod($fullPath, 0644);
+        }
+
+        return 'storage/' . $storedPath;
+    }
+
+    private function deleteStoredFile(?string $path): void
+    {
+        if (empty($path) || !is_string($path)) {
+            return;
+        }
+        $clean = ltrim(str_replace('\\', '/', trim($path)), '/');
+        if (!str_starts_with($clean, 'storage/') && !str_starts_with($clean, 'storage-file/')) {
+            return;
+        }
+        $diskRel = preg_replace('#^(storage-file/|storage/|public/)+#', '', $clean);
+        if ($diskRel === '' || str_contains($diskRel, '..')) {
+            return;
+        }
+        try {
+            if (\Illuminate\Support\Facades\Storage::disk('public')->exists($diskRel)) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($diskRel);
+            }
+        } catch (\Throwable $e) {
+            // Ignore cleanup errors
+        }
+    }
+
+    private function cleanupUnreferencedStallMedia(array $candidateOldPaths): void
+    {
+        $candidateOldPaths = array_values(array_unique(array_filter(array_map(
+            fn ($p) => $this->normalizeMediaPath($p),
+            $candidateOldPaths
+        ))));
+        if (empty($candidateOldPaths)) {
+            return;
+        }
+
+        $stillReferenced = [];
+        $jsonRows = \App\Models\SiteSetting::whereIn('key', [
+            'stall_home_brochures_json',
+            'stall_brochures_json',
+            'stall_sponsors_json',
+            'stall_details_flyers_json',
+        ])->pluck('value');
+
+        foreach ($jsonRows as $raw) {
+            $items = json_decode((string) $raw, true);
+            if (is_array($items)) {
+                foreach ($items as $item) {
+                    if (!empty($item['image'])) {
+                        $stillReferenced[$this->normalizeMediaPath($item['image'])] = true;
+                    }
+                    if (!empty($item['logo'])) {
+                        $stillReferenced[$this->normalizeMediaPath($item['logo'])] = true;
+                    }
+                }
+            }
+        }
+
+        foreach ($candidateOldPaths as $oldPath) {
+            if (!isset($stillReferenced[$oldPath])) {
+                $this->deleteStoredFile($oldPath);
+            }
+        }
+    }
+
+    public function homeBrochuresSettings()
+    {
+        $settings = \App\Models\SiteSetting::where('group', 'stall_booking')->pluck('value', 'key')->toArray();
+        $homeBrochures = !empty($settings['stall_home_brochures_json']) ? (json_decode($settings['stall_home_brochures_json'], true) ?: []) : [];
+
+        return view('admin.home_brochures.index', compact('settings', 'homeBrochures'));
+    }
+
+    public function updateHomeBrochuresSettings(Request $request)
+    {
+        $keys = [
+            'stall_home_show',
+            'stall_home_title',
+            'stall_home_btn_label',
+            'stall_home_btn_url',
+            'stall_home_btn_show',
+        ];
+        foreach ($keys as $key) {
+            if ($request->has($key)) {
+                \App\Models\SiteSetting::updateOrCreate(
+                    ['key' => $key],
+                    ['value' => $request->input($key), 'group' => 'stall_booking']
+                );
+            }
+        }
+
+        $oldPaths = [];
+        $rawOld = \App\Models\SiteSetting::where('key', 'stall_home_brochures_json')->value('value');
+        $decodedOld = json_decode((string) $rawOld, true);
+        if (is_array($decodedOld)) {
+            foreach ($decodedOld as $entry) {
+                if (!empty($entry['image'])) {
+                    $oldPaths[] = $entry['image'];
+                }
+            }
+        }
+
+        $hbTitles = $request->input('home_brochure_titles', []);
+        $hbUrls = $request->input('home_brochure_urls', []);
+        $hbExistingImages = $request->input('home_brochure_existing_images', []);
+        $hbUploadedFiles = $request->file('home_brochure_files', []);
+
+        $homeBrochures = [];
+        $hbCount = max(count($hbTitles), count($hbExistingImages), is_array($hbUploadedFiles) ? count($hbUploadedFiles) : 0);
+        for ($idx = 0; $idx < $hbCount; $idx++) {
+            $title = trim((string) ($hbTitles[$idx] ?? ''));
+            $imgPath = $this->normalizeMediaPath($hbExistingImages[$idx] ?? '');
+            $uploaded = $request->file("home_brochure_files.$idx");
+
+            if ($uploaded && $uploaded->isValid()) {
+                $imgPath = $this->safeUploadImage($uploaded, 'stall_booking');
+            }
+
+            if ($imgPath === '') {
+                continue;
+            }
+
+            $homeBrochures[] = [
+                'title' => $title !== '' ? $title : 'Notification',
+                'url' => trim((string) ($hbUrls[$idx] ?? '/page/stall-booking-details')) ?: '/page/stall-booking-details',
+                'image' => $imgPath,
+            ];
+        }
+
+        \App\Models\SiteSetting::updateOrCreate(
+            ['key' => 'stall_home_brochures_json'],
+            ['value' => json_encode(array_values($homeBrochures)), 'group' => 'stall_booking']
+        );
+
+        $this->cleanupUnreferencedStallMedia($oldPaths);
+
+        return back()->with('success', 'Home Notification updated successfully.');
     }
 
     public function stallBookingSettings()
     {
         $settings = \App\Models\SiteSetting::where('group', 'stall_booking')->pluck('value', 'key')->toArray();
-        $brochures = isset($settings['stall_brochures_json']) ? json_decode($settings['stall_brochures_json'], true) : [];
-        if (!is_array($brochures)) {
-            $brochures = [];
-        }
-        $sponsors = isset($settings['stall_sponsors_json']) ? json_decode($settings['stall_sponsors_json'], true) : [];
+        $brochures = !empty($settings['stall_brochures_json']) ? (json_decode($settings['stall_brochures_json'], true) ?: []) : [];
+        $sponsors = !empty($settings['stall_sponsors_json']) ? (json_decode($settings['stall_sponsors_json'], true) ?: []) : [];
+        $homeBrochures = !empty($settings['stall_home_brochures_json']) ? (json_decode($settings['stall_home_brochures_json'], true) ?: []) : [];
 
-        return view('admin.stall_booking.index', compact('settings', 'brochures', 'sponsors'));
+        return view('admin.stall_booking.index', compact('settings', 'brochures', 'sponsors', 'homeBrochures'));
     }
 
     public function updateStallBookingSettings(Request $request)
@@ -2158,6 +2967,7 @@ class AdminController extends Controller
         $keys = [
             'stall_banner_title',
             'stall_banner_subtitle',
+            'stall_empty_text',
             'stall_sponsors_badge',
             'stall_sponsors_title',
             'stall_cta_text',
@@ -2167,92 +2977,120 @@ class AdminController extends Controller
         foreach ($keys as $key) {
             if ($request->has($key)) {
                 \App\Models\SiteSetting::updateOrCreate(
-                    ['key' => $key, 'group' => 'stall_booking'],
-                    ['value' => $request->input($key)]
+                    ['key' => $key],
+                    ['value' => $request->input($key), 'group' => 'stall_booking']
                 );
             }
         }
 
-        // Process Brochures
+        // Collect previously stored paths so replaced/removed uploads can be cleaned up
+        $oldPaths = [];
+        $existingSettings = \App\Models\SiteSetting::whereIn('key', [
+            'stall_brochures_json',
+            'stall_sponsors_json',
+        ])->pluck('value');
+        foreach ($existingSettings as $rawJson) {
+            $decoded = json_decode((string) $rawJson, true);
+            if (is_array($decoded)) {
+                foreach ($decoded as $entry) {
+                    if (!empty($entry['image'])) {
+                        $oldPaths[] = $entry['image'];
+                    }
+                    if (!empty($entry['logo'])) {
+                        $oldPaths[] = $entry['logo'];
+                    }
+                }
+            }
+        }
+
+        // Process Our Sponsors / Stall Flyers (CRUD)
         $bTitles = $request->input('brochure_titles', []);
         $bExistingImages = $request->input('brochure_existing_images', []);
         $bUploadedFiles = $request->file('brochure_files', []);
 
         $brochures = [];
-        foreach ($bTitles as $idx => $title) {
-            if (empty(trim($title))) continue;
+        $bCount = max(count($bTitles), count($bExistingImages), is_array($bUploadedFiles) ? count($bUploadedFiles) : 0);
+        for ($idx = 0; $idx < $bCount; $idx++) {
+            $title = trim((string) ($bTitles[$idx] ?? ''));
+            $imgPath = $this->normalizeMediaPath($bExistingImages[$idx] ?? '');
+            $uploaded = $request->file("brochure_files.$idx");
 
-            $imgPath = $bExistingImages[$idx] ?? '';
-            if (isset($bUploadedFiles[$idx]) && $bUploadedFiles[$idx]->isValid()) {
-                $imgPath = $this->safeUploadImage($bUploadedFiles[$idx], 'images/stall_booking');
+            if ($uploaded && $uploaded->isValid()) {
+                $imgPath = $this->safeUploadImage($uploaded, 'stall_booking');
             }
 
-            if (!empty($imgPath)) {
-                $brochures[] = [
-                    'title' => trim($title),
-                    'image' => $imgPath
-                ];
-            }
-        }
-
-        // Check if adding a new brochure
-        if ($request->filled('new_brochure_title') && $request->hasFile('new_brochure_file')) {
-            $file = $request->file('new_brochure_file');
-            if ($file->isValid()) {
-                $imgPath = $this->safeUploadImage($file, 'images/stall_booking');
-                $brochures[] = [
-                    'title' => trim($request->input('new_brochure_title')),
-                    'image' => $imgPath
-                ];
-            }
-        }
-
-        \App\Models\SiteSetting::updateOrCreate(
-            ['key' => 'stall_brochures_json', 'group' => 'stall_booking'],
-            ['value' => json_encode(array_values($brochures))]
-        );
-
-        // Process Sponsors
-        $sNames = $request->input('sponsor_names', []);
-        $sLinks = $request->input('sponsor_links', []);
-        $sExistingLogos = $request->input('sponsor_existing_logos', []);
-        $sUploadedFiles = $request->file('sponsor_files', []);
-
-        $sponsors = [];
-        foreach ($sNames as $idx => $name) {
-            if (empty(trim($name))) continue;
-
-            $logoPath = $sExistingLogos[$idx] ?? 'images/sponsors/anderson_logo.svg';
-            if (isset($sUploadedFiles[$idx]) && $sUploadedFiles[$idx]->isValid()) {
-                $logoPath = $this->safeUploadImage($sUploadedFiles[$idx], 'images/sponsors');
+            if ($imgPath === '') {
+                continue;
             }
 
-            $sponsors[] = [
-                'name' => trim($name),
-                'link' => trim($sLinks[$idx] ?? '#'),
-                'logo' => $logoPath
+            $brochures[] = [
+                'title' => $title !== '' ? $title : 'Conference Brochure',
+                'image' => $imgPath,
             ];
         }
 
-        // Check if adding a new sponsor
-        if ($request->filled('new_sponsor_name') && $request->hasFile('new_sponsor_file')) {
-            $file = $request->file('new_sponsor_file');
-            if ($file->isValid()) {
-                $logoPath = $this->safeUploadImage($file, 'images/sponsors');
-                $sponsors[] = [
-                    'name' => trim($request->input('new_sponsor_name')),
-                    'link' => trim($request->input('new_sponsor_link', '#')),
-                    'logo' => $logoPath
-                ];
-            }
+        if ($request->hasFile('new_brochure_file') && $request->file('new_brochure_file')->isValid()) {
+            $imgPath = $this->safeUploadImage($request->file('new_brochure_file'), 'stall_booking');
+            $newTitle = trim((string) $request->input('new_brochure_title', ''));
+            $brochures[] = [
+                'title' => $newTitle !== '' ? $newTitle : 'Conference Brochure',
+                'image' => $imgPath,
+            ];
         }
 
         \App\Models\SiteSetting::updateOrCreate(
-            ['key' => 'stall_sponsors_json', 'group' => 'stall_booking'],
-            ['value' => json_encode(array_values($sponsors))]
+            ['key' => 'stall_brochures_json'],
+            ['value' => json_encode(array_values($brochures)), 'group' => 'stall_booking']
         );
 
-        return back()->with('success', 'Stall Booking and Merchandise settings updated successfully.');
+        // Process Sponsors Partner Logos only when submitted
+        if ($request->has('sponsors_submitted') || $request->has('sponsor_names')) {
+            $sNames = $request->input('sponsor_names', []);
+            $sLinks = $request->input('sponsor_links', []);
+            $sExistingLogos = $request->input('sponsor_existing_logos', []);
+            $sUploadedFiles = $request->file('sponsor_files', []);
+
+            $sponsors = [];
+            $sCount = max(count($sNames), count($sExistingLogos), is_array($sUploadedFiles) ? count($sUploadedFiles) : 0);
+            for ($idx = 0; $idx < $sCount; $idx++) {
+                $name = trim((string) ($sNames[$idx] ?? ''));
+                $logoPath = $this->normalizeMediaPath($sExistingLogos[$idx] ?? '');
+                $uploaded = $request->file("sponsor_files.$idx");
+
+                if ($uploaded && $uploaded->isValid()) {
+                    $logoPath = $this->safeUploadImage($uploaded, 'sponsors');
+                }
+
+                if ($logoPath === '') {
+                    continue;
+                }
+
+                $sponsors[] = [
+                    'name' => $name !== '' ? $name : 'Sponsor Partner',
+                    'link' => trim((string) ($sLinks[$idx] ?? '#')) ?: '#',
+                    'logo' => $logoPath,
+                ];
+            }
+
+            if ($request->hasFile('new_sponsor_file') && $request->file('new_sponsor_file')->isValid()) {
+                $logoPath = $this->safeUploadImage($request->file('new_sponsor_file'), 'sponsors');
+                $newName = trim((string) $request->input('new_sponsor_name', ''));
+                $sponsors[] = [
+                    'name' => $newName !== '' ? $newName : 'Sponsor Partner',
+                    'link' => trim((string) $request->input('new_sponsor_link', '#')) ?: '#',
+                    'logo' => $logoPath,
+                ];
+            }
+
+            \App\Models\SiteSetting::updateOrCreate(
+                ['key' => 'stall_sponsors_json'],
+                ['value' => json_encode(array_values($sponsors)), 'group' => 'stall_booking']
+            );
+        }
+
+        $this->cleanupUnreferencedStallMedia($oldPaths);
+
+        return back()->with('success', 'Our Sponsors settings updated successfully.');
     }
 
     public function conferenceBrochuresSettings()
@@ -2271,11 +3109,12 @@ class AdminController extends Controller
         $stallSettings = \App\Models\SiteSetting::where('group', 'stall_booking')->pluck('value', 'key')->toArray();
         $settings = array_merge($stallSettings, $detailsSettings);
 
-        $homeBrochures = isset($stallSettings['stall_home_brochures_json']) ? json_decode($stallSettings['stall_home_brochures_json'], true) : [];
-        if (!is_array($homeBrochures)) {
-            $homeBrochures = [];
-        }
-        return view('admin.stall_booking.details', compact('settings', 'homeBrochures'));
+        $homeBrochures = !empty($stallSettings['stall_home_brochures_json']) ? (json_decode($stallSettings['stall_home_brochures_json'], true) ?: []) : [];
+        $detailsFlyers = !empty($detailsSettings['stall_details_flyers_json'])
+            ? (json_decode($detailsSettings['stall_details_flyers_json'], true) ?: [])
+            : $homeBrochures;
+
+        return view('admin.stall_booking.details', compact('settings', 'homeBrochures', 'detailsFlyers'));
     }
 
     public function updateStallBookingDetailsSettings(Request $request)
@@ -2285,90 +3124,130 @@ class AdminController extends Controller
             'stall_details_badge',
             'stall_details_title',
             'stall_details_subtitle',
+            'stall_details_empty_text',
             'stall_details_heading',
             'stall_details_content',
         ];
         foreach ($detailsKeys as $key) {
             if ($request->has($key)) {
                 \App\Models\SiteSetting::updateOrCreate(
-                    ['key' => $key, 'group' => 'stall_booking_details'],
-                    ['value' => $request->input($key)]
+                    ['key' => $key],
+                    ['value' => $request->input($key), 'group' => 'stall_booking_details']
                 );
             }
         }
 
-        // 2. Home Section Controls
-        $stallKeys = [
-            'stall_home_show',
-            'stall_home_title',
-            'stall_home_btn_label',
-            'stall_home_btn_url',
-            'stall_home_btn_show',
-        ];
-        foreach ($stallKeys as $key) {
-            if ($request->has($key)) {
-                \App\Models\SiteSetting::updateOrCreate(
-                    ['key' => $key, 'group' => 'stall_booking'],
-                    ['value' => $request->input($key)]
-                );
-            }
-        }
-
-        // 3. Brochure Images Management
-        $hbTitles = $request->input('home_brochure_titles', []);
-        $hbUrls = $request->input('home_brochure_urls', []);
-        $hbExistingImages = $request->input('home_brochure_existing_images', []);
-        $hbUploadedFiles = $request->file('home_brochure_files', []);
-
-        $homeBrochures = [];
-        if (!empty($hbTitles)) {
-            foreach ($hbTitles as $idx => $title) {
-                if (empty(trim($title))) continue;
-
-                $imgPath = $hbExistingImages[$idx] ?? '';
-                if (isset($hbUploadedFiles[$idx]) && $hbUploadedFiles[$idx]->isValid()) {
-                    $imgPath = $this->safeUploadImage($hbUploadedFiles[$idx], 'images/stall_booking');
+        // Collect previously stored paths for cleanup
+        $oldPaths = [];
+        $oldDetailsRaw = \App\Models\SiteSetting::where('key', 'stall_details_flyers_json')->value('value');
+        $oldDetailsDecoded = $oldDetailsRaw ? json_decode((string) $oldDetailsRaw, true) : [];
+        if (is_array($oldDetailsDecoded)) {
+            foreach ($oldDetailsDecoded as $entry) {
+                if (!empty($entry['image'])) {
+                    $oldPaths[] = $entry['image'];
                 }
+            }
+        }
 
-                if (!empty($imgPath)) {
+        // 2. Home Section Controls & Brochures (only update if submitted)
+        if ($request->has('home_brochures_submitted') || $request->has('home_brochure_titles') || $request->has('stall_home_title')) {
+            $stallKeys = [
+                'stall_home_show',
+                'stall_home_title',
+                'stall_home_btn_label',
+                'stall_home_btn_url',
+                'stall_home_btn_show',
+            ];
+            foreach ($stallKeys as $key) {
+                if ($request->has($key)) {
+                    \App\Models\SiteSetting::updateOrCreate(
+                        ['key' => $key],
+                        ['value' => $request->input($key), 'group' => 'stall_booking']
+                    );
+                }
+            }
+
+            $oldHomeRaw = \App\Models\SiteSetting::where('key', 'stall_home_brochures_json')->value('value');
+            $oldHomeDecoded = $oldHomeRaw ? json_decode((string) $oldHomeRaw, true) : [];
+            if (is_array($oldHomeDecoded)) {
+                foreach ($oldHomeDecoded as $entry) {
+                    if (!empty($entry['image'])) {
+                        $oldPaths[] = $entry['image'];
+                    }
+                }
+            }
+
+            if ($request->has('home_brochure_titles') || $request->has('home_brochure_existing_images') || $request->hasFile('home_brochure_files')) {
+                $hbTitles = $request->input('home_brochure_titles', []);
+                $hbUrls = $request->input('home_brochure_urls', []);
+                $hbExistingImages = $request->input('home_brochure_existing_images', []);
+                $hbUploadedFiles = $request->file('home_brochure_files', []);
+
+                $homeBrochures = [];
+                $hbCount = max(count($hbTitles), count($hbExistingImages), is_array($hbUploadedFiles) ? count($hbUploadedFiles) : 0);
+                for ($idx = 0; $idx < $hbCount; $idx++) {
+                    $title = trim((string) ($hbTitles[$idx] ?? ''));
+                    $imgPath = $this->normalizeMediaPath($hbExistingImages[$idx] ?? '');
+                    $uploaded = $request->file("home_brochure_files.$idx");
+
+                    if ($uploaded && $uploaded->isValid()) {
+                        $imgPath = $this->safeUploadImage($uploaded, 'stall_booking');
+                    }
+
+                    if ($imgPath === '') {
+                        continue;
+                    }
+
                     $homeBrochures[] = [
-                        'title' => trim($title),
-                        'url' => trim($hbUrls[$idx] ?? '/page/stall-booking-details'),
-                        'image' => $imgPath
+                        'title' => $title !== '' ? $title : 'Conference Brochure',
+                        'url' => trim((string) ($hbUrls[$idx] ?? '/page/stall-booking-details')) ?: '/page/stall-booking-details',
+                        'image' => $imgPath,
                     ];
                 }
+
+                \App\Models\SiteSetting::updateOrCreate(
+                    ['key' => 'stall_home_brochures_json'],
+                    ['value' => json_encode(array_values($homeBrochures)), 'group' => 'stall_booking']
+                );
             }
         }
 
-        if ($request->filled('new_home_brochure_title') && $request->hasFile('new_home_brochure_file')) {
-            $file = $request->file('new_home_brochure_file');
-            if ($file->isValid()) {
-                $imgPath = $this->safeUploadImage($file, 'images/stall_booking');
-                $homeBrochures[] = [
-                    'title' => trim($request->input('new_home_brochure_title')),
-                    'url' => trim($request->input('new_home_brochure_url', '/page/stall-booking-details')),
-                    'image' => $imgPath
+        // 4. Stall Booking Details Page Flyers (CRUD)
+        if ($request->has('details_flyers_submitted')) {
+            $dfTitles = $request->input('details_flyer_titles', []);
+            $dfExisting = $request->input('details_flyer_existing_images', []);
+            $detailsFlyers = [];
+            $dfCount = max(count($dfTitles), count($dfExisting));
+            for ($idx = 0; $idx < $dfCount; $idx++) {
+                $dfTitle = trim((string)($dfTitles[$idx] ?? ''));
+                $dfImg = $this->normalizeMediaPath($dfExisting[$idx] ?? '');
+                $dfFile = $request->file("details_flyer_files.$idx");
+                if ($dfFile && $dfFile->isValid()) {
+                    $dfImg = $this->safeUploadImage($dfFile, 'stall_booking');
+                }
+                if ($dfImg === '') continue;
+                $detailsFlyers[] = [
+                    'title' => $dfTitle !== '' ? $dfTitle : 'Stall Booking & Merchandise Flyer',
+                    'image' => $dfImg,
                 ];
             }
+            \App\Models\SiteSetting::updateOrCreate(
+                ['key' => 'stall_details_flyers_json'],
+                ['value' => json_encode(array_values($detailsFlyers)), 'group' => 'stall_booking_details']
+            );
         }
 
-        // Always save the brochures array (even if empty, to keep banner clean & empty)
-        \App\Models\SiteSetting::updateOrCreate(
-            ['key' => 'stall_home_brochures_json', 'group' => 'stall_booking'],
-            ['value' => json_encode(array_values($homeBrochures))]
-        );
+        $this->cleanupUnreferencedStallMedia($oldPaths);
 
-        return back()->with('success', 'Stall Booking Details and Conference Brochures updated successfully.');
+        return back()->with('success', 'Stall Booking & Merchandise settings updated successfully.');
     }
 
     public function visitSettings()
     {
         $settings = \App\Models\SiteSetting::where('group', 'visit')->pluck('value', 'key')->toArray();
         
-        // Load places list or default 14 items
-        $placesJson = $settings['visit_places_json'] ?? null;
-        if ($placesJson) {
-            $places = json_decode($placesJson, true) ?: [];
+        if (array_key_exists('visit_places_json', $settings)) {
+            $places = json_decode((string) $settings['visit_places_json'], true) ?: [];
         } else {
             $places = [
                 ['title' => 'Marina Beach', 'image' => 'images/marina_beach.jpg', 'desc' => 'One of India’s longest urban beaches and an iconic landmark of Chennai.'],
@@ -2397,8 +3276,8 @@ class AdminController extends Controller
         foreach ($keys as $key) {
             if ($request->has($key)) {
                 \App\Models\SiteSetting::updateOrCreate(
-                    ['key' => $key, 'group' => 'visit'],
-                    ['value' => $request->input($key)]
+                    ['key' => $key],
+                    ['value' => $request->input($key), 'group' => 'visit']
                 );
             }
         }
@@ -2413,9 +3292,18 @@ class AdminController extends Controller
         foreach ($titles as $idx => $title) {
             if (empty(trim($title))) continue;
 
-            $imgPath = $existingImages[$idx] ?? 'images/marina_beach.jpg';
-            if (isset($uploadedImages[$idx]) && $uploadedImages[$idx]->isValid()) {
-                $imgPath = $this->safeUploadImage($uploadedImages[$idx], 'images');
+            $imgPath = $this->normalizeMediaPath($existingImages[$idx] ?? '');
+            $uploaded = $request->file("place_new_images.$idx");
+            if ($uploaded && $uploaded->isValid()) {
+                $oldImg = $imgPath;
+                $imgPath = $this->safeUploadImage($uploaded, 'visit');
+                if ($oldImg && $oldImg !== $imgPath) {
+                    $this->deleteStoredFile($oldImg);
+                }
+            }
+
+            if ($imgPath === '') {
+                $imgPath = 'images/marina_beach.jpg';
             }
 
             $places[] = [
@@ -2429,7 +3317,7 @@ class AdminController extends Controller
         if ($request->filled('new_place_title')) {
             $newImgPath = 'images/marina_beach.jpg';
             if ($request->hasFile('new_place_image') && $request->file('new_place_image')->isValid()) {
-                $newImgPath = $this->safeUploadImage($request->file('new_place_image'), 'images');
+                $newImgPath = $this->safeUploadImage($request->file('new_place_image'), 'visit');
             }
             $places[] = [
                 'title' => trim($request->input('new_place_title')),
@@ -2439,11 +3327,136 @@ class AdminController extends Controller
         }
 
         \App\Models\SiteSetting::updateOrCreate(
-            ['key' => 'visit_places_json', 'group' => 'visit'],
-            ['value' => json_encode(array_values($places))]
+            ['key' => 'visit_places_json'],
+            ['value' => json_encode(array_values($places)), 'group' => 'visit']
         );
 
         return back()->with('success', 'Visit and Places of Interest settings updated successfully.');
+    }
+
+    // CMS: Admin Account, Change Password & Login Portal Branding
+    public function accountSettings()
+    {
+        $user = Auth::user();
+        $admins = User::where('is_admin', true)->orderBy('id')->get();
+        $settings = SiteSetting::pluck('value', 'key')->toArray();
+        return view('admin.account.index', compact('user', 'admins', 'settings'));
+    }
+
+    public function updateOwnAccount(Request $request)
+    {
+        $user = Auth::user();
+
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email,' . $user->id],
+            'current_password' => ['nullable', 'required_with:new_password', 'string'],
+            'new_password' => ['nullable', 'string', 'min:6', 'confirmed'],
+        ]);
+
+        if ($request->filled('new_password')) {
+            if (!Hash::check($request->input('current_password'), $user->password)) {
+                return back()->withErrors(['current_password' => 'Your current password is incorrect.'])->withInput();
+            }
+            $user->password = $request->input('new_password');
+        }
+
+        $user->name = trim($request->input('name'));
+        $user->email = trim($request->input('email'));
+        $user->save();
+
+        return back()->with('success', 'Your admin profile' . ($request->filled('new_password') ? ' and password' : '') . ' updated successfully.');
+    }
+
+    public function updateLoginPortalSettings(Request $request)
+    {
+        $keys = [
+            'login_page_title',
+            'login_heading',
+            'login_subtitle',
+            'login_email_label',
+            'login_password_label',
+            'login_btn_text',
+            'login_back_text',
+        ];
+        foreach ($keys as $key) {
+            if ($request->has($key)) {
+                SiteSetting::updateOrCreate(
+                    ['key' => $key],
+                    ['value' => $request->input($key), 'group' => 'admin_portal']
+                );
+            }
+        }
+
+        if ($request->boolean('remove_login_logo')) {
+            $oldLogo = SiteSetting::where('key', 'login_logo')->value('value');
+            if ($oldLogo) {
+                $this->deleteStoredFile($oldLogo);
+            }
+            SiteSetting::updateOrCreate(['key' => 'login_logo'], ['value' => '', 'group' => 'admin_portal']);
+        } elseif ($request->hasFile('login_logo') && $request->file('login_logo')->isValid()) {
+            $oldLogo = SiteSetting::where('key', 'login_logo')->value('value');
+            $logoPath = $this->safeUploadImage($request->file('login_logo'), 'settings');
+            if ($oldLogo && $oldLogo !== $logoPath) {
+                $this->deleteStoredFile($oldLogo);
+            }
+            SiteSetting::updateOrCreate(['key' => 'login_logo'], ['value' => $logoPath, 'group' => 'admin_portal']);
+        }
+
+        return back()->with('success', 'Admin Login Portal branding saved successfully.');
+    }
+
+    public function storeAdminUser(Request $request)
+    {
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:6', 'confirmed'],
+        ]);
+
+        $admin = new User([
+            'name' => trim($request->input('name')),
+            'email' => trim($request->input('email')),
+            'password' => $request->input('password'),
+        ]);
+        $admin->is_admin = true;
+        $admin->save();
+
+        return back()->with('success', 'New admin user created successfully.');
+    }
+
+    public function updateAdminUser(Request $request, $id)
+    {
+        $target = User::findOrFail($id);
+
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email,' . $target->id],
+            'password' => ['nullable', 'string', 'min:6'],
+        ]);
+
+        $target->name = trim($request->input('name'));
+        $target->email = trim($request->input('email'));
+        if ($request->filled('password')) {
+            $target->password = $request->input('password');
+        }
+        $target->save();
+
+        return back()->with('success', 'Admin account "' . $target->name . '" updated successfully.');
+    }
+
+    public function destroyAdminUser($id)
+    {
+        $target = User::findOrFail($id);
+        if ((int)$target->id === (int)Auth::id()) {
+            return back()->withErrors(['admin_delete' => 'You cannot delete the currently signed-in admin account.']);
+        }
+        if (User::where('is_admin', true)->count() <= 1) {
+            return back()->withErrors(['admin_delete' => 'At least one admin account must remain active.']);
+        }
+
+        $target->delete();
+        return back()->with('success', 'Admin user deleted successfully.');
     }
 }
 

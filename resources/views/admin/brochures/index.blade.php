@@ -1,6 +1,6 @@
 @extends('layouts.admin_cms')
 
-@section('header_title', 'Conference Brochures CMS')
+@section('header_title', 'Notification CMS')
 
 @section('content')
 <style>
@@ -93,7 +93,7 @@
 </style>
 
 @php
-    $sectionHeading = $settings['stall_home_title'] ?? 'Conference <span style="color: #009688;">Brochures</span>';
+    $sectionHeading = $settings['stall_home_title'] ?? 'Notification';
     $isSectionVisible = ($settings['stall_home_show'] ?? '1') == '1';
     $btnLabel = $settings['stall_home_btn_label'] ?? 'Explore Full Stall Booking & Merchandise Details &rarr;';
     $btnUrl = $settings['stall_home_btn_url'] ?? '/page/stall-booking-details';
@@ -106,7 +106,7 @@
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
         <div>
             <h2 style="font-size: 1.7rem; font-weight: 800; color: #0a192f; margin: 0 0 4px 0;">
-                <i class="fa-solid fa-book-open" style="color: #00A896; margin-right: 8px;"></i> Conference Brochures (Home Showcase) CMS
+                <i class="fa-solid fa-bell" style="color: #00A896; margin-right: 8px;"></i> Notification (Home Showcase) CMS
             </h2>
             <p style="color: #64748b; font-size: 0.95rem; margin: 0;">Customize the 3 brochure image cards, title, and explore button shown on the Home screen.</p>
         </div>
@@ -136,33 +136,24 @@
             <div style="width: 65px; height: 3.5px; background: linear-gradient(90deg, #009688, #84cc16); margin: 0 auto; border-radius: 4px;"></div>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat({{ count($homeBrochures) > 0 ? min(count($homeBrochures), 3) : 1 }}, 1fr); gap: 20px; max-width: 950px; margin: 0 auto 25px auto;">
-            @forelse($homeBrochures as $idx => $hb)
-                @php
-                    $hbRaw = $hb['image'] ?? '';
-                    if (empty($hbRaw)) continue;
-                    $cleanHb = ltrim($hbRaw, '/');
-                    if (str_starts_with($cleanHb, 'storage/')) {
-                        $hbImg = asset($cleanHb);
-                    } elseif (preg_match('/^\d+_/', basename($cleanHb)) || file_exists(storage_path('app/public/' . $cleanHb))) {
-                        $hbImg = asset('storage/' . $cleanHb);
-                    } else {
-                        $hbImg = asset($cleanHb);
-                    }
-                @endphp
-                <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 8px; text-align: center;">
-                    <a href="{{ $hbImg }}" target="_blank" title="Click to view full HD">
-                        <img src="{{ $hbImg }}" alt="{{ $hb['title'] }}" onerror="if (!this.dataset.triedStorage && this.src.indexOf('/storage/') === -1) { this.dataset.triedStorage = '1'; this.src = this.src.replace('/images/', '/storage/images/'); }" style="width: 100%; height: auto; max-height: 280px; object-fit: contain; border-radius: 8px; border: 1px solid #f1f5f9; display: block; image-rendering: -webkit-optimize-contrast;">
-                    </a>
-                    <div style="margin-top: 8px; font-size: 0.78rem; font-weight: 700; color: #334155; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $hb['title'] }}</div>
-                </div>
-            @empty
-                <div style="background: #ffffff; border: 1.5px dashed #cbd5e1; border-radius: 12px; padding: 35px 20px; text-align: center; color: #64748b; grid-column: 1 / -1;">
-                    <i class="fa-regular fa-image" style="font-size: 2.5rem; color: #94a3b8; display: block; margin-bottom: 8px;"></i>
-                    No brochure cards currently added. The banner is completely empty.
-                </div>
-            @endforelse
-        </div>
+        @if(!empty($homeBrochures))
+            <div style="display: grid; grid-template-columns: repeat({{ min(count($homeBrochures), 3) }}, 1fr); gap: 20px; max-width: 950px; margin: 0 auto 25px auto;">
+                @foreach($homeBrochures as $idx => $hb)
+                    @if(!empty($hb['image']))
+                        <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 8px; text-align: center;">
+                            <a href="{{ asset($hb['image']) }}" target="_blank" title="Click to view full HD">
+                                <img src="{{ asset($hb['image']) }}" alt="{{ $hb['title'] ?? 'Brochure' }}" style="width: 100%; height: auto; max-height: 280px; object-fit: contain; border-radius: 8px; border: 1px solid #f1f5f9; display: block; image-rendering: -webkit-optimize-contrast;">
+                            </a>
+                            <div style="margin-top: 8px; font-size: 0.78rem; font-weight: 700; color: #334155; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $hb['title'] ?? 'Brochure' }}</div>
+                        </div>
+                    @endif
+                @endforeach
+            </div>
+        @else
+            <div style="max-width: 600px; margin: 0 auto 25px auto; padding: 24px; border: 1.5px dashed #cbd5e1; border-radius: 12px; text-align: center; color: #64748b; font-size: 0.92rem;">
+                No brochure cards uploaded yet.
+            </div>
+        @endif
 
         @if($showBtn)
         <div style="text-align: center;">
@@ -227,7 +218,7 @@
             </p>
 
             <div id="home-brochures-container">
-                @foreach($homeBrochures as $idx => $hb)
+                @forelse($homeBrochures as $idx => $hb)
                     <div class="item-card home-brochure-row">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                             <span style="font-weight: 800; color: #0f172a; font-size: 0.95rem;">
@@ -241,7 +232,7 @@
                         <div style="display: grid; grid-template-columns: 1.5fr 1.5fr 1fr 2fr; gap: 15px; align-items: center;">
                             <div>
                                 <label class="form-label">Card Title / Alt Text</label>
-                                <input type="text" name="home_brochure_titles[]" value="{{ $hb['title'] }}" class="form-input" required>
+                                <input type="text" name="home_brochure_titles[]" value="{{ $hb['title'] ?? '' }}" class="form-input" required>
                             </div>
 
                             <div>
@@ -251,24 +242,14 @@
 
                             <div>
                                 <label class="form-label">Current Image (HD)</label>
-                                @php
-                                    $rowRaw = $hb['image'] ?? '';
-                                    $cleanRow = ltrim($rowRaw, '/');
-                                    if (str_starts_with($cleanRow, 'storage/')) {
-                                        $rowImg = asset($cleanRow);
-                                    } elseif (preg_match('/^\d+_/', basename($cleanRow)) || file_exists(storage_path('app/public/' . $cleanRow))) {
-                                        $rowImg = asset('storage/' . $cleanRow);
-                                    } else {
-                                        $rowImg = !empty($cleanRow) ? asset($cleanRow) : '';
-                                    }
-                                @endphp
                                 <div style="display: flex; align-items: center; gap: 10px;">
-                                    @if(!empty($rowImg))
-                                    <a href="{{ $rowImg }}" target="_blank" title="View Full HD" style="display: inline-block;">
-                                        <img src="{{ $rowImg }}" alt="{{ $hb['title'] }}" id="home_brochure_preview_img_{{ $idx }}" onerror="if (!this.dataset.triedStorage && this.src.indexOf('/storage/') === -1) { this.dataset.triedStorage = '1'; this.src = this.src.replace('/images/', '/storage/images/'); }" style="height: 70px; width: auto; max-width: 100px; object-fit: contain; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #fff; padding: 2px; image-rendering: -webkit-optimize-contrast;">
-                                    </a>
+                                    @if(!empty($hb['image']))
+                                        <a href="{{ asset($hb['image']) }}" target="_blank" title="View Full HD" style="display: inline-block;">
+                                            <img src="{{ asset($hb['image']) }}" alt="{{ $hb['title'] ?? 'Brochure' }}" id="home_brochure_preview_img_{{ $idx }}" style="height: 70px; width: auto; max-width: 100px; object-fit: contain; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #fff; padding: 2px; image-rendering: -webkit-optimize-contrast;">
+                                        </a>
                                     @else
-                                    <span style="font-size: 0.78rem; color: #94a3b8; padding: 6px 10px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 6px;">No Image</span>
+                                        <img src="" alt="Preview" id="home_brochure_preview_img_{{ $idx }}" style="display: none; height: 70px; width: auto; max-width: 100px; object-fit: contain; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #fff; padding: 2px;">
+                                        <span class="no-preview-placeholder" style="color: #64748b; font-size: 0.82rem;">No image</span>
                                     @endif
                                     <input type="hidden" name="home_brochure_existing_images[]" value="{{ $hb['image'] ?? '' }}">
                                 </div>
@@ -280,7 +261,11 @@
                             </div>
                         </div>
                     </div>
-                @endforeach
+                @empty
+                    <div class="empty-brochure-hint" style="padding: 18px; border: 1.5px dashed #cbd5e1; border-radius: 10px; text-align: center; color: #64748b; margin-bottom: 14px; font-size: 0.9rem;">
+                        No brochure cards configured yet. Click below to add your first brochure card.
+                    </div>
+                @endforelse
             </div>
 
             <button type="button" class="btn-add-item" onclick="addHomeBrochureRow()" style="margin-top: 10px;">
@@ -311,12 +296,15 @@
                 if (img) {
                     img.src = e.target.result;
                     img.style.display = 'block';
+                    const wrap = img.closest('div');
+                    if (wrap) {
+                        const ph = wrap.querySelector('.no-preview-placeholder');
+                        if (ph) ph.style.display = 'none';
+                    }
                     if (img.parentElement && img.parentElement.tagName === 'A') {
                         img.parentElement.href = e.target.result;
                     }
                 }
-                const ph = document.getElementById(targetId + '_placeholder');
-                if (ph) ph.style.display = 'none';
             };
             reader.readAsDataURL(input.files[0]);
         }
@@ -331,6 +319,8 @@
 
     function addHomeBrochureRow() {
         const container = document.getElementById('home-brochures-container');
+        const emptyHint = container.querySelector('.empty-brochure-hint');
+        if (emptyHint) emptyHint.remove();
         const count = container.querySelectorAll('.home-brochure-row').length + 1;
         const newImgId = 'new_home_brochure_img_' + Date.now();
         const row = document.createElement('div');
@@ -357,7 +347,7 @@
                     <label class="form-label">Instant HD Preview</label>
                     <div style="display: flex; align-items: center; gap: 10px;">
                         <img id="${newImgId}" src="" alt="Preview" style="display: none; height: 70px; width: auto; max-width: 100px; object-fit: contain; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #fff; padding: 2px;">
-                        <span id="${newImgId}_placeholder" style="display: inline-block; padding: 6px 10px; background: #f1f5f9; border-radius: 6px; font-size: 0.78rem; color: #64748b;">No image chosen</span>
+                        <span class="no-preview-placeholder" style="color: #64748b; font-size: 0.82rem;">Select image</span>
                         <input type="hidden" name="home_brochure_existing_images[]" value="">
                     </div>
                 </div>

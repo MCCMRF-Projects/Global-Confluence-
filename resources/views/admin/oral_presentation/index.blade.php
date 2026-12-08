@@ -124,22 +124,6 @@
                     {{ $announcement }}
                 </div>
 
-                <!-- Spec Grid Preview -->
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 25px;">
-                    <div style="background: #f8fafc; border-left: 4px solid #00A896; border-radius: 8px; padding: 15px;">
-                        <h4 style="color: #0f172a; font-size: 0.95rem; font-weight: 700; margin: 0 0 4px 0;"><i class="fa-solid fa-clock" style="color: #00A896;"></i> Duration</h4>
-                        <p style="color: #475569; font-size: 0.85rem; margin: 0;">{{ $settings['oral_spec_duration'] ?? '8 mins presentation + 2 mins Q&A' }}</p>
-                    </div>
-                    <div style="background: #f8fafc; border-left: 4px solid #00A896; border-radius: 8px; padding: 15px;">
-                        <h4 style="color: #0f172a; font-size: 0.95rem; font-weight: 700; margin: 0 0 4px 0;"><i class="fa-solid fa-file-powerpoint" style="color: #00A896;"></i> Slide Format</h4>
-                        <p style="color: #475569; font-size: 0.85rem; margin: 0;">{{ $settings['oral_spec_format'] ?? '16:9 Widescreen (PPTX / PDF)' }}</p>
-                    </div>
-                    <div style="background: #f8fafc; border-left: 4px solid #00A896; border-radius: 8px; padding: 15px;">
-                        <h4 style="color: #0f172a; font-size: 0.95rem; font-weight: 700; margin: 0 0 4px 0;"><i class="fa-solid fa-language" style="color: #00A896;"></i> Language</h4>
-                        <p style="color: #475569; font-size: 0.85rem; margin: 0;">{{ $settings['oral_spec_lang'] ?? 'English (Official Conference Medium)' }}</p>
-                    </div>
-                </div>
-
                 <!-- Guidelines Preview -->
                 <h4 style="color: #0f172a; font-size: 1.1rem; font-weight: 700; margin-bottom: 12px;"><i class="fa-solid fa-circle-check" style="color: #00A896;"></i> Submission Guidelines</h4>
                 <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
@@ -182,33 +166,12 @@
                 </div>
             </div>
 
-            <div class="admin-card-section">
-                <h3 style="margin: 0 0 18px 0; font-size: 1.25rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px;">
-                    <i class="fa-solid fa-list-check" style="color: #00A896;"></i> 2. Presentation Specifications
-                </h3>
-
-                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 20px;">
-                    <div>
-                        <label class="form-label">Presentation Duration</label>
-                        <input type="text" name="oral_spec_duration" value="{{ $settings['oral_spec_duration'] ?? '8 mins presentation + 2 mins Q&A' }}" class="form-input">
-                    </div>
-                    <div>
-                        <label class="form-label">Slide Aspect Ratio & Format</label>
-                        <input type="text" name="oral_spec_format" value="{{ $settings['oral_spec_format'] ?? '16:9 Widescreen (PPTX / PDF)' }}" class="form-input">
-                    </div>
-                    <div>
-                        <label class="form-label">Official Language</label>
-                        <input type="text" name="oral_spec_lang" value="{{ $settings['oral_spec_lang'] ?? 'English (Official Conference Medium)' }}" class="form-input">
-                    </div>
-                </div>
-            </div>
-
             <!-- Dynamic Guidelines Items (Add / Edit / Delete) -->
             <div class="admin-card-section">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px;">
                     <div>
                         <h3 style="margin: 0 0 4px 0; font-size: 1.25rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px;">
-                            <i class="fa-solid fa-list-ol" style="color: #00A896;"></i> 3. Dynamic Submission & Presentation Guidelines
+                            <i class="fa-solid fa-list-ol" style="color: #00A896;"></i> 2. Dynamic Submission Guidelines
                         </h3>
                         <p style="color: #64748b; font-size: 0.9rem; margin: 0;">Add new guidelines, edit existing points, or delete obsolete instructions.</p>
                     </div>
@@ -228,6 +191,123 @@
                         </div>
                     @endforeach
                 </div>
+            </div>
+
+            <!-- 4. Document Formatting Specifications -->
+            <div class="admin-card-section">
+                <h3 style="margin: 0 0 18px 0; font-size: 1.25rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-sliders" style="color: #00A896;"></i> 4. Document Formatting Specifications
+                </h3>
+                <div style="margin-bottom: 16px;">
+                    <label class="form-label">Section Heading</label>
+                    <input type="text" name="oral_fmt_heading" value="{{ $settings['oral_fmt_heading'] ?? 'Document Formatting Specifications' }}" class="form-input" required>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+                    <div>
+                        <label class="form-label">Title Format Label</label>
+                        <input type="text" name="oral_fmt_title_label" value="{{ $settings['oral_fmt_title_label'] ?? 'Title Format' }}" class="form-input" style="margin-bottom: 8px;">
+                        <input type="text" name="oral_fmt_title_val" value="{{ $settings['oral_fmt_title_val'] ?? 'Times New Roman, 14 pt, Bold, Centered' }}" class="form-input">
+                    </div>
+                    <div>
+                        <label class="form-label">Authors &amp; Affiliations Label</label>
+                        <input type="text" name="oral_fmt_authors_label" value="{{ $settings['oral_fmt_authors_label'] ?? 'Authors & Affiliations' }}" class="form-input" style="margin-bottom: 8px;">
+                        <input type="text" name="oral_fmt_authors_val" value="{{ $settings['oral_fmt_authors_val'] ?? 'Times New Roman, 12 pt, Italic, Centered' }}" class="form-input">
+                    </div>
+                    <div>
+                        <label class="form-label">Body Text Label</label>
+                        <input type="text" name="oral_fmt_body_label" value="{{ $settings['oral_fmt_body_label'] ?? 'Body Text' }}" class="form-input" style="margin-bottom: 8px;">
+                        <input type="text" name="oral_fmt_body_val" value="{{ $settings['oral_fmt_body_val'] ?? 'Times New Roman, 12 pt, Justified' }}" class="form-input">
+                    </div>
+                    <div>
+                        <label class="form-label">Line Spacing Label</label>
+                        <input type="text" name="oral_fmt_spacing_label" value="{{ $settings['oral_fmt_spacing_label'] ?? 'Line Spacing' }}" class="form-input" style="margin-bottom: 8px;">
+                        <input type="text" name="oral_fmt_spacing_val" value="{{ $settings['oral_fmt_spacing_val'] ?? '1.5 Line Spacing' }}" class="form-input">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. Oral Presentation Guidelines & Spec Cards -->
+            <div class="admin-card-section">
+                <h3 style="margin: 0 0 18px 0; font-size: 1.25rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-microphone" style="color: #00A896;"></i> 5. Oral Presentation Guidelines &amp; Spec Cards
+                </h3>
+                <div style="margin-bottom: 18px;">
+                    <label class="form-label">Section Heading</label>
+                    <input type="text" name="oral_guide_heading" value="{{ $settings['oral_guide_heading'] ?? 'Oral Presentation Guidelines' }}" class="form-input" required>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
+                    <div>
+                        <label class="form-label">Card 1 Title</label>
+                        <input type="text" name="oral_slot_title" value="{{ $settings['oral_slot_title'] ?? 'Time & Presentation Slot' }}" class="form-input" style="margin-bottom: 8px;">
+                        <textarea name="oral_slot_desc" rows="3" class="form-input">{{ $settings['oral_slot_desc'] ?? "10 minutes presentation + 5 minutes Q&A.\nArrive 15 mins early to load slides with tech team." }}</textarea>
+                    </div>
+                    <div>
+                        <label class="form-label">Card 2 Title</label>
+                        <input type="text" name="oral_slide_title" value="{{ $settings['oral_slide_title'] ?? 'Slide Format & Length' }}" class="form-input" style="margin-bottom: 8px;">
+                        <textarea name="oral_slide_desc" rows="3" class="form-input">{{ $settings['oral_slide_desc'] ?? 'PowerPoint or PDF (16:9 ratio). Max 10–12 slides for a 10-minute talk (1 slide/min).' }}</textarea>
+                    </div>
+                    <div>
+                        <label class="form-label">Card 3 Title</label>
+                        <input type="text" name="oral_design_title" value="{{ $settings['oral_design_title'] ?? 'Slide Design' }}" class="form-input" style="margin-bottom: 8px;">
+                        <textarea name="oral_design_desc" rows="3" class="form-input">{{ $settings['oral_design_desc'] ?? 'Minimum 24 pt font. One key message per slide. Use high-contrast colors & clear charts.' }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. Presentation Delivery & Language & Conduct -->
+            @php
+                $defaultDelivery = [
+                    'Do not read directly from slides or a script.',
+                    'Speak clearly at a steady pace and rehearse beforehand.',
+                    'Session chairs will signal at 2 mins remaining; presentations exceeding time limits will be stopped.',
+                    'No promotional material unrelated to the topic.',
+                ];
+                $deliveryItems = !empty($settings['oral_delivery_items']) ? json_decode($settings['oral_delivery_items'], true) : $defaultDelivery;
+                if (!is_array($deliveryItems) || empty($deliveryItems)) $deliveryItems = $defaultDelivery;
+
+                $defaultConduct = [
+                    'Presentations must be delivered in English.',
+                    'Include title, author name, affiliation & conflict-of-interest disclosure on slides 1 & 2.',
+                    'Add a final "Key Takeaways" slide with contact details.',
+                    'Be respectful in Q&A and acknowledge funding sources & co-authors.',
+                ];
+                $conductItems = !empty($settings['oral_conduct_items']) ? json_decode($settings['oral_conduct_items'], true) : $defaultConduct;
+                if (!is_array($conductItems) || empty($conductItems)) $conductItems = $defaultConduct;
+            @endphp
+            <div class="admin-card-section">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <h4 style="margin: 0; font-size: 1.1rem; font-weight: 700; color: #0f172a;"><i class="fa-solid fa-comments" style="color: #00A896;"></i> 6a. Presentation Delivery</h4>
+                            <button type="button" onclick="addOralSubRow('delivery-container', 'oral_delivery_items[]')" style="background: #e6fffa; color: #0d9488; border: 1px solid #99f6e4; padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 0.82rem; cursor: pointer;">+ Add</button>
+                        </div>
+                        <input type="text" name="oral_delivery_title" value="{{ $settings['oral_delivery_title'] ?? 'Presentation Delivery' }}" class="form-input" style="margin-bottom: 12px;">
+                        <div id="delivery-container" style="display: flex; flex-direction: column; gap: 8px;">
+                            @foreach($deliveryItems as $dItem)
+                                <div class="dynamic-item-row">
+                                    <input type="text" name="oral_delivery_items[]" value="{{ $dItem }}" class="form-input" style="flex:1; padding:8px 12px;" required>
+                                    <button type="button" onclick="this.closest('.dynamic-item-row').remove()" style="background:#fee2e2; color:#dc2626; border:1px solid #fecaca; width:34px; height:34px; border-radius:6px; cursor:pointer;"><i class="fa-solid fa-trash-can"></i></button>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <h4 style="margin: 0; font-size: 1.1rem; font-weight: 700; color: #0f172a;"><i class="fa-solid fa-earth-americas" style="color: #00A896;"></i> 6b. Language &amp; Conduct</h4>
+                            <button type="button" onclick="addOralSubRow('conduct-container', 'oral_conduct_items[]')" style="background: #e6fffa; color: #0d9488; border: 1px solid #99f6e4; padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 0.82rem; cursor: pointer;">+ Add</button>
+                        </div>
+                        <input type="text" name="oral_conduct_title" value="{{ $settings['oral_conduct_title'] ?? 'Language & Conduct' }}" class="form-input" style="margin-bottom: 12px;">
+                        <div id="conduct-container" style="display: flex; flex-direction: column; gap: 8px;">
+                            @foreach($conductItems as $cItem)
+                                <div class="dynamic-item-row">
+                                    <input type="text" name="oral_conduct_items[]" value="{{ $cItem }}" class="form-input" style="flex:1; padding:8px 12px;" required>
+                                    <button type="button" onclick="this.closest('.dynamic-item-row').remove()" style="background:#fee2e2; color:#dc2626; border:1px solid #fecaca; width:34px; height:34px; border-radius:6px; cursor:pointer;"><i class="fa-solid fa-trash-can"></i></button>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
 
                 <div style="text-align: right; margin-top: 25px;">
                     <button type="submit" class="btn" style="background: linear-gradient(135deg, #00A896, #028090); color: #ffffff; padding: 13px 34px; border-radius: 10px; font-weight: 800; font-size: 1rem; border: none; cursor: pointer; box-shadow: 0 4px 15px rgba(0, 168, 150, 0.35); display: inline-flex; align-items: center; gap: 8px;">
@@ -242,6 +322,18 @@
 </div>
 
 <script>
+    function addOralSubRow(containerId, inputName) {
+        const container = document.getElementById(containerId);
+        const div = document.createElement('div');
+        div.className = 'dynamic-item-row';
+        div.innerHTML = `
+            <input type="text" name="${inputName}" value="" class="form-input" style="flex:1; padding:8px 12px;" required placeholder="Enter item...">
+            <button type="button" onclick="this.closest('.dynamic-item-row').remove()" style="background:#fee2e2; color:#dc2626; border:1px solid #fecaca; width:34px; height:34px; border-radius:6px; cursor:pointer;"><i class="fa-solid fa-trash-can"></i></button>
+        `;
+        container.appendChild(div);
+        div.querySelector('input').focus();
+    }
+
     function addGuidelineRow() {
         const container = document.getElementById('guidelines-container');
         const div = document.createElement('div');

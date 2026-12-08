@@ -148,7 +148,12 @@
     }
 </style>
 
-<div class="page-title">About Us Section Settings</div>
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 20px;">
+    <div class="page-title" style="margin-bottom: 0;">About Conference Settings</div>
+    <a href="{{ route('about-conference') }}" target="_blank" style="background: #ffffff; color: #0f172a; border: 1.5px solid #cbd5e1; padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 0.9rem; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-arrow-up-right-from-square"></i> View Live Page
+    </a>
+</div>
 
 @if(session('success'))
     <div class="success-alert">
@@ -160,12 +165,48 @@
 <form method="POST" action="{{ route('admin.about.update') }}">
     @csrf
 
+    <!-- Card 0: Page Banner & Section Headings -->
+    <div class="config-card">
+        <div class="card-header">
+            <div class="card-title">
+                <i class="fa-solid fa-heading"></i>
+                1. Page Banner &amp; Countdown Settings
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label class="form-label">Banner Title</label>
+                <input type="text" name="about_banner_title" class="form-control" value="{{ $settings['about_banner_title'] ?? 'ABOUT THE CONFERENCE' }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Banner Subtitle</label>
+                <input type="text" name="about_banner_subtitle" class="form-control" value="{{ $settings['about_banner_subtitle'] ?? 'Global One Health Confluence 2026 | Madras Christian College' }}">
+            </div>
+        </div>
+
+        <div class="grid-3">
+            <div class="form-group">
+                <label class="form-label">Main Section Title</label>
+                <input type="text" name="about_section_title" class="form-control" value="{{ $settings['about_section_title'] ?? 'About the Conference' }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Countdown Heading</label>
+                <input type="text" name="about_countdown_title" class="form-control" value="{{ $settings['about_countdown_title'] ?? 'Conference Starts In' }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Countdown Target Date &amp; Time</label>
+                <input type="text" name="about_countdown_date" class="form-control" value="{{ $settings['about_countdown_date'] ?? 'Dec 21, 2026 09:00:00' }}" placeholder="Dec 21, 2026 09:00:00">
+            </div>
+        </div>
+    </div>
+
     <!-- Card 1: Conference Overview & Statements -->
     <div class="config-card">
         <div class="card-header">
             <div class="card-title">
                 <i class="fa-solid fa-bullseye"></i>
-                Conference Overview, Mission & Vision
+                2. Conference Overview, Mission &amp; Vision
             </div>
         </div>
 
@@ -176,10 +217,14 @@
 
         <div class="grid-2">
             <div class="form-group">
+                <label class="form-label">Mission Title</label>
+                <input type="text" name="about_mission_title" class="form-control" value="{{ $settings['about_mission_title'] ?? 'Our Mission' }}" style="margin-bottom: 12px;">
                 <label class="form-label">Our Mission</label>
                 <textarea name="about_mission" class="form-control" rows="3">{{ $settings['about_mission'] ?? '' }}</textarea>
             </div>
             <div class="form-group">
+                <label class="form-label">Vision Title</label>
+                <input type="text" name="about_vision_title" class="form-control" value="{{ $settings['about_vision_title'] ?? 'Our Vision' }}" style="margin-bottom: 12px;">
                 <label class="form-label">Our Vision</label>
                 <textarea name="about_vision" class="form-control" rows="3">{{ $settings['about_vision'] ?? '' }}</textarea>
             </div>

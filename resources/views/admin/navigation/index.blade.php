@@ -1,615 +1,526 @@
 @extends('layouts.admin_cms')
 
-@section('header_title', 'Header Navigation Settings')
+@section('header_title', 'Header Logos & Navigation Menu CMS')
 
 @section('content')
-<div class="card">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--admin-border); padding-bottom: 15px;">
+<style>
+    .nav-cms-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+    .cms-section-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 26px 28px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+    }
+    .cms-sec-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-bottom: 14px;
+        margin-bottom: 18px;
+        border-bottom: 1.5px solid #f1f5f9;
+    }
+    .cms-sec-head h3 {
+        margin: 0;
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: #0a192f;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .logo-crud-row {
+        display: grid;
+        grid-template-columns: 88px 1.2fr 1fr 1.2fr auto;
+        gap: 12px;
+        align-items: center;
+        background: #f8fafc;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 12px 14px;
+    }
+    .nav-menu-card {
+        background: #f8fafc;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 14px;
+        padding: 18px 20px;
+        margin-bottom: 16px;
+    }
+    .nav-parent-grid {
+        display: grid;
+        grid-template-columns: 1.3fr 1.3fr 125px;
+        gap: 12px;
+        align-items: end;
+    }
+    .nav-sub-list {
+        margin-top: 14px;
+        padding-left: 18px;
+        border-left: 3px solid #00A896;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .nav-sub-row {
+        display: grid;
+        grid-template-columns: 1.2fr 1.2fr 125px 105px auto;
+        gap: 10px;
+        align-items: end;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 10px 12px;
+    }
+    .f-label {
+        display: block;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #475569;
+        margin-bottom: 4px;
+    }
+    .f-input {
+        width: 100%;
+        padding: 9px 12px;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 8px;
+        background: #ffffff;
+        font-size: 0.9rem;
+        color: #0f172a;
+        box-sizing: border-box;
+    }
+    .f-input:focus {
+        border-color: #00A896;
+        outline: none;
+    }
+    .btn-mini {
+        padding: 8px 11px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #1e293b;
+        font-size: 0.82rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .btn-mini:hover {
+        background: #f1f5f9;
+    }
+    .btn-mini-danger {
+        background: #fee2e2;
+        color: #dc2626;
+        border-color: #fecaca;
+    }
+    .btn-mini-danger:hover {
+        background: #fecaca;
+    }
+    .btn-mini-teal {
+        background: #e6f7f5;
+        color: #007f71;
+        border-color: #99f6e4;
+    }
+    .btn-mini-teal:hover {
+        background: #ccfbf1;
+    }
+    @media (max-width: 950px) {
+        .logo-crud-row, .nav-parent-grid, .nav-sub-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+@php
+    $mainLogoHeight = (int)($settings['nav_main_logo_height'] ?? 82);
+    $spLogoHeight = (int)($settings['nav_sponsor_logo_height'] ?? 80);
+@endphp
+
+<div class="nav-cms-wrap">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
         <div>
-            <h3 style="color: var(--admin-sidebar); margin-bottom: 5px;">Header Navigation Bar Management</h3>
-            <p style="font-size: 0.9rem; color: #64748b;">Customize all navigation item names (labels), destination URLs/paths, and visibility across the main header navigation menu.</p>
+            <h2 style="font-size: 1.65rem; font-weight: 800; color: #0a192f; margin: 0 0 4px 0;">
+                <i class="fa-solid fa-bars-staggered" style="color: #00A896; margin-right: 8px;"></i> Header Logos &amp; Navigation Menu (CRUD)
+            </h2>
+            <p style="color: #64748b; font-size: 0.94rem; margin: 0;">Add, edit, reorder, show/hide, or delete header logos, main menu links, and dropdown sub-menus.</p>
         </div>
-        <button type="submit" form="navSettingsForm" class="btn" style="background-color: var(--admin-primary); padding: 10px 24px; font-size: 0.95rem;">
-            <i class="fa-solid fa-floppy-disk" style="margin-right: 6px;"></i> Save All Changes
-        </button>
+        <div style="display: flex; gap: 10px;">
+            <a href="{{ url('/') }}" target="_blank" class="btn-mini" style="text-decoration: none; padding: 10px 16px;">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> View Live Header
+            </a>
+            <button type="submit" form="navSettingsForm" class="btn" style="background: linear-gradient(135deg, #00A896, #028090); color: #fff; padding: 10px 22px; font-size: 0.95rem; border: none; border-radius: 9px; font-weight: 700; cursor: pointer;">
+                <i class="fa-solid fa-floppy-disk" style="margin-right: 6px;"></i> Save Header &amp; Menus
+            </button>
+        </div>
     </div>
 
     @if(session('success'))
-        <div style="background: #d1fae5; color: #065f46; padding: 15px; border-radius: 8px; margin-bottom: 25px; border-left: 4px solid #10b981; font-weight: 500;">
+        <div style="background: #d1fae5; color: #065f46; padding: 14px 18px; border-radius: 10px; border-left: 4px solid #10b981; font-weight: 600;">
             <i class="fa-solid fa-circle-check" style="margin-right: 8px;"></i> {{ session('success') }}
         </div>
     @endif
 
-    <form id="navSettingsForm" action="{{ route('admin.navigation.update') }}" method="POST">
+    <!-- LIVE HEADER PREVIEW -->
+    <div style="background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
+        <div style="background: #0f233a; color: #fff; padding: 6px 16px; font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center;">
+            <span><i class="fa-solid fa-eye" style="color: #2dd4bf;"></i> Live Header Bar Preview</span>
+            <span style="color: #94a3b8;">Left Logos • Navigation Links • Right Logos</span>
+        </div>
+        <div id="liveHeaderPreview" style="background: #ffffff; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+            <div id="previewLeftLogos" style="display: flex; align-items: center; gap: 12px;">
+                @foreach($leftLogos as $ll)
+                    @if(!empty($ll['image']))
+                        <img src="{{ asset($ll['image']) }}" alt="{{ $ll['label'] ?? 'Logo' }}" style="height: 54px; width: auto; object-fit: contain;">
+                    @endif
+                @endforeach
+            </div>
+            <div id="previewNavMenu" style="display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-weight: 700; color: #0f172a; font-size: 0.92rem;"></div>
+            <div id="previewRightLogos" style="display: flex; align-items: center; gap: 12px;">
+                @foreach($sponsorLogos as $sl)
+                    @if(!empty($sl['image']))
+                        <img src="{{ asset($sl['image']) }}" alt="{{ $sl['label'] ?? 'Partner' }}" style="height: 52px; width: auto; object-fit: contain;">
+                    @endif
+                @endforeach
+            </div>
+        </div>
+    </div>
+
+    <form id="navSettingsForm" action="{{ route('admin.navigation.update') }}" method="POST" enctype="multipart/form-data">
         @csrf
+        <input type="hidden" name="nav_left_logos_submitted" value="1">
+        <input type="hidden" name="nav_sponsor_logos_submitted" value="1">
+        <input type="hidden" name="nav_menu_items_json" id="navMenuItemsJsonInput" value="">
 
-        <style>
-            .nav-item-card {
-                background: #f8fafc;
-                border: 1px solid var(--admin-border);
-                border-radius: 12px;
-                padding: 20px;
-                margin-bottom: 20px;
-                transition: border-color 0.2s, box-shadow 0.2s;
-            }
-            .nav-item-card:hover {
-                border-color: #cbd5e1;
-                box-shadow: 0 4px 12px rgba(0,0,0,0.03);
-            }
-            .nav-item-header {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                margin-bottom: 15px;
-                padding-bottom: 10px;
-                border-bottom: 1px dashed #e2e8f0;
-            }
-            .nav-item-title {
-                font-weight: 600;
-                color: var(--admin-sidebar);
-                display: flex;
-                align-items: center;
-                gap: 10px;
-            }
-            .form-row {
-                display: grid;
-                grid-template-columns: 1fr 1fr 120px;
-                gap: 15px;
-                align-items: center;
-            }
-            .form-group label {
-                display: block;
-                font-size: 0.85rem;
-                font-weight: 600;
-                color: #475569;
-                margin-bottom: 6px;
-            }
-            .form-group input, .form-group select {
-                width: 100%;
-                padding: 10px 14px;
-                border-radius: 8px;
-                border: 1px solid var(--admin-border);
-                background-color: #ffffff;
-                font-size: 0.9rem;
-                color: var(--admin-sidebar);
-                box-sizing: border-box;
-            }
-            .form-group input:focus, .form-group select:focus {
-                outline: none;
-                border-color: var(--admin-primary);
-                box-shadow: 0 0 0 3px rgba(0, 168, 150, 0.15);
-            }
-            .badge-dropdown {
-                background-color: #e0f2fe;
-                color: #0369a1;
-                font-size: 0.75rem;
-                padding: 3px 8px;
-                border-radius: 4px;
-                font-weight: 600;
-            }
-        </style>
-
-        <!-- 1. Home -->
-        <div class="nav-item-card">
-            <div class="nav-item-header">
-                <div class="nav-item-title"><i class="fa-solid fa-house" style="color: var(--admin-primary);"></i> 1. Home Link</div>
+        <!-- 1. HEADER LOGOS CRUD (LEFT + RIGHT) -->
+        <div class="cms-section-card" style="margin-bottom: 24px;">
+            <div class="cms-sec-head">
+                <h3><i class="fa-solid fa-images" style="color: #00A896;"></i> 1. Header Logos Management (Left &amp; Right CRUD)</h3>
+                <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                    <label style="font-size: 0.82rem; font-weight: 700; color: #475569;">
+                        Left Height (px):
+                        <input type="number" name="nav_main_logo_height" min="35" max="130" value="{{ $mainLogoHeight }}" style="width: 70px; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; margin-left: 4px;">
+                    </label>
+                    <label style="font-size: 0.82rem; font-weight: 700; color: #475569;">
+                        Right Height (px):
+                        <input type="number" name="nav_sponsor_logo_height" min="35" max="130" value="{{ $spLogoHeight }}" style="width: 70px; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; margin-left: 4px;">
+                    </label>
+                </div>
             </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Menu Item Display Name (Label)</label>
-                    <input type="text" name="nav_home_label" value="{{ $settings['nav_home_label'] ?? 'Home' }}" required>
-                </div>
-                <div class="form-group">
-                    <label>Target URL / Path</label>
-                    <input type="text" name="nav_home_url" value="{{ $settings['nav_home_url'] ?? '/' }}" required>
-                </div>
-                <div class="form-group">
-                    <label>Status</label>
-                    <select name="nav_home_show">
-                        <option value="1" {{ ($settings['nav_home_show'] ?? '1') == '1' ? 'selected' : '' }}>Visible</option>
-                        <option value="0" {{ ($settings['nav_home_show'] ?? '1') == '0' ? 'selected' : '' }}>Hidden</option>
-                    </select>
-                </div>
+
+            <!-- Left Logos -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h4 style="margin: 0; font-size: 0.98rem; font-weight: 800; color: #1e293b;">Left Header Logo(s) (College / Main)</h4>
+                <button type="button" class="btn-mini btn-mini-teal" onclick="addHeaderLogoRow('left')">
+                    <i class="fa-solid fa-plus"></i> Add Left Logo
+                </button>
+            </div>
+            <div id="left-logos-container" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px;">
+                @foreach($leftLogos as $idx => $ll)
+                    @php $lImgId = 'left_logo_prev_' . $idx; @endphp
+                    <div class="logo-crud-row">
+                        <div style="text-align: center;">
+                            <img id="{{ $lImgId }}" src="{{ !empty($ll['image']) ? asset($ll['image']) : '' }}" alt="Logo" style="max-height: 54px; max-width: 76px; object-fit: contain; background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 3px; {{ empty($ll['image']) ? 'display:none;' : '' }}">
+                            <input type="hidden" name="left_logo_existing[]" value="{{ $ll['image'] ?? '' }}">
+                        </div>
+                        <div>
+                            <label class="f-label">Logo Name / Alt Text</label>
+                            <input type="text" name="left_logo_labels[]" class="f-input" value="{{ $ll['label'] ?? 'MMC Logo' }}" required>
+                        </div>
+                        <div>
+                            <label class="f-label">Click Target URL</label>
+                            <input type="text" name="left_logo_urls[]" class="f-input" value="{{ $ll['url'] ?? '/' }}">
+                        </div>
+                        <div>
+                            <label class="f-label">Upload New / Replace Logo</label>
+                            <input type="file" name="left_logo_files[]" class="f-input" accept="image/*" onchange="previewHeaderLogo(this, '{{ $lImgId }}')">
+                        </div>
+                        <div style="padding-top: 18px;">
+                            <button type="button" class="btn-mini btn-mini-danger" onclick="this.closest('.logo-crud-row').remove()" title="Delete Logo">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
+            <!-- Right Logos -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-top: 16px; border-top: 1px dashed #e2e8f0;">
+                <h4 style="margin: 0; font-size: 0.98rem; font-weight: 800; color: #1e293b;">Right Header Logos (Sponsors / Agencies)</h4>
+                <button type="button" class="btn-mini btn-mini-teal" onclick="addHeaderLogoRow('right')">
+                    <i class="fa-solid fa-plus"></i> Add Right Logo
+                </button>
+            </div>
+            <div id="right-logos-container" style="display: flex; flex-direction: column; gap: 10px;">
+                @foreach($sponsorLogos as $idx => $sl)
+                    @php $rImgId = 'right_logo_prev_' . $idx; @endphp
+                    <div class="logo-crud-row">
+                        <div style="text-align: center;">
+                            <img id="{{ $rImgId }}" src="{{ !empty($sl['image']) ? asset($sl['image']) : '' }}" alt="Logo" style="max-height: 54px; max-width: 76px; object-fit: contain; background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 3px; {{ empty($sl['image']) ? 'display:none;' : '' }}">
+                            <input type="hidden" name="sponsor_logo_existing[]" value="{{ $sl['image'] ?? '' }}">
+                        </div>
+                        <div>
+                            <label class="f-label">Sponsor / Agency Name</label>
+                            <input type="text" name="sponsor_logo_labels[]" class="f-input" value="{{ $sl['label'] ?? '' }}" required>
+                        </div>
+                        <div>
+                            <label class="f-label">Link URL (Optional)</label>
+                            <input type="text" name="sponsor_logo_urls[]" class="f-input" value="{{ $sl['url'] ?? '' }}" placeholder="https://... or leave blank">
+                        </div>
+                        <div>
+                            <label class="f-label">Upload New / Replace Logo</label>
+                            <input type="file" name="sponsor_logo_files[]" class="f-input" accept="image/*" onchange="previewHeaderLogo(this, '{{ $rImgId }}')">
+                        </div>
+                        <div style="padding-top: 18px;">
+                            <button type="button" class="btn-mini btn-mini-danger" onclick="this.closest('.logo-crud-row').remove()" title="Delete Logo">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                @endforeach
             </div>
         </div>
 
-        <!-- 2. Technical Events Dropdown Menu -->
-        <div class="nav-item-card" style="border-left: 4px solid var(--admin-primary);">
-            <div class="nav-item-header">
-                <div class="nav-item-title">
-                    <i class="fa-solid fa-flask" style="color: var(--admin-primary);"></i> 2. Technical Events Dropdown Header & Submenus
-                    <span class="badge-dropdown">Dropdown Menu</span>
-                </div>
-            </div>
-            <div class="form-row" style="margin-bottom: 15px;">
-                <div class="form-group">
-                    <label>Dropdown Parent Name (Label)</label>
-                    <input type="text" name="nav_tech_events_label" value="{{ $settings['nav_tech_events_label'] ?? 'Technical Events' }}" required>
-                </div>
-                <div class="form-group">
-                    <label>Parent Target Link (Default: #)</label>
-                    <input type="text" name="nav_tech_events_url" value="{{ $settings['nav_tech_events_url'] ?? '#' }}">
-                </div>
-                <div class="form-group">
-                    <label>Status</label>
-                    <select name="nav_tech_events_show">
-                        <option value="1" {{ ($settings['nav_tech_events_show'] ?? '1') == '1' ? 'selected' : '' }}>Visible</option>
-                        <option value="0" {{ ($settings['nav_tech_events_show'] ?? '1') == '0' ? 'selected' : '' }}>Hidden</option>
-                    </select>
-                </div>
+        <!-- 2. HEADER NAVIGATION MENUS CRUD -->
+        <div class="cms-section-card">
+            <div class="cms-sec-head">
+                <h3><i class="fa-solid fa-list" style="color: #00A896;"></i> 2. Header Navigation Menu Items (Add, Edit, Reorder &amp; Delete)</h3>
+                <button type="button" class="btn-mini btn-mini-teal" onclick="addParentMenuItem()" style="padding: 9px 16px; font-size: 0.88rem;">
+                    <i class="fa-solid fa-plus"></i> Add Menu Item
+                </button>
             </div>
 
-            <!-- Submenu Items inside Technical Events -->
-            <div style="background: #ffffff; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; margin-top: 10px;">
-                <h5 style="margin-bottom: 12px; color: #475569; font-weight: 600; font-size: 0.85rem;">TECHNICAL EVENTS SUBMENU OPTIONS:</h5>
-                
-                <!-- Sub-option 1: Tracks -->
-                <div class="form-row" style="margin-bottom: 12px;">
-                    <div class="form-group">
-                        <label>Item 1 Label (Tracks)</label>
-                        <input type="text" name="nav_tracks_label" value="{{ $settings['nav_tracks_label'] ?? 'Tracks' }}" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Item 1 Target URL</label>
-                        <input type="text" name="nav_tracks_url" value="{{ $settings['nav_tracks_url'] ?? '/scientific-themes' }}" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Status</label>
-                        <select name="nav_tracks_show">
-                            <option value="1" {{ ($settings['nav_tracks_show'] ?? '1') == '1' ? 'selected' : '' }}>Visible</option>
-                            <option value="0" {{ ($settings['nav_tracks_show'] ?? '1') == '0' ? 'selected' : '' }}>Hidden</option>
-                        </select>
-                    </div>
-                </div>
+            <div id="nav-menu-builder"></div>
 
-                <!-- Submenu Flyout: Event List -->
-                <div style="background: #f8fafc; padding: 12px; border-radius: 6px; border: 1px dashed #cbd5e1; margin-top: 10px;">
-                    <div class="form-row" style="margin-bottom: 12px;">
-                        <div class="form-group">
-                            <label style="color: #0284c7;">Submenu Flyout Group Label</label>
-                            <input type="text" name="nav_event_list_label" value="{{ $settings['nav_event_list_label'] ?? 'Event List' }}" required>
-                        </div>
-                        <div class="form-group">
-                            <label style="color: #0284c7;">Submenu Flyout Link</label>
-                            <input type="text" name="nav_event_list_url" value="{{ $settings['nav_event_list_url'] ?? '#' }}">
-                        </div>
-                        <div class="form-group">
-                            <label style="color: #0284c7;">Status</label>
-                            <select name="nav_event_list_show">
-                                <option value="1" {{ ($settings['nav_event_list_show'] ?? '1') == '1' ? 'selected' : '' }}>Visible</option>
-                                <option value="0" {{ ($settings['nav_event_list_show'] ?? '1') == '0' ? 'selected' : '' }}>Hidden</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <h6 style="margin-bottom: 10px; color: #64748b; font-size: 0.8rem;">ITEMS INSIDE EVENT LIST:</h6>
-
-                    <!-- 1. Oral Presentation -->
-                    <div class="form-row" style="margin-bottom: 10px;">
-                        <div class="form-group">
-                            <label>Oral Presentation Label</label>
-                            <input type="text" name="nav_oral_label" value="{{ $settings['nav_oral_label'] ?? 'Oral Presentation' }}" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Oral Presentation Target URL</label>
-                            <input type="text" name="nav_oral_url" value="{{ $settings['nav_oral_url'] ?? '/page/oral-presentation' }}" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Status</label>
-                            <select name="nav_oral_show">
-                                <option value="1" {{ ($settings['nav_oral_show'] ?? '1') == '1' ? 'selected' : '' }}>Visible</option>
-                                <option value="0" {{ ($settings['nav_oral_show'] ?? '1') == '0' ? 'selected' : '' }}>Hidden</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- 2. Poster Presentation -->
-                    <div class="form-row" style="margin-bottom: 10px;">
-                        <div class="form-group">
-                            <label>Poster Presentation Label</label>
-                            <input type="text" name="nav_poster_label" value="{{ $settings['nav_poster_label'] ?? 'Poster Presentation' }}" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Poster Presentation Target URL</label>
-                            <input type="text" name="nav_poster_url" value="{{ $settings['nav_poster_url'] ?? '/page/poster-presentation' }}" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Status</label>
-                            <select name="nav_poster_show">
-                                <option value="1" {{ ($settings['nav_poster_show'] ?? '1') == '1' ? 'selected' : '' }}>Visible</option>
-                                <option value="0" {{ ($settings['nav_poster_show'] ?? '1') == '0' ? 'selected' : '' }}>Hidden</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- 3. Innovation Pitch -->
-                    <div class="form-row" style="margin-bottom: 10px;">
-                        <div class="form-group">
-                            <label>Innovation Pitch Label</label>
-                            <input type="text" name="nav_innovation_label" value="{{ $settings['nav_innovation_label'] ?? 'Innovation Pitch' }}" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Innovation Pitch Target URL</label>
-                            <input type="text" name="nav_innovation_url" value="{{ $settings['nav_innovation_url'] ?? '/page/innovation-pitch' }}" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Status</label>
-                            <select name="nav_innovation_show">
-                                <option value="1" {{ ($settings['nav_innovation_show'] ?? '1') == '1' ? 'selected' : '' }}>Visible</option>
-                                <option value="0" {{ ($settings['nav_innovation_show'] ?? '1') == '0' ? 'selected' : '' }}>Hidden</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- 4. Hackathon -->
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Hackathon Label</label>
-                            <input type="text" name="nav_hackathon_label" value="{{ $settings['nav_hackathon_label'] ?? 'Hackathon' }}" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Hackathon Target URL</label>
-                            <input type="text" name="nav_hackathon_url" value="{{ $settings['nav_hackathon_url'] ?? '/page/hackathon' }}" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Status</label>
-                            <select name="nav_hackathon_show">
-                                <option value="1" {{ ($settings['nav_hackathon_show'] ?? '1') == '1' ? 'selected' : '' }}>Visible</option>
-                                <option value="0" {{ ($settings['nav_hackathon_show'] ?? '1') == '0' ? 'selected' : '' }}>Hidden</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Sub-option 3: Publications -->
-                <div class="form-row" style="margin-top: 14px;">
-                    <div class="form-group">
-                        <label>Item 3 Label (Publications)</label>
-                        <input type="text" name="nav_publications_label" value="{{ $settings['nav_publications_label'] ?? 'Publications' }}" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Item 3 Target URL</label>
-                        <input type="text" name="nav_publications_url" value="{{ $settings['nav_publications_url'] ?? '/publications' }}" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Status</label>
-                        <select name="nav_publications_show">
-                            <option value="1" {{ ($settings['nav_publications_show'] ?? '1') == '1' ? 'selected' : '' }}>Visible</option>
-                            <option value="0" {{ ($settings['nav_publications_show'] ?? '1') == '0' ? 'selected' : '' }}>Hidden</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
+            <button type="button" onclick="addParentMenuItem()" style="width: 100%; padding: 13px; border: 2px dashed #94a3b8; border-radius: 12px; background: #f8fafc; color: #0f172a; font-weight: 700; cursor: pointer; font-size: 0.94rem;">
+                <i class="fa-solid fa-plus"></i> Add Another Header Menu Item
+            </button>
         </div>
 
-        <!-- 3. Registrations -->
-        <div class="nav-item-card">
-            <div class="nav-item-header">
-                <div class="nav-item-title"><i class="fa-solid fa-id-card" style="color: var(--admin-primary);"></i> 3. Registrations Link</div>
-            </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Menu Item Display Name (Label)</label>
-                    <input type="text" name="nav_registrations_label" value="{{ $settings['nav_registrations_label'] ?? 'Registrations' }}" required>
-                </div>
-                <div class="form-group">
-                    <label>Target URL / Path</label>
-                    <input type="text" name="nav_registrations_url" value="{{ $settings['nav_registrations_url'] ?? '/registration' }}" required>
-                </div>
-                <div class="form-group">
-                    <label>Status</label>
-                    <select name="nav_registrations_show">
-                        <option value="1" {{ ($settings['nav_registrations_show'] ?? '1') == '1' ? 'selected' : '' }}>Visible</option>
-                        <option value="0" {{ ($settings['nav_registrations_show'] ?? '1') == '0' ? 'selected' : '' }}>Hidden</option>
-                    </select>
-                </div>
-            </div>
-        </div>
-
-        <!-- 4. Experts Dropdown Menu -->
-        <div class="nav-item-card" style="border-left: 4px solid var(--admin-primary);">
-            <div class="nav-item-header">
-                <div class="nav-item-title">
-                    <i class="fa-solid fa-user-tie" style="color: var(--admin-primary);"></i> 4. Experts Dropdown Header & Submenus
-                    <span class="badge-dropdown">Dropdown Menu</span>
-                </div>
-            </div>
-            <div class="form-row" style="margin-bottom: 15px;">
-                <div class="form-group">
-                    <label>Dropdown Parent Name (Label)</label>
-                    <input type="text" name="nav_experts_label" value="{{ $settings['nav_experts_label'] ?? 'Experts' }}" required>
-                </div>
-                <div class="form-group">
-                    <label>Parent Target Link (Default: #)</label>
-                    <input type="text" name="nav_experts_url" value="{{ $settings['nav_experts_url'] ?? '#' }}">
-                </div>
-                <div class="form-group">
-                    <label>Status</label>
-                    <select name="nav_experts_show">
-                        <option value="1" {{ ($settings['nav_experts_show'] ?? '1') == '1' ? 'selected' : '' }}>Visible</option>
-                        <option value="0" {{ ($settings['nav_experts_show'] ?? '1') == '0' ? 'selected' : '' }}>Hidden</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- Submenu Items -->
-            <div style="background: #ffffff; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; margin-top: 10px;">
-                <h5 style="margin-bottom: 12px; color: #475569; font-weight: 600; font-size: 0.85rem;">SUBMENU ITEMS INSIDE EXPERTS DROPDOWN:</h5>
-                
-                <!-- Submenu 1: Keynote Speakers -->
-                <div class="form-row" style="margin-bottom: 12px;">
-                    <div class="form-group">
-                        <label>Submenu Item 1 Label</label>
-                        <input type="text" name="nav_keynote_label" value="{{ $settings['nav_keynote_label'] ?? 'Keynote Speakers' }}" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Submenu Item 1 Target URL</label>
-                        <input type="text" name="nav_keynote_url" value="{{ $settings['nav_keynote_url'] ?? '/keynote-speakers' }}" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Status</label>
-                        <select name="nav_keynote_show">
-                            <option value="1" {{ ($settings['nav_keynote_show'] ?? '1') == '1' ? 'selected' : '' }}>Visible</option>
-                            <option value="0" {{ ($settings['nav_keynote_show'] ?? '1') == '0' ? 'selected' : '' }}>Hidden</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Submenu 2: Distinguished Speakers -->
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Submenu Item 2 Label</label>
-                        <input type="text" name="nav_distinguished_label" value="{{ $settings['nav_distinguished_label'] ?? 'Distinguished Speakers' }}" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Submenu Item 2 Target URL</label>
-                        <input type="text" name="nav_distinguished_url" value="{{ $settings['nav_distinguished_url'] ?? '/distinguished-speakers' }}" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Status</label>
-                        <select name="nav_distinguished_show">
-                            <option value="1" {{ ($settings['nav_distinguished_show'] ?? '1') == '1' ? 'selected' : '' }}>Visible</option>
-                            <option value="0" {{ ($settings['nav_distinguished_show'] ?? '1') == '0' ? 'selected' : '' }}>Hidden</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- 5. Distinguished Awards -->
-        <div class="nav-item-card">
-            <div class="nav-item-header">
-                <div class="nav-item-title"><i class="fa-solid fa-trophy" style="color: var(--admin-primary);"></i> 5. Distinguished Awards Link</div>
-            </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Menu Item Display Name (Label)</label>
-                    <input type="text" name="nav_dist_awards_label" value="{{ $settings['nav_dist_awards_label'] ?? 'Distinguished Awards' }}" required>
-                </div>
-                <div class="form-group">
-                    <label>Target URL / Path</label>
-                    <input type="text" name="nav_dist_awards_url" value="{{ $settings['nav_dist_awards_url'] ?? '/awards' }}" required>
-                </div>
-                <div class="form-group">
-                    <label>Status</label>
-                    <select name="nav_dist_awards_show">
-                        <option value="1" {{ ($settings['nav_dist_awards_show'] ?? '1') == '1' ? 'selected' : '' }}>Visible</option>
-                        <option value="0" {{ ($settings['nav_dist_awards_show'] ?? '1') == '0' ? 'selected' : '' }}>Hidden</option>
-                    </select>
-                </div>
-            </div>
-        </div>
-
-        <!-- 6. Committee -->
-        <div class="nav-item-card">
-            <div class="nav-item-header">
-                <div class="nav-item-title"><i class="fa-solid fa-users" style="color: var(--admin-primary);"></i> 6. Committee Link</div>
-            </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Menu Item Display Name (Label)</label>
-                    <input type="text" name="nav_committee_label" value="{{ $settings['nav_committee_label'] ?? 'Committee' }}" required>
-                </div>
-                <div class="form-group">
-                    <label>Target URL / Path</label>
-                    <input type="text" name="nav_committee_url" value="{{ $settings['nav_committee_url'] ?? '/committee' }}" required>
-                </div>
-                <div class="form-group">
-                    <label>Status</label>
-                    <select name="nav_committee_show">
-                        <option value="1" {{ ($settings['nav_committee_show'] ?? '1') == '1' ? 'selected' : '' }}>Visible</option>
-                        <option value="0" {{ ($settings['nav_committee_show'] ?? '1') == '0' ? 'selected' : '' }}>Hidden</option>
-                    </select>
-                </div>
-            </div>
-        </div>
-
-        <!-- 7. Pre-Conference -->
-        <div class="nav-item-card">
-            <div class="nav-item-header">
-                <div class="nav-item-title"><i class="fa-solid fa-person-chalkboard" style="color: var(--admin-primary);"></i> 7. Pre-Conference Link</div>
-            </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Menu Item Display Name (Label)</label>
-                    <input type="text" name="nav_preconf_label" value="{{ $settings['nav_preconf_label'] ?? 'Pre-Conference' }}" required>
-                </div>
-                <div class="form-group">
-                    <label>Target URL / Path</label>
-                    <input type="text" name="nav_preconf_url" value="{{ $settings['nav_preconf_url'] ?? '/pre-conference' }}" required>
-                </div>
-                <div class="form-group">
-                    <label>Status</label>
-                    <select name="nav_preconf_show">
-                        <option value="1" {{ ($settings['nav_preconf_show'] ?? '1') == '1' ? 'selected' : '' }}>Visible</option>
-                        <option value="0" {{ ($settings['nav_preconf_show'] ?? '1') == '0' ? 'selected' : '' }}>Hidden</option>
-                    </select>
-                </div>
-            </div>
-        </div>
-
-        <!-- 8. Stall Booking and Merchandise (Dropdown) -->
-        <div class="nav-item-card" style="border-left: 4px solid #8b5cf6;">
-            <div class="nav-item-header">
-                <div class="nav-item-title">
-                    <i class="fa-solid fa-store" style="color: #8b5cf6;"></i> 8. Stall Booking &amp; Merchandise Dropdown Header &amp; Submenus
-                    <span class="badge-dropdown" style="background-color: #f3e8ff; color: #6b21a8;">Dropdown Menu</span>
-                </div>
-            </div>
-            <div class="form-row" style="margin-bottom: 15px;">
-                <div class="form-group">
-                    <label>Dropdown Parent Name (Label)</label>
-                    <input type="text" name="nav_stall_label" value="{{ $settings['nav_stall_label'] ?? 'Stall Booking and Merchandise' }}" required>
-                </div>
-                <div class="form-group">
-                    <label>Parent Target Link (Default: #)</label>
-                    <input type="text" name="nav_stall_url" value="{{ $settings['nav_stall_url'] ?? '#' }}">
-                </div>
-                <div class="form-group">
-                    <label>Status</label>
-                    <select name="nav_stall_show">
-                        <option value="1" {{ ($settings['nav_stall_show'] ?? '1') == '1' ? 'selected' : '' }}>Visible</option>
-                        <option value="0" {{ ($settings['nav_stall_show'] ?? '1') == '0' ? 'selected' : '' }}>Hidden</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- Submenu Items inside Stall Booking Dropdown -->
-            <div style="background: #ffffff; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; margin-top: 10px;">
-                <h5 style="margin-bottom: 12px; color: #475569; font-weight: 600; font-size: 0.85rem;">SUBMENU ITEMS INSIDE STALL BOOKING DROPDOWN:</h5>
-
-                <!-- Submenu 1: Original Stall Booking & Merchandise Page -->
-                <div class="form-row" style="margin-bottom: 12px;">
-                    <div class="form-group">
-                        <label>Submenu Item 1 Label</label>
-                        <input type="text" name="nav_stall_item1_label" value="{{ $settings['nav_stall_item1_label'] ?? 'Stall Booking and Merchandise' }}" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Submenu Item 1 Target URL</label>
-                        <input type="text" name="nav_stall_item1_url" value="{{ $settings['nav_stall_item1_url'] ?? '/page/stall-booking-and-merchandise' }}" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Status</label>
-                        <select name="nav_stall_item1_show">
-                            <option value="1" {{ ($settings['nav_stall_item1_show'] ?? '1') == '1' ? 'selected' : '' }}>Visible</option>
-                            <option value="0" {{ ($settings['nav_stall_item1_show'] ?? '1') == '0' ? 'selected' : '' }}>Hidden</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Submenu 2: Stall Booking Details Page -->
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Submenu Item 2 Label</label>
-                        <input type="text" name="nav_stall_item2_label" value="{{ $settings['nav_stall_item2_label'] ?? 'Stall Booking Details' }}" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Submenu Item 2 Target URL</label>
-                        <input type="text" name="nav_stall_item2_url" value="{{ $settings['nav_stall_item2_url'] ?? '/page/stall-booking-details' }}" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Status</label>
-                        <select name="nav_stall_item2_show">
-                            <option value="1" {{ ($settings['nav_stall_item2_show'] ?? '1') == '1' ? 'selected' : '' }}>Visible</option>
-                            <option value="0" {{ ($settings['nav_stall_item2_show'] ?? '1') == '0' ? 'selected' : '' }}>Hidden</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- 9. Glimpse of MCC (Dropdown) -->
-        <div class="nav-item-card">
-            <div class="nav-item-header">
-                <div class="nav-item-title">
-                    <i class="fa-solid fa-landmark" style="color: var(--admin-primary);"></i> 9. Glimpse of MCC
-                    <span class="badge-dropdown">Dropdown with Places to Visit</span>
-                </div>
-            </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Menu Item Display Name (Label)</label>
-                    <input type="text" name="nav_mcc_label" value="{{ $settings['nav_mcc_label'] ?? 'Glimpse of MCC' }}" required>
-                </div>
-                <div class="form-group">
-                    <label>Status</label>
-                    <select name="nav_mcc_show">
-                        <option value="1" {{ ($settings['nav_mcc_show'] ?? '1') == '1' ? 'selected' : '' }}>Visible</option>
-                        <option value="0" {{ ($settings['nav_mcc_show'] ?? '1') == '0' ? 'selected' : '' }}>Hidden</option>
-                    </select>
-                </div>
-            </div>
-            <div class="form-row" style="margin-top: 10px;">
-                <div class="form-group">
-                    <label style="color: #00A896;">Sub-item 1: MCC Gallery Label</label>
-                    <input type="text" name="nav_mcc_gallery_label" value="{{ $settings['nav_mcc_gallery_label'] ?? 'MCC Gallery' }}">
-                </div>
-                <div class="form-group">
-                    <label style="color: #00A896;">Sub-item 2: Places to Visit Label</label>
-                    <input type="text" name="nav_visit_places_label" value="{{ $settings['nav_visit_places_label'] ?? 'Places to Visit' }}">
-                </div>
-            </div>
-        </div>
-
-        <!-- 10. Contact Us -->
-        <div class="nav-item-card" style="border-left: 4px solid #06b6d4;">
-            <div class="nav-item-header">
-                <div class="nav-item-title">
-                    <i class="fa-solid fa-envelope" style="color: #06b6d4;"></i> 10. Contact Us Link
-                    <span class="badge-dropdown" style="background-color: #cffafe; color: #155e75;">Blank Page Ready</span>
-                </div>
-            </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Menu Item Display Name (Label)</label>
-                    <input type="text" name="nav_contact_label" value="{{ $settings['nav_contact_label'] ?? 'Contact Us' }}" required>
-                </div>
-                <div class="form-group">
-                    <label>Target URL / Path</label>
-                    <input type="text" name="nav_contact_url" value="{{ $settings['nav_contact_url'] ?? '/page/contact-us' }}" required>
-                </div>
-                <div class="form-group">
-                    <label>Status</label>
-                    <select name="nav_contact_show">
-                        <option value="1" {{ ($settings['nav_contact_show'] ?? '1') == '1' ? 'selected' : '' }}>Visible</option>
-                        <option value="0" {{ ($settings['nav_contact_show'] ?? '1') == '0' ? 'selected' : '' }}>Hidden</option>
-                    </select>
-                </div>
-            </div>
-        </div>
-
-        <!-- 11. Register CTA Button -->
-        <div class="nav-item-card" style="border-left: 4px solid #84cc16;">
-            <div class="nav-item-header">
-                <div class="nav-item-title">
-                    <i class="fa-solid fa-right-to-bracket" style="color: #84cc16;"></i> Header Action Button (CTA)
-                    <span class="badge-dropdown" style="background-color: #ecfccb; color: #3f6212;">Header CTA Button</span>
-                </div>
-            </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Button Text (Label)</label>
-                    <input type="text" name="nav_register_label" value="{{ $settings['nav_register_label'] ?? 'REGISTER' }}" required>
-                </div>
-                <div class="form-group">
-                    <label>Target URL / Path</label>
-                    <input type="text" name="nav_register_url" value="{{ $settings['nav_register_url'] ?? '/registration' }}" required>
-                </div>
-                <div class="form-group">
-                    <label>Status</label>
-                    <select name="nav_register_show">
-                        <option value="1" {{ ($settings['nav_register_show'] ?? '1') == '1' ? 'selected' : '' }}>Visible</option>
-                        <option value="0" {{ ($settings['nav_register_show'] ?? '1') == '0' ? 'selected' : '' }}>Hidden</option>
-                    </select>
-                </div>
-            </div>
-        </div>
-
-        <div style="margin-top: 30px; text-align: right;">
-            <button type="submit" class="btn" style="padding: 12px 30px; font-size: 1rem;">
-                <i class="fa-solid fa-floppy-disk" style="margin-right: 8px;"></i> Save All Navigation Settings
+        <div style="position: sticky; bottom: 18px; margin-top: 22px; background: rgba(255,255,255,0.96); border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 16px 24px; box-shadow: 0 10px 28px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; z-index: 60;">
+            <span style="color: #64748b; font-size: 0.92rem; font-weight: 600;">
+                <i class="fa-solid fa-circle-info" style="color: #00A896;"></i> Save to apply changes across all header menus and logos.
+            </span>
+            <button type="submit" style="background: linear-gradient(135deg, #00A896, #028090); color: #ffffff; border: none; padding: 12px 30px; border-radius: 10px; font-weight: 800; font-size: 1rem; cursor: pointer;">
+                <i class="fa-solid fa-floppy-disk" style="margin-right: 6px;"></i> Save Header &amp; Navigation
             </button>
         </div>
     </form>
 </div>
+
+<script>
+    let navMenuData = @json(array_values($menuItems));
+
+    function escHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function previewHeaderLogo(input, imgId) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById(imgId);
+                if (img) {
+                    img.src = e.target.result;
+                    img.style.display = 'inline-block';
+                }
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function addHeaderLogoRow(side) {
+        const isLeft = side === 'left';
+        const container = document.getElementById(isLeft ? 'left-logos-container' : 'right-logos-container');
+        const imgId = side + '_logo_new_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        const prefix = isLeft ? 'left_logo' : 'sponsor_logo';
+        const urlVal = isLeft ? '/' : '';
+        const urlPlaceholder = isLeft ? '/' : 'https://... or leave blank';
+
+        const html = `
+        <div class="logo-crud-row">
+            <div style="text-align: center;">
+                <img id="${imgId}" src="" alt="Logo" style="display:none; max-height: 54px; max-width: 76px; object-fit: contain; background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 3px;">
+                <input type="hidden" name="${prefix}_existing[]" value="">
+            </div>
+            <div>
+                <label class="f-label">${isLeft ? 'Logo Name / Alt Text' : 'Sponsor / Agency Name'}</label>
+                <input type="text" name="${prefix}_labels[]" class="f-input" placeholder="Enter name" required>
+            </div>
+            <div>
+                <label class="f-label">${isLeft ? 'Click Target URL' : 'Link URL (Optional)'}</label>
+                <input type="text" name="${prefix}_urls[]" class="f-input" value="${urlVal}" placeholder="${urlPlaceholder}">
+            </div>
+            <div>
+                <label class="f-label">Upload Logo Image</label>
+                <input type="file" name="${prefix}_files[]" class="f-input" accept="image/*" required onchange="previewHeaderLogo(this, '${imgId}')">
+            </div>
+            <div style="padding-top: 18px;">
+                <button type="button" class="btn-mini btn-mini-danger" onclick="this.closest('.logo-crud-row').remove()" title="Delete Logo">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            </div>
+        </div>`;
+        container.insertAdjacentHTML('beforeend', html);
+    }
+
+    function syncMenuJsonAndPreview() {
+        document.getElementById('navMenuItemsJsonInput').value = JSON.stringify(navMenuData);
+        const preview = document.getElementById('previewNavMenu');
+        if (!preview) return;
+        preview.innerHTML = navMenuData
+            .filter(item => String(item.show ?? '1') === '1' && String(item.label ?? '').trim() !== '')
+            .map(item => {
+                const visibleKids = (item.children || []).filter(c => String(c.show ?? '1') === '1');
+                const arrow = visibleKids.length > 0 ? ' <i class="fa-solid fa-chevron-down" style="font-size:0.7rem;color:#64748b;"></i>' : '';
+                return `<span style="padding: 4px 6px;">${escHtml(item.label)}${arrow}</span>`;
+            }).join('');
+    }
+
+    function renderNavMenuBuilder() {
+        const wrap = document.getElementById('nav-menu-builder');
+        if (!wrap) return;
+
+        wrap.innerHTML = navMenuData.map((item, pIdx) => {
+            const children = Array.isArray(item.children) ? item.children : [];
+            const subHtml = children.map((ch, cIdx) => `
+                <div class="nav-sub-row">
+                    <div>
+                        <label class="f-label">Dropdown Item Label</label>
+                        <input type="text" class="f-input" value="${escHtml(ch.label)}" oninput="updateSubField(${pIdx}, ${cIdx}, 'label', this.value)" required>
+                    </div>
+                    <div>
+                        <label class="f-label">Target URL / Path</label>
+                        <input type="text" class="f-input" value="${escHtml(ch.url)}" oninput="updateSubField(${pIdx}, ${cIdx}, 'url', this.value)" required>
+                    </div>
+                    <div>
+                        <label class="f-label">Style</label>
+                        <select class="f-input" onchange="updateSubField(${pIdx}, ${cIdx}, 'style', this.value)">
+                            <option value="normal" ${(ch.style || 'normal') === 'normal' ? 'selected' : ''}>Normal</option>
+                            <option value="bold" ${ch.style === 'bold' ? 'selected' : ''}>Bold Heading</option>
+                            <option value="indent" ${ch.style === 'indent' ? 'selected' : ''}>Indented Sub-Item</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="f-label">Status</label>
+                        <select class="f-input" onchange="updateSubField(${pIdx}, ${cIdx}, 'show', this.value)">
+                            <option value="1" ${String(ch.show ?? '1') === '1' ? 'selected' : ''}>Visible</option>
+                            <option value="0" ${String(ch.show ?? '1') === '0' ? 'selected' : ''}>Hidden</option>
+                        </select>
+                    </div>
+                    <div style="display:flex; gap:4px; padding-top:18px;">
+                        <button type="button" class="btn-mini" onclick="moveSubItem(${pIdx}, ${cIdx}, -1)" title="Move Up"><i class="fa-solid fa-arrow-up"></i></button>
+                        <button type="button" class="btn-mini" onclick="moveSubItem(${pIdx}, ${cIdx}, 1)" title="Move Down"><i class="fa-solid fa-arrow-down"></i></button>
+                        <button type="button" class="btn-mini btn-mini-danger" onclick="deleteSubItem(${pIdx}, ${cIdx})" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>
+            `).join('');
+
+            return `
+            <div class="nav-menu-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                    <span style="font-weight:800; color:#0f172a; font-size:0.96rem;">
+                        #${pIdx + 1} ${escHtml(item.label || 'Menu Item')}
+                        ${children.length > 0 ? '<span style="background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:10px;font-size:0.75rem;margin-left:6px;">Dropdown (' + children.length + ')</span>' : ''}
+                    </span>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button type="button" class="btn-mini" onclick="moveParentItem(${pIdx}, -1)" title="Move Left / Up"><i class="fa-solid fa-arrow-up"></i></button>
+                        <button type="button" class="btn-mini" onclick="moveParentItem(${pIdx}, 1)" title="Move Right / Down"><i class="fa-solid fa-arrow-down"></i></button>
+                        <button type="button" class="btn-mini btn-mini-teal" onclick="addSubMenuItem(${pIdx})"><i class="fa-solid fa-plus"></i> Add Sub-Item</button>
+                        <button type="button" class="btn-mini btn-mini-danger" onclick="deleteParentItem(${pIdx})"><i class="fa-solid fa-trash"></i> Delete</button>
+                    </div>
+                </div>
+                <div class="nav-parent-grid">
+                    <div>
+                        <label class="f-label">Menu Label</label>
+                        <input type="text" class="f-input" value="${escHtml(item.label)}" oninput="updateParentField(${pIdx}, 'label', this.value)" required>
+                    </div>
+                    <div>
+                        <label class="f-label">Target URL / Path</label>
+                        <input type="text" class="f-input" value="${escHtml(item.url)}" oninput="updateParentField(${pIdx}, 'url', this.value)" required>
+                    </div>
+                    <div>
+                        <label class="f-label">Status</label>
+                        <select class="f-input" onchange="updateParentField(${pIdx}, 'show', this.value)">
+                            <option value="1" ${String(item.show ?? '1') === '1' ? 'selected' : ''}>Visible</option>
+                            <option value="0" ${String(item.show ?? '1') === '0' ? 'selected' : ''}>Hidden</option>
+                        </select>
+                    </div>
+                </div>
+                ${children.length > 0 ? `<div class="nav-sub-list">${subHtml}</div>` : ''}
+            </div>`;
+        }).join('');
+
+        syncMenuJsonAndPreview();
+    }
+
+    function updateParentField(pIdx, field, val) {
+        if (!navMenuData[pIdx]) return;
+        navMenuData[pIdx][field] = val;
+        syncMenuJsonAndPreview();
+    }
+
+    function addParentMenuItem() {
+        navMenuData.push({ label: 'New Menu', url: '/', show: '1', children: [] });
+        renderNavMenuBuilder();
+    }
+
+    function deleteParentItem(pIdx) {
+        navMenuData.splice(pIdx, 1);
+        renderNavMenuBuilder();
+    }
+
+    function moveParentItem(pIdx, delta) {
+        const target = pIdx + delta;
+        if (target < 0 || target >= navMenuData.length) return;
+        const [moved] = navMenuData.splice(pIdx, 1);
+        navMenuData.splice(target, 0, moved);
+        renderNavMenuBuilder();
+    }
+
+    function addSubMenuItem(pIdx) {
+        if (!navMenuData[pIdx]) return;
+        if (!Array.isArray(navMenuData[pIdx].children)) navMenuData[pIdx].children = [];
+        navMenuData[pIdx].children.push({ label: 'New Sub-Item', url: '/', show: '1', style: 'normal' });
+        renderNavMenuBuilder();
+    }
+
+    function updateSubField(pIdx, cIdx, field, val) {
+        if (!navMenuData[pIdx] || !navMenuData[pIdx].children || !navMenuData[pIdx].children[cIdx]) return;
+        navMenuData[pIdx].children[cIdx][field] = val;
+        syncMenuJsonAndPreview();
+    }
+
+    function deleteSubItem(pIdx, cIdx) {
+        if (!navMenuData[pIdx] || !navMenuData[pIdx].children) return;
+        navMenuData[pIdx].children.splice(cIdx, 1);
+        renderNavMenuBuilder();
+    }
+
+    function moveSubItem(pIdx, cIdx, delta) {
+        const kids = navMenuData[pIdx] && navMenuData[pIdx].children;
+        if (!kids) return;
+        const target = cIdx + delta;
+        if (target < 0 || target >= kids.length) return;
+        const [moved] = kids.splice(cIdx, 1);
+        kids.splice(target, 0, moved);
+        renderNavMenuBuilder();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        renderNavMenuBuilder();
+        const form = document.getElementById('navSettingsForm');
+        if (form) {
+            form.addEventListener('submit', syncMenuJsonAndPreview);
+        }
+    });
+</script>
 @endsection

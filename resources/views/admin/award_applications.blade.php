@@ -1,11 +1,11 @@
 @extends('layouts.admin_cms')
 
-@section('header_title', 'Award Applications')
+@section('header_title', 'Prize Applications')
 
 @section('content')
     <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; gap: 15px;">
-            <h3 style="font-size: 1.2rem; color: var(--admin-sidebar); margin: 0;">Submitted Award Applications</h3>
+            <h3 style="font-size: 1.2rem; color: var(--admin-sidebar); margin: 0;">Submitted Prize Applications</h3>
             <span style="background: rgba(245, 158, 11, 0.15); color: #d97706; padding: 6px 15px; border-radius: 20px; font-weight: 700; font-size: 0.9rem; white-space: nowrap;">Total: {{ count($applications) }}</span>
         </div>
 
@@ -21,7 +21,7 @@
                 <thead>
                     <tr style="background: #f8fafc;">
                         <th style="padding: 14px 16px; border-bottom: 2px solid var(--admin-border); color: #64748b; font-weight: 700; text-transform: uppercase; font-size: 0.78rem; text-align: left;">#</th>
-                        <th style="padding: 14px 16px; border-bottom: 2px solid var(--admin-border); color: #64748b; font-weight: 700; text-transform: uppercase; font-size: 0.78rem; text-align: left;">Award Title</th>
+                        <th style="padding: 14px 16px; border-bottom: 2px solid var(--admin-border); color: #64748b; font-weight: 700; text-transform: uppercase; font-size: 0.78rem; text-align: left;">Prize Title</th>
                         <th style="padding: 14px 16px; border-bottom: 2px solid var(--admin-border); color: #64748b; font-weight: 700; text-transform: uppercase; font-size: 0.78rem; text-align: left;">Original File</th>
                         <th style="padding: 14px 16px; border-bottom: 2px solid var(--admin-border); color: #64748b; font-weight: 700; text-transform: uppercase; font-size: 0.78rem; text-align: left;">Submitted Date</th>
                         <th style="padding: 14px 16px; border-bottom: 2px solid var(--admin-border); color: #64748b; font-weight: 700; text-transform: uppercase; font-size: 0.78rem; text-align: left;">Action</th>
@@ -78,8 +78,8 @@
                         <tr>
                             <td colspan="5" style="text-align: center; padding: 60px 30px; color: var(--admin-text);">
                                 <i class="fa-solid fa-trophy" style="font-size: 3.5rem; margin-bottom: 15px; color: #cbd5e1; display: block;"></i>
-                                <p style="font-size: 1.1rem; color: var(--admin-sidebar); font-weight: 500;">No award applications submitted yet.</p>
-                                <p style="font-size: 0.9rem; color: #94a3b8;">Applications submitted from the Conference Awards section will appear here.</p>
+                                <p style="font-size: 1.1rem; color: var(--admin-sidebar); font-weight: 500;">No prize applications submitted yet.</p>
+                                <p style="font-size: 0.9rem; color: #94a3b8;">Applications submitted from the Distinguished Prizes section will appear here.</p>
                             </td>
                         </tr>
                     @endif
@@ -92,7 +92,7 @@
     <div class="crm-modal-overlay" id="detailsModal">
         <div class="crm-modal-container" id="modalContainer">
             <div class="crm-modal-header">
-                <h3><i class="fa-solid fa-trophy" style="margin-right: 10px; color: #f59e0b;"></i> Award Application Details</h3>
+                <h3><i class="fa-solid fa-trophy" style="margin-right: 10px; color: #f59e0b;"></i> Prize Application Details</h3>
                 <div style="display: flex; gap: 12px; align-items: center;">
                     <button type="button" class="crm-modal-close" onclick="toggleFullScreenModal()" title="Toggle Full Screen" style="font-size: 1.05rem; padding: 6px 10px; border-radius: 6px; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;">
                         <i class="fa-solid fa-expand" id="fsIcon"></i> <span style="font-size: 0.8rem; font-weight: 600;">Full Screen</span>
@@ -103,7 +103,7 @@
             <div class="crm-modal-body">
                 <div class="crm-detail-grid">
                     <div class="crm-detail-item crm-full-width" style="border-bottom: 2px solid var(--admin-border); padding-bottom: 15px; margin-bottom: 15px; background: #fff8e6; padding: 22px 25px; border-radius: 12px; border: 1px solid #fde68a;">
-                        <div style="font-size: 0.85rem; color: #d97706; text-transform: uppercase; font-weight: 800; letter-spacing: 0.6px; margin-bottom: 5px;">Award Applied For</div>
+                        <div style="font-size: 0.85rem; color: #d97706; text-transform: uppercase; font-weight: 800; letter-spacing: 0.6px; margin-bottom: 5px;">Prize Applied For</div>
                         <h4 style="color: #92400e; margin: 0; font-size: 1.6rem; font-weight: 800;" id="m-award-name">-</h4>
                     </div>
 
@@ -132,7 +132,7 @@
                 <i class="fa-regular fa-circle-xmark"></i>
             </div>
             <h3 style="color: var(--admin-sidebar); font-size: 1.5rem; margin-bottom: 15px;">Delete Application?</h3>
-            <p style="color: var(--admin-text); margin-bottom: 30px; font-size: 1.05rem;">Are you sure you want to delete this award application? This action cannot be undone.</p>
+            <p style="color: var(--admin-text); margin-bottom: 30px; font-size: 1.05rem;">Are you sure you want to delete this prize application? This action cannot be undone.</p>
             
             <div style="display: flex; gap: 15px; justify-content: center;">
                 <button type="button" class="btn" style="background: #f1f5f9; color: #64748b; border: none; padding: 12px 25px; border-radius: 8px; font-weight: 600; cursor: pointer; flex: 1;" onclick="closeDeleteModal()">Cancel</button>
@@ -230,7 +230,7 @@
                 const fileUrl = this.getAttribute('data-url');
                 const date = this.getAttribute('data-date');
 
-                document.getElementById('m-award-name').innerText = app.award_name || 'Award Application';
+                document.getElementById('m-award-name').innerText = app.award_name || 'Prize Application';
                 document.getElementById('m-app-id').innerText = app.id;
                 document.getElementById('m-app-date').innerText = date || 'N/A';
 

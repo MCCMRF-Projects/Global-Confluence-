@@ -186,14 +186,16 @@
     $hasPubItems = false;
     $customPubItems = [];
     for($i = 1; $i <= 20; $i++) {
-        if(!empty($settings['pub_item_' . $i])) {
-            $customPubItems[] = $settings['pub_item_' . $i];
+        $t = trim((string) ($settings['pub_item_' . $i] ?? ''));
+        $l = trim((string) ($settings['pub_item_' . $i . '_link'] ?? ''));
+        if($t !== '' || $l !== '') {
+            $customPubItems[] = ['text' => $t, 'link' => $l];
             $hasPubItems = true;
         }
     }
     $defaultPubItems = [
-        'All the Presentation will be published as a conference proceedings in ISBN indexed book',
-        'Quality presentation will be peer reviewed and considered for further publication in selected Scopus/ WoS indexed journals'
+        ['text' => 'All the Presentation will be published as a conference proceedings in ISBN indexed book', 'link' => ''],
+        ['text' => 'Quality presentation will be peer reviewed and considered for further publication in selected Scopus/ WoS indexed journals', 'link' => '']
     ];
     $displayPubItems = $hasPubItems ? $customPubItems : $defaultPubItems;
 @endphp
@@ -248,7 +250,22 @@
                     <div style="display: flex; align-items: flex-start; gap: 12px;">
                         <i class="fa-solid fa-circle-check" style="color: #00A896; font-size: 1.15rem; margin-top: 2px;"></i>
                         <div style="font-size: 0.95rem; color: #334155; line-height: 1.6; font-weight: 500;">
-                            {!! $pItem !!}
+                            @if(!empty($pItem['link']))
+                                @if(!empty($pItem['text']))
+                                    <div>
+                                        <a href="{{ $pItem['link'] }}" target="_blank" rel="noopener noreferrer" style="color: #0f172a; text-decoration: none; font-weight: 600;">
+                                            {!! $pItem['text'] !!}
+                                        </a>
+                                    </div>
+                                @endif
+                                <div>
+                                    <a href="{{ $pItem['link'] }}" target="_blank" rel="noopener noreferrer" style="color: #00A896; font-size: 0.85rem; font-weight: 600; text-decoration: underline; word-break: break-all;">
+                                        {{ $pItem['link'] }} <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.78em;"></i>
+                                    </a>
+                                </div>
+                            @else
+                                {!! $pItem['text'] ?? '' !!}
+                            @endif
                         </div>
                     </div>
                 @endforeach
@@ -321,8 +338,13 @@
                         <div class="badge-item"><i class="fa-solid fa-circle-check"></i> Point #{{ $idx + 1 }}</div>
                         <button type="button" class="btn-delete-item" onclick="this.closest('.card-box-item').remove()"><i class="fa-solid fa-trash"></i> Delete</button>
                     </div>
+                    <div class="form-group" style="margin-bottom: 10px;">
+                        <label style="font-size: 0.8rem; color: #475569;">Point Text / Journal Title</label>
+                        <input type="text" name="pub_items[]" class="form-control" value="{{ $pItem['text'] ?? '' }}" required>
+                    </div>
                     <div class="form-group" style="margin-bottom: 0;">
-                        <input type="text" name="pub_items[]" class="form-control" value="{{ $pItem }}" required>
+                        <label style="font-size: 0.8rem; color: #475569;">Journal / Reference Link URL (Optional)</label>
+                        <input type="url" name="pub_item_links[]" class="form-control" value="{{ $pItem['link'] ?? '' }}" placeholder="https://...">
                     </div>
                 </div>
             @endforeach
@@ -350,8 +372,13 @@ function addPubItem() {
             <div class="badge-item"><i class="fa-solid fa-circle-check"></i> Point #${count} (New)</div>
             <button type="button" class="btn-delete-item" onclick="this.closest('.card-box-item').remove()"><i class="fa-solid fa-trash"></i> Delete</button>
         </div>
+        <div class="form-group" style="margin-bottom: 10px;">
+            <label style="font-size: 0.8rem; color: #475569;">Point Text / Journal Title</label>
+            <input type="text" name="pub_items[]" class="form-control" placeholder="Enter publication detail or journal name..." required>
+        </div>
         <div class="form-group" style="margin-bottom: 0;">
-            <input type="text" name="pub_items[]" class="form-control" placeholder="Enter publication detail or instruction point..." required>
+            <label style="font-size: 0.8rem; color: #475569;">Journal / Reference Link URL (Optional)</label>
+            <input type="url" name="pub_item_links[]" class="form-control" placeholder="https://...">
         </div>
     </div>`;
     container.insertAdjacentHTML('beforeend', html);

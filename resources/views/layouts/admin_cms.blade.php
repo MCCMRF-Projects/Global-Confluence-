@@ -406,7 +406,7 @@
             </li>
             <li>
                 <a href="{{ route('admin.award_applications') }}" class="nav-item-link {{ request()->routeIs('admin.award_applications') ? 'active' : '' }}">
-                    <i class="fa-solid fa-file-lines"></i> Award Applications
+                    <i class="fa-solid fa-file-lines"></i> Prize Applications
                 </a>
             </li>
 
@@ -415,26 +415,137 @@
                 <i class="fa-solid fa-layer-group" style="font-size: 0.75rem;"></i> Navigation Pages
             </li>
 
-            <!-- 1. Home -->
-            <li>
-                <a href="{{ route('admin.home') }}" class="nav-item-link {{ request()->routeIs('admin.home') || request()->is('admin/home*') ? 'active' : '' }}">
-                    <i class="fa-solid fa-house"></i> 1. Home
-                </a>
-            </li>
-
-            <!-- 2. Technical Events (Dropdown matching UI exactly) -->
+            <!-- 1. Home (Exact Home Page Section Order) -->
             @php
-                $isTechEventsActive = request()->routeIs('admin.tracks') 
-                    || request()->routeIs('admin.oral_presentation') 
-                    || request()->routeIs('admin.poster_presentation') 
-                    || request()->routeIs('admin.innovation_pitch') 
-                    || request()->routeIs('admin.hackathon') 
-                    || request()->routeIs('admin.guidelines');
+                $isHomeActive = request()->routeIs('admin.hero')
+                    || request()->routeIs('admin.home_brochures')
+                    || request()->routeIs('admin.about_organizer')
+                    || request()->routeIs('admin.objectives')
+                    || request()->routeIs('admin.highlights')
+                    || request()->routeIs('admin.floating_widgets')
+                    || request()->routeIs('admin.home');
             @endphp
-            <li class="nav-item-dropdown {{ $isTechEventsActive ? 'open' : '' }}">
+            <li class="nav-item-dropdown {{ $isHomeActive ? 'open' : '' }}">
                 <div class="nav-dropdown-toggle" onclick="toggleNavDropdown(this)">
                     <div class="toggle-left">
-                        <i class="fa-solid fa-calendar-check"></i> 2. Technical Events
+                        <i class="fa-solid fa-house"></i> 1. Home
+                    </div>
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </div>
+                <ul class="sub-nav-links">
+                    <li>
+                        <a href="{{ route('admin.hero') }}" class="{{ request()->routeIs('admin.hero') ? 'active' : '' }}">
+                            <i class="fa-solid fa-image"></i> Hero &amp; Header Logos
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.partner_logos') }}" class="{{ request()->routeIs('admin.partner_logos') ? 'active' : '' }}">
+                            <i class="fa-solid fa-handshake"></i> Our Partners / Sponsors
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.about_organizer') }}" class="{{ request()->routeIs('admin.about_organizer') ? 'active' : '' }}">
+                            <i class="fa-solid fa-building-user"></i> Host Institution &amp; Dept
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.home_brochures') }}" class="{{ request()->routeIs('admin.home_brochures') ? 'active' : '' }}">
+                            <i class="fa-solid fa-bell"></i> Notification
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.deadlines') }}" class="{{ request()->routeIs('admin.deadlines') ? 'active' : '' }}">
+                            <i class="fa-regular fa-clock"></i> Important Deadlines
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.highlights') }}" class="{{ request()->routeIs('admin.highlights') ? 'active' : '' }}">
+                            <i class="fa-solid fa-star"></i> Conference Highlights
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.objectives') }}" class="{{ request()->routeIs('admin.objectives') ? 'active' : '' }}">
+                            <i class="fa-solid fa-users"></i> Our Participants
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.schedule') }}" class="{{ request()->routeIs('admin.schedule') ? 'active' : '' }}">
+                            <i class="fa-solid fa-calendar-days"></i> Programme Schedule
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.visit') }}" class="{{ request()->routeIs('admin.visit') ? 'active' : '' }}">
+                            <i class="fa-solid fa-map-location-dot"></i> Venue
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.floating_widgets') }}" class="{{ request()->routeIs('admin.floating_widgets') ? 'active' : '' }}">
+                            <i class="fa-solid fa-window-restore"></i> Floating Side Widgets
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+            <!-- 2. About (Dropdown matching UI) -->
+            @php
+                $isAboutActive = request()->routeIs('admin.about')
+                    || request()->routeIs('admin.committee')
+                    || request()->routeIs('admin.pre_conference')
+                    || request()->routeIs('admin.mcc_memorial')
+                    || request()->routeIs('admin.visit');
+            @endphp
+            <li class="nav-item-dropdown {{ $isAboutActive ? 'open' : '' }}">
+                <div class="nav-dropdown-toggle" onclick="toggleNavDropdown(this)">
+                    <div class="toggle-left">
+                        <i class="fa-solid fa-circle-info"></i> 2. About
+                    </div>
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </div>
+                <ul class="sub-nav-links">
+                    <li>
+                        <a href="{{ route('admin.about') }}" class="{{ request()->routeIs('admin.about') ? 'active' : '' }}">
+                            <i class="fa-solid fa-file-lines"></i> About Conference
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.committee') }}" class="{{ request()->routeIs('admin.committee') ? 'active' : '' }}">
+                            <i class="fa-solid fa-users-gear"></i> Committee
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.pre_conference') }}" class="{{ request()->routeIs('admin.pre_conference') ? 'active' : '' }}">
+                            <i class="fa-solid fa-person-chalkboard"></i> Pre Conference
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.mcc_memorial') }}" class="{{ request()->routeIs('admin.mcc_memorial') ? 'active' : '' }}">
+                            <i class="fa-solid fa-images"></i> MCC Gallery
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.visit') }}" class="{{ request()->routeIs('admin.visit') ? 'active' : '' }}">
+                            <i class="fa-solid fa-map-location-dot"></i> Places to Visit
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+            <!-- 3. Event Registration (Dropdown matching UI) -->
+            @php
+                $isEventRegActive = request()->routeIs('admin.tracks')
+                    || request()->routeIs('admin.oral_presentation')
+                    || request()->routeIs('admin.poster_presentation')
+                    || request()->routeIs('admin.innovation_pitch')
+                    || request()->routeIs('admin.hackathon')
+                    || request()->routeIs('admin.guidelines')
+                    || request()->routeIs('admin.fees')
+                    || request()->routeIs('admin.settings.registration')
+                    || request()->routeIs('admin.awards');
+            @endphp
+            <li class="nav-item-dropdown {{ $isEventRegActive ? 'open' : '' }}">
+                <div class="nav-dropdown-toggle" onclick="toggleNavDropdown(this)">
+                    <div class="toggle-left">
+                        <i class="fa-solid fa-calendar-check"></i> 3. Event Registration
                     </div>
                     <i class="fa-solid fa-chevron-down chevron"></i>
                 </div>
@@ -469,116 +580,61 @@
                             <i class="fa-solid fa-book-open"></i> Publications
                         </a>
                     </li>
+                    <li>
+                        <a href="{{ route('admin.awards') }}" class="{{ request()->routeIs('admin.awards') ? 'active' : '' }}">
+                            <i class="fa-solid fa-trophy"></i> Distinguished Prizes
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.settings.registration') }}" class="{{ request()->routeIs('admin.settings.registration') ? 'active' : '' }}">
+                            <i class="fa-solid fa-list-check"></i> Registration Process
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.fees') }}" class="{{ request()->routeIs('admin.fees') ? 'active' : '' }}">
+                            <i class="fa-solid fa-id-card"></i> Registration
+                        </a>
+                    </li>
                 </ul>
             </li>
 
-            <!-- 3. Registrations -->
-            <li>
-                <a href="{{ route('admin.fees') }}" class="nav-item-link {{ request()->routeIs('admin.fees') ? 'active' : '' }}">
-                    <i class="fa-solid fa-id-card"></i> 3. Registrations
-                </a>
-            </li>
-
-            <!-- 4. Speakers -->
-            <li>
-                <a href="{{ route('admin.experts') }}" class="nav-item-link {{ request()->routeIs('admin.experts') ? 'active' : '' }}">
-                    <i class="fa-solid fa-user-tie"></i> 4. Speakers
-                </a>
-            </li>
-
-            <!-- 5. Distinguished Awards -->
-            <li>
-                <a href="{{ route('admin.awards') }}" class="nav-item-link {{ request()->routeIs('admin.awards') ? 'active' : '' }}">
-                    <i class="fa-solid fa-trophy"></i> 5. Distinguished Awards
-                </a>
-            </li>
-
-            <!-- 6. Committee -->
-            <li>
-                <a href="{{ route('admin.committee') }}" class="nav-item-link {{ request()->routeIs('admin.committee') ? 'active' : '' }}">
-                    <i class="fa-solid fa-users-gear"></i> 6. Committee
-                </a>
-            </li>
-
-            <!-- 7. Pre-Conference -->
-            <li>
-                <a href="{{ route('admin.pre_conference') }}" class="nav-item-link {{ request()->routeIs('admin.pre_conference') ? 'active' : '' }}">
-                    <i class="fa-solid fa-person-chalkboard"></i> 7. Pre-Conference
-                </a>
-            </li>
-
-            <!-- 8. Stall Booking and Merchandise (Dropdown matching UI) -->
+            <!-- 4. Sponsors (Dropdown matching UI) -->
             @php
-                $isStallActive = request()->routeIs('admin.stall_booking') 
-                    || request()->routeIs('admin.conference_brochures') 
-                    || request()->routeIs('admin.stall_booking_details');
+                $isSponsorsActive = request()->routeIs('admin.stall_booking')
+                    || request()->routeIs('admin.conference_brochures')
+                    || request()->routeIs('admin.stall_booking_details')
+                    || request()->routeIs('admin.partner_logos');
             @endphp
-            <li class="nav-item-dropdown {{ $isStallActive ? 'open' : '' }}">
+            <li class="nav-item-dropdown {{ $isSponsorsActive ? 'open' : '' }}">
                 <div class="nav-dropdown-toggle" onclick="toggleNavDropdown(this)">
                     <div class="toggle-left">
-                        <i class="fa-solid fa-store"></i> 8. Stall Booking &amp; Merchandise
+                        <i class="fa-solid fa-handshake"></i> 4. Sponsors
                     </div>
                     <i class="fa-solid fa-chevron-down chevron"></i>
                 </div>
                 <ul class="sub-nav-links">
                     <li>
                         <a href="{{ route('admin.stall_booking') }}" class="{{ request()->routeIs('admin.stall_booking') ? 'active' : '' }}">
-                            <i class="fa-solid fa-store"></i> Stall Booking &amp; Merchandise
+                            <i class="fa-solid fa-handshake"></i> Sponsors
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.partner_logos') }}" class="{{ request()->routeIs('admin.partner_logos') ? 'active' : '' }}">
+                            <i class="fa-solid fa-award"></i> Funding and Knowledge partners
                         </a>
                     </li>
                     <li>
                         <a href="{{ route('admin.stall_booking_details') }}" class="{{ request()->routeIs('admin.stall_booking_details') || request()->routeIs('admin.conference_brochures') ? 'active' : '' }}">
-                            <i class="fa-solid fa-file-lines"></i> Stall Booking Details
+                            <i class="fa-solid fa-store"></i> Stall Booking and Merchandise
                         </a>
                     </li>
                 </ul>
             </li>
 
-            <!-- 9. Glimpse of MCC (Dropdown matching UI) -->
-            @php
-                $isMccActive = request()->routeIs('admin.mcc_memorial') || request()->routeIs('admin.visit');
-            @endphp
-            <li class="nav-item-dropdown {{ $isMccActive ? 'open' : '' }}">
-                <div class="nav-dropdown-toggle" onclick="toggleNavDropdown(this)">
-                    <div class="toggle-left">
-                        <i class="fa-solid fa-landmark"></i> 9. Glimpse of MCC
-                    </div>
-                    <i class="fa-solid fa-chevron-down chevron"></i>
-                </div>
-                <ul class="sub-nav-links">
-                    <li>
-                        <a href="{{ route('admin.mcc_memorial') }}" class="{{ request()->routeIs('admin.mcc_memorial') ? 'active' : '' }}">
-                            <i class="fa-solid fa-images"></i> MCC Gallery
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('admin.visit') }}" class="{{ request()->routeIs('admin.visit') ? 'active' : '' }}">
-                            <i class="fa-solid fa-map-location-dot"></i> Places to Visit
-                        </a>
-                    </li>
-                </ul>
-            </li>
-
-            <!-- 10. Contact Us -->
+            <!-- 5. Contact Us -->
             <li>
                 <a href="{{ route('admin.contact') }}" class="nav-item-link {{ request()->routeIs('admin.contact') ? 'active' : '' }}">
-                    <i class="fa-solid fa-phone"></i> 10. Contact Us
-                </a>
-            </li>
-
-            <!-- SECTION: SCHEDULE & DEADLINES -->
-            <li class="sidebar-section-header" style="margin-top: 10px;">
-                <i class="fa-solid fa-calendar-days" style="font-size: 0.75rem;"></i> Schedule &amp; Deadlines
-            </li>
-
-            <li>
-                <a href="{{ route('admin.schedule') }}" class="nav-item-link {{ request()->routeIs('admin.schedule') ? 'active' : '' }}">
-                    <i class="fa-solid fa-calendar-days"></i> Conference Schedule
-                </a>
-            </li>
-            <li>
-                <a href="{{ route('admin.deadlines') }}" class="nav-item-link {{ request()->routeIs('admin.deadlines') ? 'active' : '' }}">
-                    <i class="fa-regular fa-clock"></i> Important Deadlines
+                    <i class="fa-solid fa-phone"></i> 5. Contact Us
                 </a>
             </li>
 
@@ -598,6 +654,11 @@
                 </a>
             </li>
             <li>
+                <a href="{{ route('admin.floating_widgets') }}" class="nav-item-link {{ request()->routeIs('admin.floating_widgets') ? 'active' : '' }}">
+                    <i class="fa-solid fa-window-restore"></i> Floating Side Widgets
+                </a>
+            </li>
+            <li>
                 <a href="{{ route('admin.partner_logos') }}" class="nav-item-link {{ request()->routeIs('admin.partner_logos') ? 'active' : '' }}">
                     <i class="fa-solid fa-handshake"></i> Partner Logos
                 </a>
@@ -605,6 +666,11 @@
             <li>
                 <a href="{{ route('admin.theme_settings') }}" class="nav-item-link {{ request()->routeIs('admin.theme_settings') ? 'active' : '' }}">
                     <i class="fa-solid fa-palette"></i> Theme Settings
+                </a>
+            </li>
+            <li>
+                <a href="{{ route('admin.account') }}" class="nav-item-link {{ request()->routeIs('admin.account') ? 'active' : '' }}">
+                    <i class="fa-solid fa-shield-halved"></i> Admin Account &amp; Password
                 </a>
             </li>
 
@@ -655,10 +721,10 @@
                 <div class="title" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">@yield('header_title', 'Dashboard')</div>
             </div>
             <div class="topbar-right">
-                <span style="font-weight: 600; color: var(--admin-text); display: flex; align-items: center;">
+                <a href="{{ route('admin.account') }}" title="Change Password & Admin Portal Settings" style="font-weight: 600; color: var(--admin-text); display: flex; align-items: center; text-decoration: none; padding: 5px 10px; border-radius: 8px; transition: background 0.2s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='transparent'">
                     <i class="fa-solid fa-circle-user" style="font-size: 1.5rem; color: var(--admin-sidebar); margin-right: 8px;"></i> 
                     <span class="topbar-user-name" style="white-space: nowrap;">{{ auth()->user()->name ?? 'Administrator' }}</span>
-                </span>
+                </a>
                 
                 <form method="POST" action="{{ route('logout') }}" style="display: flex; margin: 0;">
                     @csrf

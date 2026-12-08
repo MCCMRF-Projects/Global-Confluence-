@@ -23,4 +23,13 @@ class Speaker extends Model
         'key_achievements',
         'relevance',
     ];
+
+    public function getImagePathAttribute($value)
+    {
+        if (is_string($value) && str_contains($value, 'storage-file/')) {
+            return preg_replace('#^/?storage-file/#', 'storage/', $value);
+        }
+
+        return $value;
+    }
 }

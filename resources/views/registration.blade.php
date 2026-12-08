@@ -245,6 +245,10 @@
                                 <input type="radio" name="fields[registration_type]" value="Presentation" required style="accent-color: var(--teal-accent); width: 20px; height: 20px;" onchange="toggleAbstractUpload(this.value)">
                                 <span style="font-weight: 700; color: var(--navy-dark); font-size: 1.1rem;">Presentation</span>
                             </label>
+                            <label class="reg-type-option" style="display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 15px 25px; border: 2px solid #e2e8f0; border-radius: 10px; background: #fff; transition: all 0.3s; flex: 1; min-width: 200px;">
+                                <input type="radio" name="fields[registration_type]" value="Distinguished Prizes" required style="accent-color: var(--teal-accent); width: 20px; height: 20px;" onchange="toggleAbstractUpload(this.value)">
+                                <span style="font-weight: 700; color: var(--navy-dark); font-size: 1.1rem;">Distinguished Prizes</span>
+                            </label>
                         </div>
                     </div>
 
@@ -264,14 +268,6 @@
                                 <label class="pres-event-option" style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; border: 2px solid #e2e8f0; border-radius: 8px; background: #ffffff; cursor: pointer; transition: all 0.2s;">
                                     <input type="radio" name="fields[presentation_event_type]" value="Poster Presentation" style="accent-color: var(--teal-accent); width: 18px; height: 18px;" onchange="updatePresentationOptionStyle()">
                                     <span style="font-weight: 600; color: #1e293b; font-size: 0.95rem;">Poster Presentation</span>
-                                </label>
-                                <label class="pres-event-option" style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; border: 2px solid #e2e8f0; border-radius: 8px; background: #ffffff; cursor: pointer; transition: all 0.2s;">
-                                    <input type="radio" name="fields[presentation_event_type]" value="Hackathon" style="accent-color: var(--teal-accent); width: 18px; height: 18px;" onchange="updatePresentationOptionStyle()">
-                                    <span style="font-weight: 600; color: #1e293b; font-size: 0.95rem;">Hackathon</span>
-                                </label>
-                                <label class="pres-event-option" style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; border: 2px solid #e2e8f0; border-radius: 8px; background: #ffffff; cursor: pointer; transition: all 0.2s;">
-                                    <input type="radio" name="fields[presentation_event_type]" value="Innovation Pitch" style="accent-color: var(--teal-accent); width: 18px; height: 18px;" onchange="updatePresentationOptionStyle()">
-                                    <span style="font-weight: 600; color: #1e293b; font-size: 0.95rem;">Innovation Pitch</span>
                                 </label>
                             </div>
                         </div>
@@ -314,6 +310,61 @@
                             </label>
                             <input type="file" name="abstract_file" id="abstract_file" accept=".doc,.docx,.pdf" style="display: none;">
                             <span id="file-error" style="color: #ef4444; font-size: 0.95rem; margin-top: 10px; font-weight: 600; display: none;"><i class="fa-solid fa-circle-exclamation"></i> Please select presentation type, choose track, and upload your abstract document before submitting.</span>
+                        </div>
+                    </div>
+
+                    <!-- Distinguished Prizes Flow (Appears only when 'Distinguished Prizes' is selected) -->
+                    <div id="distinguished-prizes-section" style="grid-column: 1 / -1; display: none; background: #f8fafc; border: 1.5px solid #d1e5f0; border-radius: 14px; padding: 25px; margin-top: 5px;">
+                        <div style="margin-bottom: 18px;">
+                            <label for="distinguished_prize_select" style="font-weight: 700; color: var(--navy-dark); margin-bottom: 8px; display: block; font-size: 1.05rem;">
+                                Select Distinguished Prize <span style="color: #ef4444;">*</span>
+                            </label>
+                            <select name="fields[distinguished_prize]" id="distinguished_prize_select" class="form-control" style="width: 100%; padding: 12px 15px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; background: #ffffff;" onchange="togglePrizeUpload(this.value)">
+                                <option value="">-- Choose Prize --</option>
+                                @php $regAwardsCount = (int)($settings['awards_count'] ?? 3); @endphp
+                                @for($idxP = 1; $idxP <= $regAwardsCount; $idxP++)
+                                    @if(!empty($settings['award_' . $idxP . '_title']))
+                                        @php $cleanPrize = preg_replace('/\s+/', ' ', trim($settings['award_' . $idxP . '_title'])); @endphp
+                                        <option value="{{ $cleanPrize }}">{{ $cleanPrize }}</option>
+                                    @endif
+                                @endfor
+                                @if($regAwardsCount === 0)
+                                    <option value="Faculty Prize for excellence in One Health research">Faculty Prize for excellence in One Health research</option>
+                                    <option value="One Health Distinguished Research Scholar Prize">One Health Distinguished Research Scholar Prize</option>
+                                    <option value="Young Innovator & Entrepreneur Prize">Young Innovator &amp; Entrepreneur Prize</option>
+                                @endif
+                            </select>
+                        </div>
+
+                        <!-- Step 2: Upload your completed form (Appears after selecting any prize) -->
+                        <div id="prize-upload-step2" style="display: none; padding: 22px; background: #ffffff; border-radius: 8px; border: 1px dashed #cbd5e1;">
+                            <div style="margin-bottom: 16px; text-align: center;">
+                                <p style="margin-top: 0; color: #0f172a; font-size: 1.05rem; font-weight: 800; margin-bottom: 10px;">
+                                    <i class="fa-solid fa-file-arrow-down" style="color: #009688; margin-right: 6px;"></i> {{ $settings['awards_step1_title'] ?? 'Step 1: Download and fill the Proforma' }}
+                                </p>
+                                <a id="prize-proforma-link" href="{{ route('download.proforma') }}" style="display: inline-flex; align-items: center; gap: 8px; background: #1e3250; color: #ffffff; padding: 9px 20px; text-decoration: none; border-radius: 4px; font-weight: 700; font-size: 0.9rem;">
+                                    <i class="fa-solid fa-download"></i> {{ $settings['awards_step1_btn_label'] ?? 'Download Proforma (.doc)' }}
+                                </a>
+                            </div>
+
+                            <p style="margin-top: 0; color: #0f172a; font-size: 1.15rem; text-align: center; margin-bottom: 15px; font-weight: 800; letter-spacing: 0.3px;">
+                                <i class="fa-solid fa-file-arrow-up" style="color: #f59e0b; margin-right: 6px;"></i> {{ $settings['awards_step2_title'] ?? 'Step 2: Upload your completed form' }}
+                            </p>
+                            <label for="prize_application_file" style="display: block; margin-bottom: 8px; font-weight: 600; color: #1e293b; font-size: 0.92rem;">{{ $settings['awards_step2_label'] ?? 'Upload Filled Form (.doc, .docx, .pdf)' }}</label>
+                            <input type="file" name="prize_application_file" id="prize_application_file" accept=".doc,.docx,.pdf" style="display: block; width: 100%; margin-bottom: 15px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 0.92rem; background: #ffffff;">
+                            <input type="hidden" name="fields[prize_application_file]" id="uploaded_prize_application_file" value="">
+                            <input type="hidden" name="fields[prize_application_original_name]" id="uploaded_prize_application_original_name" value="">
+
+                            <div id="prize-upload-status" style="display: none; margin-bottom: 14px; padding: 10px 14px; border-radius: 6px; font-size: 0.9rem; font-weight: 600; text-align: center;"></div>
+
+                            <div style="display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap;">
+                                <button type="button" onclick="cancelPrizeUpload()" style="background: #94a3b8; color: #ffffff; padding: 10px 20px; border: none; border-radius: 4px; font-weight: 600; cursor: pointer;">
+                                    {{ $settings['awards_step2_cancel_label'] ?? 'Cancel' }}
+                                </button>
+                                <button type="button" id="prize-submit-btn" onclick="submitPrizeApplication()" style="background: #009688; color: #ffffff; padding: 10px 24px; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(0, 150, 136, 0.3);">
+                                    <i class="fa-solid fa-upload"></i> {{ $settings['awards_step2_submit_label'] ?? 'Submit Application' }}
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -367,13 +418,16 @@
                 </div>
 
                 <!-- Payment QR Section -->
+                @php
+                    $qrLinkUrl = $settings['reg_qr_link_url'] ?? 'https://u.payu.in/PAYUMN/IJZCzKXf5LTs';
+                @endphp
                 <div id="payment-qr-section" style="background: #0f172a; padding: 40px; border-radius: 12px; margin-bottom: 40px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.1);">
-                    <h4 style="color: #ffffff; font-size: 1.35rem; font-weight: 700; margin-top: 0; margin-bottom: 25px;">Scan to Pay</h4>
+                    <h4 style="color: #ffffff; font-size: 1.35rem; font-weight: 700; margin-top: 0; margin-bottom: 25px;">{{ $settings['reg_qr_heading'] ?? 'Scan to Pay' }}</h4>
                     <div style="background: #ffffff; display: inline-block; padding: 20px; border-radius: 10px; margin-bottom: 25px;">
-                        <img src="{{ asset('images/payment_qr_final.png') }}" alt="Payment QR Code" style="max-width: 280px; width: 100%; display: block;">
+                        <img src="{{ asset($settings['reg_qr_image'] ?? 'images/payment_qr_final.png') }}" alt="Payment QR Code" style="max-width: 280px; width: 100%; display: block;">
                     </div>
-                    <div style="font-size: 1.05rem; font-weight: 600; color: #94a3b8; margin-bottom: 10px;">OR Pay via Link:</div>
-                    <a href="https://u.payu.in/PAYUMN/IJZCzKXf5LTs" target="_blank" style="color: #20c997; font-weight: 700; font-size: 1.15rem; word-break: break-all; text-decoration: underline;">https://u.payu.in/PAYUMN/IJZCzKXf5LTs</a>
+                    <div style="font-size: 1.05rem; font-weight: 600; color: #94a3b8; margin-bottom: 10px;">{{ $settings['reg_qr_link_label'] ?? 'OR Pay via Link:' }}</div>
+                    <a href="{{ $qrLinkUrl }}" target="_blank" style="color: #20c997; font-weight: 700; font-size: 1.15rem; word-break: break-all; text-decoration: underline;">{{ $qrLinkUrl }}</a>
                 </div>
 
                 {{-- Add-On section removed --}}
@@ -421,9 +475,9 @@
 
                 <div id="payment-details-section" style="background: #ffffff; padding: 35px 30px; border-radius: 14px; border: 1.5px solid #d1e5f0; margin-bottom: 35px; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);">
                     <h3 style="margin-top: 0; margin-bottom: 8px; color: var(--navy-dark); font-size: 1.3rem; font-weight: 800; display: flex; align-items: center; gap: 8px;">
-                        <i class="fa-solid fa-file-invoice-dollar" style="color: var(--teal-accent);"></i> Payment Verification
+                        <i class="fa-solid fa-file-invoice-dollar" style="color: var(--teal-accent);"></i> {{ $settings['reg_pay_verify_title'] ?? 'Payment Verification' }}
                     </h3>
-                    <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 25px;">Please complete the payment using the QR code or link above, then enter your Transaction ID and upload the payment receipt.</p>
+                    <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 25px;">{{ $settings['reg_pay_verify_sub'] ?? 'Please complete the payment using the QR code or link above, then enter your Transaction ID and upload the payment receipt.' }}</p>
                     
                     <div style="display: grid; grid-template-columns: 1fr; gap: 20px;">
                         <div class="form-group" style="margin-bottom: 0;">
@@ -457,18 +511,21 @@
                 </div>
 
                 <div class="reg-actions" style="display: flex; justify-content: flex-end;">
-                    <button type="submit" class="btn btn-teal" style="padding: 16px 40px; font-size: 1.2rem; border-radius: 10px; width: 100%; box-shadow: 0 10px 20px rgba(0, 168, 150, 0.2); display: flex; justify-content: center; align-items: center; gap: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;"><span id="submit-button-text">Submit Registration</span> <i class="fa-solid fa-paper-plane"></i></button>
+                    <button type="submit" class="btn btn-teal" style="padding: 16px 40px; font-size: 1.2rem; border-radius: 10px; width: 100%; box-shadow: 0 10px 20px rgba(0, 168, 150, 0.2); display: flex; justify-content: center; align-items: center; gap: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;"><span id="submit-button-text">{{ $settings['reg_submit_btn_text'] ?? 'Submit Registration' }}</span> <i class="fa-solid fa-paper-plane"></i></button>
                 </div>
             </form>
 
             <!-- Please Note -->
+            @php
+                $defaultNotes = "Registration fee is non-refundable.\nThe fee is per delegate and includes GST.\nEach delegate is entitled to attend all conference sessions.\nAccommodation and travel expenses are not included in the registration fee.";
+                $notesLines = array_filter(array_map('trim', explode("\n", $settings['reg_notes_items'] ?? $defaultNotes)));
+            @endphp
             <div class="reg-notes" style="background-color: #f4f8fa; padding: 35px 40px; border-radius: 12px; margin-bottom: 40px; border: 1px solid #e1eef4;">
-                <h4 style="text-align: center; color: var(--navy-dark); font-size: 1.35rem; font-weight: 700; margin-top: 0; margin-bottom: 25px;">Please Note :</h4>
+                <h4 style="text-align: center; color: var(--navy-dark); font-size: 1.35rem; font-weight: 700; margin-top: 0; margin-bottom: 25px;">{{ $settings['reg_notes_title'] ?? 'Please Note :' }}</h4>
                 <ul style="padding-left: 20px; margin: 0; color: var(--navy-dark); font-size: 1.1rem; line-height: 1.8;">
-                    <li style="margin-bottom: 15px;">Registration fee is non-refundable.</li>
-                    <li style="margin-bottom: 15px;">The fee is per delegate and includes GST.</li>
-                    <li style="margin-bottom: 15px;">Each delegate is entitled to attend all conference sessions.</li>
-                    <li style="margin-bottom: 15px;">Accommodation and travel expenses are not included in the registration fee.</li>
+                    @foreach($notesLines as $noteLine)
+                        <li style="margin-bottom: 15px;">{{ $noteLine }}</li>
+                    @endforeach
                 </ul>
             </div>
 
@@ -679,6 +736,115 @@
                     const fileErr = document.getElementById('file-error');
                     if (fileErr) fileErr.style.display = 'none';
                 }
+
+                const prizesSection = document.getElementById('distinguished-prizes-section');
+                const prizeSelect = document.getElementById('distinguished_prize_select');
+                if (prizesSection) {
+                    if (val === 'Distinguished Prizes') {
+                        prizesSection.style.display = 'block';
+                    } else {
+                        prizesSection.style.display = 'none';
+                        if (prizeSelect) prizeSelect.value = '';
+                        togglePrizeUpload('');
+                    }
+                }
+            };
+
+            window.togglePrizeUpload = function(prizeVal) {
+                const step2 = document.getElementById('prize-upload-step2');
+                const proformaLink = document.getElementById('prize-proforma-link');
+                const statusBox = document.getElementById('prize-upload-status');
+                if (!step2) return;
+
+                if (prizeVal && prizeVal.trim() !== '') {
+                    step2.style.display = 'block';
+                    if (proformaLink) {
+                        if (prizeVal.indexOf('Scholar') !== -1) {
+                            proformaLink.href = "{{ route('download.proforma_scholar') }}";
+                        } else if (prizeVal.indexOf('Innovator') !== -1 || prizeVal.indexOf('Entrepreneur') !== -1) {
+                            proformaLink.href = "{{ route('download.proforma_innovator') }}";
+                        } else {
+                            proformaLink.href = "{{ route('download.proforma') }}";
+                        }
+                    }
+                } else {
+                    step2.style.display = 'none';
+                    const f = document.getElementById('prize_application_file');
+                    if (f) f.value = '';
+                    const hp = document.getElementById('uploaded_prize_application_file');
+                    if (hp) hp.value = '';
+                    const hn = document.getElementById('uploaded_prize_application_original_name');
+                    if (hn) hn.value = '';
+                    if (statusBox) statusBox.style.display = 'none';
+                }
+            };
+
+            window.cancelPrizeUpload = function() {
+                const prizeSelect = document.getElementById('distinguished_prize_select');
+                if (prizeSelect) prizeSelect.value = '';
+                togglePrizeUpload('');
+            };
+
+            window.submitPrizeApplication = function() {
+                const prizeSelect = document.getElementById('distinguished_prize_select');
+                const fileEl = document.getElementById('prize_application_file');
+                const statusBox = document.getElementById('prize-upload-status');
+                const btn = document.getElementById('prize-submit-btn');
+
+                if (!prizeSelect || !prizeSelect.value) {
+                    alert('Please select a Distinguished Prize.');
+                    return;
+                }
+                if (!fileEl || !fileEl.files || !fileEl.files[0]) {
+                    alert('Please choose your completed form (.doc, .docx, .pdf).');
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append('_token', '{{ csrf_token() }}');
+                formData.append('award_name', prizeSelect.value);
+                formData.append('application_file', fileEl.files[0]);
+
+                if (btn) btn.disabled = true;
+                fetch('{{ route("awards.apply") }}', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    }
+                }).then(async res => {
+                    let data = null;
+                    try { data = await res.json(); } catch (e) {}
+                    if (res.ok && data && data.file_path) {
+                        const hiddenPath = document.getElementById('uploaded_prize_application_file');
+                        const hiddenName = document.getElementById('uploaded_prize_application_original_name');
+                        if (hiddenPath) hiddenPath.value = data.file_path;
+                        if (hiddenName) hiddenName.value = data.original_name || '';
+                    }
+                    if (statusBox) {
+                        statusBox.style.display = 'block';
+                        if (res.ok) {
+                            statusBox.style.background = '#d1fae5';
+                            statusBox.style.color = '#065f46';
+                            statusBox.innerHTML = '<i class="fa-solid fa-circle-check"></i> Your prize application has been submitted successfully!';
+                            fileEl.value = '';
+                        } else {
+                            statusBox.style.background = '#fee2e2';
+                            statusBox.style.color = '#991b1b';
+                            statusBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Upload failed. Please check file format (.doc, .docx, .pdf) and try again.';
+                        }
+                    }
+                }).catch(() => {
+                    if (statusBox) {
+                        statusBox.style.display = 'block';
+                        statusBox.style.background = '#fee2e2';
+                        statusBox.style.color = '#991b1b';
+                        statusBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Network error while submitting. Please try again.';
+                    }
+                }).finally(() => {
+                    if (btn) btn.disabled = false;
+                });
             };
 
             const presentationSection = document.getElementById('presentation-details-section');
@@ -708,6 +874,17 @@
                                 }
                             }
                             presentationSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            return;
+                        }
+                    }
+
+                    if (regType && regType.value === 'Distinguished Prizes') {
+                        const prizeSel = document.getElementById('distinguished_prize_select');
+                        if (!prizeSel || !prizeSel.value) {
+                            e.preventDefault();
+                            alert('Please select a Distinguished Prize before submitting.');
+                            const prizesSec = document.getElementById('distinguished-prizes-section');
+                            if (prizesSec) prizesSec.scrollIntoView({ behavior: 'smooth', block: 'center' });
                             return;
                         }
                     }

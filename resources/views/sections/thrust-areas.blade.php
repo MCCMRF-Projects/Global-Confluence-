@@ -48,7 +48,7 @@
             <div class="header-line" style="width: 60px; height: 4px; background-color: #00A896; margin: 0 auto 15px auto; border-radius: 2px;"></div>
 
             @if(!empty($sectionDesc))
-                <p class="participants-desc" style="margin: 0 auto; max-width: 800px; color: #64748b; font-size: 1.05rem; line-height: 1.6;">
+                <p class="participants-desc" style="margin: 0 auto; max-width: 100%; text-align: justify; color: #475569; font-size: 1.02rem; line-height: 1.75; background: #f8fbfa; border: 1px solid #e2e8f0; border-left: 4px solid #00A896; border-radius: 12px; padding: 20px 26px;">
                     {{ $sectionDesc }}
                 </p>
             @endif

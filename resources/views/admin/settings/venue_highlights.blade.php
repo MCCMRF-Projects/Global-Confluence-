@@ -1,10 +1,10 @@
 @extends('layouts.admin_cms')
 
-@section('header_title', 'Venue & Highlights Section')
+@section('header_title', 'Venue Section')
 
 @section('content')
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
-        <h2 style="color: var(--admin-sidebar); font-size: 1.5rem;">Homepage Venue & Highlights</h2>
+        <h2 style="color: var(--admin-sidebar); font-size: 1.5rem;">Homepage Venue</h2>
     </div>
 
     @if(session('success'))

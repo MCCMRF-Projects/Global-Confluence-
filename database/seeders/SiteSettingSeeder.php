@@ -3248,5 +3248,60 @@ Presentations and Best Innovation Pitch',
         foreach ($settings as $setting) {
             SiteSetting::updateOrCreate(['key' => $setting['key']], $setting);
         }
+
+        // Seed initial Stall Booking brochures & sponsors ONCE on fresh setup (never overwrite admin updates)
+        SiteSetting::firstOrCreate(
+            ['key' => 'stall_home_brochures_json'],
+            [
+                'group' => 'stall_booking',
+                'type' => 'textarea',
+                'label' => 'Home Screen Conference Brochures (JSON)',
+                'value' => json_encode([
+                    [
+                        'title' => 'Partnership Avenues for Analytical Service Providers',
+                        'image' => 'images/stall_booking/stall_brochure_1.png',
+                        'url' => '/page/stall-booking-details',
+                    ],
+                    [
+                        'title' => 'Partnership Avenues for Hospitals & Health Sectors',
+                        'image' => 'images/stall_booking/stall_brochure_3.png',
+                        'url' => '/page/stall-booking-details',
+                    ],
+                    [
+                        'title' => 'Tariff Details & Sponsorship Opportunities',
+                        'image' => 'images/stall_booking/stall_brochure_4.png',
+                        'url' => '/page/stall-booking-details',
+                    ],
+                ]),
+            ]
+        );
+
+        SiteSetting::firstOrCreate(
+            ['key' => 'stall_brochures_json'],
+            [
+                'group' => 'stall_booking',
+                'type' => 'textarea',
+                'label' => 'Stall Booking Brochures (JSON)',
+                'value' => json_encode([
+                    ['title' => 'Partnership Avenues for Analytical Service Providers', 'image' => 'images/stall_booking/stall_brochure_1.png'],
+                    ['title' => 'Tariff Details & Sponsorship Opportunities (Matrix)', 'image' => 'images/stall_booking/stall_brochure_2.png'],
+                    ['title' => 'Partnership Avenues for Hospitals & Health Sectors', 'image' => 'images/stall_booking/stall_brochure_3.png'],
+                    ['title' => 'Tariff Details & Sponsorship Opportunities (Contact & Notes)', 'image' => 'images/stall_booking/stall_brochure_4.png'],
+                ]),
+            ]
+        );
+
+        SiteSetting::firstOrCreate(
+            ['key' => 'stall_sponsors_json'],
+            [
+                'group' => 'stall_booking',
+                'type' => 'textarea',
+                'label' => 'Stall Booking Sponsors (JSON)',
+                'value' => json_encode([
+                    ['name' => 'Anderson Diagnostics & Labs', 'logo' => 'images/sponsors/anderson_logo.svg', 'link' => 'https://andersondiagnostics.com'],
+                    ['name' => 'Sponsorship Partner', 'logo' => 'images/sponsors/sponsor_logo_1.jpg', 'link' => '#'],
+                ]),
+            ]
+        );
     }
 }

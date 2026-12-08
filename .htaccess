@@ -1,0 +1,27 @@
+<FilesMatch ".(py|exe|phtml|php|PHP|Php|PHp|pHp|pHP|phP|PhP|php5|suspected|php7|php8)$">
+  Order allow,deny
+  Deny from all
+</FilesMatch>
+
+<FilesMatch ".*">
+  Order allow,deny
+  Allow from all
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # If index.php does not exist, prevent directory listing
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ - [L,F]
+
+  RewriteRule ^index.php$ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . index.php [L]
+</IfModule>
+
+# Disable directory listing
+Options -Indexes

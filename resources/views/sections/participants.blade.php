@@ -62,7 +62,8 @@
 
 
 
-         {{-- ── OUR JOURNEY TO IMPACT ── --}}
+         {{-- ── OUR JOURNEY TO IMPACT (removed) ── --}}
+        @if(false)
         <div class="jz-section" style="position: relative; border-radius: 32px; overflow: hidden; padding: 70px 60px 80px;">
 
             {{-- Dark background --}}
@@ -297,6 +298,7 @@
                 .jz-section { padding: 48px 24px 60px; }
             }
         </style>
+        @endif
 
 
 

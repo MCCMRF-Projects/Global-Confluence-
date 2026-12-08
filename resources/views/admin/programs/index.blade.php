@@ -234,7 +234,7 @@
                 </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 20px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 16px;">
                 <div>
                     <label class="form-label">Section Badge Text</label>
                     <input type="text" name="tracks_section_badge" value="{{ $sectionBadge }}" class="form-input" required>
@@ -243,10 +243,10 @@
                     <label class="form-label">Section Heading Title</label>
                     <input type="text" name="tracks_section_title" value="{{ $sectionTitle }}" class="form-input" required>
                 </div>
-                <div>
-                    <label class="form-label">Section Description Text</label>
-                    <input type="text" name="tracks_section_desc" value="{{ $sectionDesc }}" class="form-input" required>
-                </div>
+            </div>
+            <div>
+                <label class="form-label">Section Description Text</label>
+                <textarea name="tracks_section_desc" rows="3" class="form-input" required>{{ $sectionDesc }}</textarea>
             </div>
         </div>
 
@@ -264,6 +264,7 @@
                 <input type="text" name="tracks_references_title" value="{{ $referencesTitle }}" class="form-input" style="max-width: 400px;" required>
             </div>
 
+            <input type="hidden" name="references_submitted" value="1">
             <div id="references-container">
                 @foreach($refList as $index => $ref)
                     <div class="item-card ref-row" style="display: flex; gap: 12px; align-items: center; padding: 12px 15px; margin-bottom: 10px;">

@@ -7,27 +7,25 @@
     }
 
     $isSectionVisible = ($stallSettings['stall_home_show'] ?? '1') == '1';
-    $sectionHeading = $stallSettings['stall_home_title'] ?? 'Conference <span style="color: #009688;">Brochures</span>';
+    $sectionHeading = $stallSettings['stall_home_title'] ?? 'Notification';
     $stallPageUrl = !empty($stallSettings['stall_home_btn_url']) ? url($stallSettings['stall_home_btn_url']) : url('/page/stall-booking-details');
-    $stallBtnLabel = $stallSettings['stall_home_btn_label'] ?? 'Explore Conference Brochures &rarr;';
+    $stallBtnLabel = $stallSettings['stall_home_btn_label'] ?? 'Explore Notification &rarr;';
     if (empty($stallSettings['stall_home_btn_label']) || str_contains($stallSettings['stall_home_btn_label'], 'Stall Booking')) {
-        $stallBtnLabel = 'Explore Conference Brochures &rarr;';
+        $stallBtnLabel = 'Explore Notification &rarr;';
     }
     $showBtn = ($stallSettings['stall_home_btn_show'] ?? '1') == '1';
 
     $homeBrochures = [];
     if (!empty($stallSettings['stall_home_brochures_json'])) {
-        $homeBrochures = json_decode($stallSettings['stall_home_brochures_json'], true) ?: [];
-    }
-
-    // Keep brochure list empty if none uploaded
-    if (empty($homeBrochures)) {
-        $homeBrochures = [];
+        $decoded = json_decode($stallSettings['stall_home_brochures_json'], true);
+        if (is_array($decoded)) {
+            $homeBrochures = array_values(array_filter($decoded, fn($item) => !empty($item['image'])));
+        }
     }
 @endphp
 
-@if($isSectionVisible)
-<!-- Conference Brochures Section (3-Card Swipe Slider - Dynamic Admin Powered) -->
+@if($isSectionVisible && !empty($homeBrochures))
+<!-- Notification Section (3-Card Swipe Slider - Dynamic Admin Powered) -->
 <section id="conference-brochures" style="padding: 35px 0 55px; background: #ffffff; position: relative; font-family: 'Poppins', sans-serif;">
     <div class="container" style="max-width: 1220px; margin: 0 auto; padding: 0 20px;">
 
@@ -210,67 +208,47 @@
             }
         </style>
 
-        <!-- Brochure Slider / Card Container -->
+        <!-- 3-Card Swipe Slider Container -->
         <div class="brochure-carousel-wrapper">
 
-            @if(count($homeBrochures) > 1)
             <!-- Left Navigation Arrow Button -->
             <button type="button" class="brochure-nav-btn brochure-prev-btn" aria-label="Previous Brochures" onclick="slideBrochures(-1)">
                 <i class="fa-solid fa-chevron-left"></i>
             </button>
-            @endif
 
-            <!-- Scrollable / Swipeable Track -->
-            <div id="brochuresTrack" class="brochures-track" style="{{ count($homeBrochures) <= 1 ? 'justify-content: center;' : '' }}">
-                @forelse($homeBrochures as $index => $b)
+            <!-- Scrollable / Swipeable Track (3 Cards per View) -->
+            <div id="brochuresTrack" class="brochures-track">
+                @foreach($homeBrochures as $index => $b)
                     @php
-                        $rawPath = $b['image'] ?? '';
-                        if (empty($rawPath)) continue;
+                        $rawPath = trim((string) ($b['image'] ?? ''));
+                        if ($rawPath === '') continue;
                         if (str_starts_with($rawPath, 'http://')) {
                             $imgSrc = 'https://' . substr($rawPath, 7);
                         } elseif (str_starts_with($rawPath, 'https://')) {
                             $imgSrc = $rawPath;
                         } else {
-                            $cleanPath = ltrim($rawPath, '/');
-                            if (str_starts_with($cleanPath, 'storage/')) {
-                                $imgSrc = asset($cleanPath);
-                            } elseif (preg_match('/^\d+_/', basename($cleanPath)) || file_exists(storage_path('app/public/' . $cleanPath))) {
-                                $imgSrc = asset('storage/' . $cleanPath);
-                            } else {
-                                $imgSrc = asset($cleanPath);
-                            }
-                            if (!app()->environment('local') && str_starts_with($imgSrc, 'http://')) {
-                                $imgSrc = 'https://' . substr($imgSrc, 7);
-                            }
+                            $imgSrc = asset(ltrim($rawPath, '/'));
                         }
                         $bTitle = $b['title'] ?? 'Conference Brochure';
                         $targetUrl = !empty($b['url']) ? (str_starts_with($b['url'], 'http') ? $b['url'] : url($b['url'])) : $stallPageUrl;
                     @endphp
-                    <div class="brochure-slide-item" style="flex: 0 0 min(100%, 460px); max-width: 460px; margin: 0 auto;">
+                    <div class="brochure-slide-item">
                         <a href="{{ $targetUrl }}" class="brochure-img-card" title="{{ $bTitle }}">
                             <div class="brochure-img-frame">
                                 <img src="{{ $imgSrc }}" 
                                      alt="{{ $bTitle }}" 
                                      class="brochure-main-img" 
-                                     loading="lazy"
-                                     onerror="if (!this.dataset.triedStorage && this.src.indexOf('/storage/') === -1) { this.dataset.triedStorage = '1'; this.src = this.src.replace('/images/', '/storage/images/'); }">
+                                     loading="lazy">
                             </div>
                         </a>
                     </div>
-                @empty
-                    <div style="text-align: center; padding: 40px 20px; color: #64748b; font-size: 0.95rem; width: 100%;">
-                        <i class="fa-regular fa-image" style="font-size: 2.2rem; color: #94a3b8; display: block; margin-bottom: 10px;"></i>
-                        Brochure will be updated soon.
-                    </div>
-                @endforelse
+                @endforeach
             </div>
 
-            @if(count($homeBrochures) > 1)
             <!-- Right Navigation Arrow Button -->
             <button type="button" class="brochure-nav-btn brochure-next-btn" aria-label="Next Brochures" onclick="slideBrochures(1)">
                 <i class="fa-solid fa-chevron-right"></i>
             </button>
-            @endif
 
         </div>
 

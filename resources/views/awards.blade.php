@@ -6,7 +6,7 @@
 @include('sections.navbar')
 
     @php
-        $bannerTitle = $settings['banner_awards_title'] ?? $settings['awards_banner_title'] ?? 'CONFERENCE AWARDS';
+        $bannerTitle = $settings['banner_awards_title'] ?? $settings['awards_banner_title'] ?? 'DISTINGUISHED PRIZES';
         $bannerImage = \App\Models\SiteSetting::where('group', 'page_banners')->where('key', 'banner_awards_image')->value('value');
     @endphp
 

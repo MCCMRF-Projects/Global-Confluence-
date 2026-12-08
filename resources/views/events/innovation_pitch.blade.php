@@ -166,151 +166,147 @@
     <div class="event-page-card">
         
         <h2 style="font-size: clamp(1.6rem, 3.5vw, 2.1rem); font-weight: 800; color: #0f172a; margin-bottom: 25px; border-bottom: 3px solid #00a896; padding-bottom: 12px; display: inline-block;">
-            Innovator Pitch Guidelines
+            {{ $pitchSettings['pitch_section_title'] ?? 'Innovator Pitch Guidelines' }}
         </h2>
 
         <!-- Overview Invitation Announcement Box -->
         <div class="announcement-box">
             <h3 style="font-size: 1.25rem; font-weight: 800; color: #0f172a; margin-top: 0; margin-bottom: 12px; display: flex; align-items: center; gap: 10px;">
-                <i class="fa-solid fa-lightbulb" style="color: #00a896;"></i> Invitation to Student Innovators & Researchers
+                <i class="fa-solid fa-lightbulb" style="color: #00a896;"></i> {{ $pitchSettings['pitch_invite_title'] ?? 'Invitation to Student Innovators & Researchers' }}
             </h3>
             <p style="margin: 0; text-align: justify;">
-                We are delighted to invite student innovators, researchers and academicians to participate in the <strong>Innovators Pitch</strong> at the <strong>"Global One Health Confluence 2026"</strong>. The pitch provides a platform to showcase innovative ideas, technologies, products, solutions, and translational research addressing challenges within the broader theme of One Health. Participants are encouraged to present solutions that demonstrate novelty, relevance, feasibility, potential impact, and scalability. The Innovators Pitch is designed to facilitate interaction with experts, industry stakeholders and potential collaborators.
+                {!! nl2br(e($pitchSettings['pitch_invite_body'] ?? 'We are delighted to invite student innovators, researchers and academicians to participate in the Innovators Pitch at the "Global One Health Confluence 2026". The pitch provides a platform to showcase innovative ideas, technologies, products, solutions, and translational research addressing challenges within the broader theme of One Health. Participants are encouraged to present solutions that demonstrate novelty, relevance, feasibility, potential impact, and scalability. The Innovators Pitch is designed to facilitate interaction with experts, industry stakeholders and potential collaborators.')) !!}
             </p>
         </div>
 
         <!-- Quick Specs Cards Grid -->
         <div class="spec-grid">
             <div class="spec-card">
-                <h4><i class="fa-solid fa-users" style="color: #00a896;"></i> Target Audience</h4>
-                <p>Students, Innovators, Researchers & Academicians</p>
+                <h4><i class="fa-solid fa-users" style="color: #00a896;"></i> {{ $pitchSettings['pitch_spec1_title'] ?? 'Target Audience' }}</h4>
+                <p>{{ $pitchSettings['pitch_spec1_val'] ?? 'Students, Innovators, Researchers & Academicians' }}</p>
             </div>
             <div class="spec-card">
-                <h4><i class="fa-solid fa-clock" style="color: #00a896;"></i> Pitch Duration</h4>
-                <p>5-Min Pitch + 5-Min Panel Q&A</p>
+                <h4><i class="fa-solid fa-clock" style="color: #00a896;"></i> {{ $pitchSettings['pitch_spec2_title'] ?? 'Pitch Duration' }}</h4>
+                <p>{{ $pitchSettings['pitch_spec2_val'] ?? '5-Min Pitch + 5-Min Panel Q&A' }}</p>
             </div>
             <div class="spec-card">
-                <h4><i class="fa-solid fa-file-powerpoint" style="color: #00a896;"></i> Presentation Format</h4>
-                <p>PowerPoint / PDF (Max 8–10 Slides)</p>
+                <h4><i class="fa-solid fa-file-powerpoint" style="color: #00a896;"></i> {{ $pitchSettings['pitch_spec3_title'] ?? 'Presentation Format' }}</h4>
+                <p>{{ $pitchSettings['pitch_spec3_val'] ?? 'PowerPoint / PDF (Max 8–10 Slides)' }}</p>
             </div>
             <div class="spec-card">
-                <h4><i class="fa-solid fa-video" style="color: #00a896;"></i> Live Demos / Videos</h4>
-                <p>Permitted up to 2 Mins</p>
+                <h4><i class="fa-solid fa-video" style="color: #00a896;"></i> {{ $pitchSettings['pitch_spec4_title'] ?? 'Live Demos / Videos' }}</h4>
+                <p>{{ $pitchSettings['pitch_spec4_val'] ?? 'Permitted up to 2 Mins' }}</p>
             </div>
         </div>
 
         <!-- Pitch Submission Guidelines -->
         <div class="section-title">
-            <i class="fa-solid fa-file-lines" style="color: #00a896;"></i> Pitch Submission Guidelines
+            <i class="fa-solid fa-file-lines" style="color: #00a896;"></i> {{ $pitchSettings['pitch_sub_heading'] ?? 'Pitch Submission Guidelines' }}
         </div>
 
         <p style="color: #475569; font-size: 1rem; line-height: 1.6; margin-bottom: 20px;">
-            Innovators must structure their initial pitch proposal submission using the template specifications outlined below:
+            {{ $pitchSettings['pitch_sub_intro'] ?? 'Innovators must structure their initial pitch proposal submission using the template specifications outlined below:' }}
         </p>
 
         <div class="template-card">
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 14px;">
                 <div class="template-item">
-                    <strong><i class="fa-solid fa-heading" style="color: #00a896; margin-right: 6px;"></i> Title</strong>
-                    <p>Clear and descriptive title of the proposed innovation / solution.</p>
+                    <strong><i class="fa-solid fa-heading" style="color: #00a896; margin-right: 6px;"></i> {{ $pitchSettings['pitch_tpl_title_label'] ?? 'Title' }}</strong>
+                    <p>{{ $pitchSettings['pitch_tpl_title_desc'] ?? 'Clear and descriptive title of the proposed innovation / solution.' }}</p>
                 </div>
                 <div class="template-item">
-                    <strong><i class="fa-solid fa-user" style="color: #00a896; margin-right: 6px;"></i> Name of the Innovator</strong>
-                    <p>Primary presenting innovator / lead researcher.</p>
+                    <strong><i class="fa-solid fa-user" style="color: #00a896; margin-right: 6px;"></i> {{ $pitchSettings['pitch_tpl_name_label'] ?? 'Name of the Innovator' }}</strong>
+                    <p>{{ $pitchSettings['pitch_tpl_name_desc'] ?? 'Primary presenting innovator / lead researcher.' }}</p>
                 </div>
             </div>
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 14px;">
                 <div class="template-item">
-                    <strong><i class="fa-solid fa-people-group" style="color: #00a896; margin-right: 6px;"></i> Team Members</strong>
-                    <p>Names and roles of co-innovators / team collaborators.</p>
+                    <strong><i class="fa-solid fa-people-group" style="color: #00a896; margin-right: 6px;"></i> {{ $pitchSettings['pitch_tpl_team_label'] ?? 'Team Members' }}</strong>
+                    <p>{{ $pitchSettings['pitch_tpl_team_desc'] ?? 'Names and roles of co-innovators / team collaborators.' }}</p>
                 </div>
                 <div class="template-item">
-                    <strong><i class="fa-solid fa-chalkboard-user" style="color: #00a896; margin-right: 6px;"></i> Faculty Mentor (If Any)</strong>
-                    <p>Name and department of faculty / institutional mentor.</p>
+                    <strong><i class="fa-solid fa-chalkboard-user" style="color: #00a896; margin-right: 6px;"></i> {{ $pitchSettings['pitch_tpl_mentor_label'] ?? 'Faculty Mentor (If Any)' }}</strong>
+                    <p>{{ $pitchSettings['pitch_tpl_mentor_desc'] ?? 'Name and department of faculty / institutional mentor.' }}</p>
                 </div>
             </div>
 
             <div class="template-item" style="margin-bottom: 14px;">
-                <strong><i class="fa-solid fa-building-columns" style="color: #00a896; margin-right: 6px;"></i> Institution</strong>
-                <p>Name of University, College, Research Institute, or Organization.</p>
+                <strong><i class="fa-solid fa-building-columns" style="color: #00a896; margin-right: 6px;"></i> {{ $pitchSettings['pitch_tpl_inst_label'] ?? 'Institution' }}</strong>
+                <p>{{ $pitchSettings['pitch_tpl_inst_desc'] ?? 'Name of University, College, Research Institute, or Organization.' }}</p>
             </div>
 
             <div class="template-item" style="margin-bottom: 14px; border-left: 4px solid #00a896;">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px;">
-                    <strong style="font-size: 1rem; color: #0f172a;"><i class="fa-solid fa-align-left" style="color: #00a896; margin-right: 6px;"></i> Summary of the Idea</strong>
-                    <span style="background: rgba(0, 168, 150, 0.1); color: #008f7f; padding: 2px 10px; border-radius: 12px; font-weight: 700; font-size: 0.82rem;">Not more than 250 words</span>
+                    <strong style="font-size: 1rem; color: #0f172a;"><i class="fa-solid fa-align-left" style="color: #00a896; margin-right: 6px;"></i> {{ $pitchSettings['pitch_tpl_summary_label'] ?? 'Summary of the Idea' }}</strong>
+                    <span style="background: rgba(0, 168, 150, 0.1); color: #008f7f; padding: 2px 10px; border-radius: 12px; font-weight: 700; font-size: 0.82rem;">{{ $pitchSettings['pitch_tpl_summary_limit'] ?? 'Not more than 250 words' }}</span>
                 </div>
-                <p style="margin-bottom: 8px;">The summary should clearly describe the following core aspects:</p>
+                <p style="margin-bottom: 8px;">{{ $pitchSettings['pitch_tpl_summary_intro'] ?? 'The summary should clearly describe the following core aspects:' }}</p>
                 <ul class="sub-bullets" style="margin: 0 0 4px 0;">
-                    <li><strong>Problem / Need:</strong> What problem or unmet need does the innovation address?</li>
-                    <li><strong>Innovation / Solution:</strong> What is the proposed solution?</li>
-                    <li><strong>Novelty:</strong> What makes the innovation unique or different from existing approaches?</li>
+                    <li>{!! $pitchSettings['pitch_tpl_summary_b1'] ?? '<strong>Problem / Need:</strong> What problem or unmet need does the innovation address?' !!}</li>
+                    <li>{!! $pitchSettings['pitch_tpl_summary_b2'] ?? '<strong>Innovation / Solution:</strong> What is the proposed solution?' !!}</li>
+                    <li>{!! $pitchSettings['pitch_tpl_summary_b3'] ?? '<strong>Novelty:</strong> What makes the innovation unique or different from existing approaches?' !!}</li>
                 </ul>
             </div>
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px;">
                 <div class="template-item" style="border-left: 4px solid #028090;">
                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 4px;">
-                        <strong style="color: #0f172a;"><i class="fa-solid fa-fingerprint" style="color: #028090; margin-right: 6px;"></i> Uniqueness of the Idea</strong>
-                        <span style="background: rgba(2, 128, 144, 0.1); color: #028090; padding: 2px 8px; border-radius: 12px; font-weight: 700; font-size: 0.78rem;">Max 50 words</span>
+                        <strong style="color: #0f172a;"><i class="fa-solid fa-fingerprint" style="color: #028090; margin-right: 6px;"></i> {{ $pitchSettings['pitch_tpl_unique_label'] ?? 'Uniqueness of the Idea' }}</strong>
+                        <span style="background: rgba(2, 128, 144, 0.1); color: #028090; padding: 2px 8px; border-radius: 12px; font-weight: 700; font-size: 0.78rem;">{{ $pitchSettings['pitch_tpl_unique_limit'] ?? 'Max 50 words' }}</span>
                     </div>
-                    <p>Highlight the core differentiator and proprietary novelty.</p>
+                    <p>{{ $pitchSettings['pitch_tpl_unique_desc'] ?? 'Highlight the core differentiator and proprietary novelty.' }}</p>
                 </div>
                 <div class="template-item" style="border-left: 4px solid #10b981;">
                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 4px;">
-                        <strong style="color: #0f172a;"><i class="fa-solid fa-chart-line" style="color: #10b981; margin-right: 6px;"></i> Potential Impact</strong>
-                        <span style="background: rgba(16, 185, 129, 0.1); color: #059669; padding: 2px 8px; border-radius: 12px; font-weight: 700; font-size: 0.78rem;">Max 100 words</span>
+                        <strong style="color: #0f172a;"><i class="fa-solid fa-chart-line" style="color: #10b981; margin-right: 6px;"></i> {{ $pitchSettings['pitch_tpl_impact_label'] ?? 'Potential Impact' }}</strong>
+                        <span style="background: rgba(16, 185, 129, 0.1); color: #059669; padding: 2px 8px; border-radius: 12px; font-weight: 700; font-size: 0.78rem;">{{ $pitchSettings['pitch_tpl_impact_limit'] ?? 'Max 100 words' }}</span>
                     </div>
-                    <p>Demonstrate scalability, clinical / commercial feasibility, and health impact.</p>
+                    <p>{{ $pitchSettings['pitch_tpl_impact_desc'] ?? 'Demonstrate scalability, clinical / commercial feasibility, and health impact.' }}</p>
                 </div>
             </div>
         </div>
 
         <div class="shortlist-badge-banner">
             <i class="fa-solid fa-circle-check" style="font-size: 1.5rem; color: #00a896; flex-shrink: 0;"></i>
-            <span>Shortlisted innovators will be invited to pitch the idea during the conference.</span>
+            <span>{{ $pitchSettings['pitch_shortlist_note'] ?? 'Shortlisted innovators will be invited to pitch the idea during the conference.' }}</span>
         </div>
 
         <!-- Pitch Presentation Guidelines -->
         <div class="section-title">
-            <i class="fa-solid fa-chalkboard-user" style="color: #00a896;"></i> Pitch Presentation Guidelines
+            <i class="fa-solid fa-chalkboard-user" style="color: #00a896;"></i> {{ $pitchSettings['pitch_pres_heading'] ?? 'Pitch Presentation Guidelines' }}
         </div>
 
+        @php
+            $defaultPresGuidelines = [
+                '<strong>5-minute pitch + 5-minute panel Q&A:</strong> Presenters must strictly adhere to the time allocated by session chairs.',
+                '<strong>Presentation Format:</strong> Presentation should be prepared in <strong>PowerPoint (.pptx)</strong> or <strong>PDF</strong> format.',
+                '<strong>Slide Limit:</strong> Maximum <strong>8–10 slides</strong> for the 5-minute pitch to maintain conciseness.',
+                '<strong>Demonstrations & Media:</strong> Live demonstrations or videos are permitted but must <strong>not exceed 2 minutes</strong> and will count towards the total presentation time.',
+                '<strong>Focus Areas:</strong> Pitch presentation should focus on the <strong>problem, solution, novelty, evidence/validation, potential impact, and scalability</strong> of the proposed solution.',
+                '<strong>Slide Design & Clarity:</strong> Presenters are advised to use clear visuals and concise content and avoid overcrowding slides with text.',
+            ];
+            $presItems = !empty($pitchSettings['pitch_pres_items']) ? json_decode($pitchSettings['pitch_pres_items'], true) : $defaultPresGuidelines;
+            if (!is_array($presItems) || empty($presItems)) $presItems = $defaultPresGuidelines;
+        @endphp
+
         <ul class="guideline-list">
-            <li>
-                <i class="fa-solid fa-circle-check"></i>
-                <strong>5-minute pitch + 5-minute panel Q&A:</strong> Presenters must strictly adhere to the time allocated by session chairs.
-            </li>
-            <li>
-                <i class="fa-solid fa-circle-check"></i>
-                <strong>Presentation Format:</strong> Presentation should be prepared in <strong>PowerPoint (.pptx)</strong> or <strong>PDF</strong> format.
-            </li>
-            <li>
-                <i class="fa-solid fa-circle-check"></i>
-                <strong>Slide Limit:</strong> Maximum <strong>8–10 slides</strong> for the 5-minute pitch to maintain conciseness.
-            </li>
-            <li>
-                <i class="fa-solid fa-circle-check"></i>
-                <strong>Demonstrations & Media:</strong> Live demonstrations or videos are permitted but must <strong>not exceed 2 minutes</strong> and will count towards the total presentation time.
-            </li>
-            <li>
-                <i class="fa-solid fa-circle-check"></i>
-                <strong>Focus Areas:</strong> Pitch presentation should focus on the <strong>problem, solution, novelty, evidence/validation, potential impact, and scalability</strong> of the proposed solution.
-            </li>
-            <li>
-                <i class="fa-solid fa-circle-check"></i>
-                <strong>Slide Design & Clarity:</strong> Presenters are advised to use clear visuals and concise content and avoid overcrowding slides with text.
-            </li>
+            @foreach($presItems as $pItem)
+                <li>
+                    <i class="fa-solid fa-circle-check"></i>
+                    {!! $pItem !!}
+                </li>
+            @endforeach
         </ul>
 
-        <!-- Action CTA Buttons -->
+        <!-- Action CTA Button -->
+        @php
+            $cta1Url = trim((string)($pitchSettings['pitch_cta1_url'] ?? 'https://forms.gle/VQGMnYyDZHcUAJP16'));
+            $cta1Href = str_starts_with($cta1Url, 'http') ? $cta1Url : url($cta1Url);
+        @endphp
         <div style="margin-top: 45px; padding-top: 25px; border-top: 1px solid #e2e8f0; display: flex; gap: 18px; flex-wrap: wrap; justify-content: center;">
-            <a href="{{ route('registration') }}" style="background: linear-gradient(135deg, #00a896, #028090); color: #ffffff; padding: 14px 32px; border-radius: 30px; font-weight: 700; text-decoration: none; font-size: 1.05rem; box-shadow: 0 8px 20px rgba(0, 168, 150, 0.25); display: inline-flex; align-items: center; gap: 10px; transition: transform 0.2s ease;">
-                <i class="fa-solid fa-paper-plane"></i> Register for Innovation Pitch
-            </a>
-            <a href="{{ route('registration') }}" style="background: #0f172a; color: #ffffff; padding: 14px 32px; border-radius: 30px; font-weight: 700; text-decoration: none; font-size: 1.05rem; display: inline-flex; align-items: center; gap: 10px; transition: transform 0.2s ease;">
-                <i class="fa-solid fa-file-arrow-up"></i> Submit Pitch Proposal
+            <a href="{{ $cta1Href }}" @if(str_starts_with($cta1Url, 'http')) target="_blank" rel="noopener noreferrer" @endif style="background: linear-gradient(135deg, #00a896, #028090); color: #ffffff; padding: 14px 32px; border-radius: 30px; font-weight: 700; text-decoration: none; font-size: 1.05rem; box-shadow: 0 8px 20px rgba(0, 168, 150, 0.25); display: inline-flex; align-items: center; gap: 10px; transition: transform 0.2s ease;">
+                <i class="fa-solid fa-paper-plane"></i> {{ $pitchSettings['pitch_cta1_label'] ?? 'Register for Innovation Pitch' }}
             </a>
         </div>
 

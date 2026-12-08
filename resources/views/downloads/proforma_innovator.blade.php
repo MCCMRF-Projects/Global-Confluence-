@@ -19,10 +19,10 @@ th, td { padding: 8px; text-align: left; }
     <h3>Chennai</h3>
     <h2>GLOBAL ONE HEALTH CONFLUENCE 2026</h2>
     <p>Organized by<br>Department of Microbiology<br>&<br>Department of Chemistry (SFS)</p>
-    <h2>YOUNG INNOVATOR AND ENTREPRENEUR AWARD IN ONE HEALTH</h2>
+    <h2>YOUNG INNOVATOR AND ENTREPRENEUR PRIZE IN ONE HEALTH</h2>
 </div>
 
-<p>The Young Innovator and Entrepreneur Award in One Health recognize and honour an emerging innovator/entrepreneur/start-up founder/young professional actively engaged in One Health-related fields.</p>
+<p>The Young Innovator and Entrepreneur Prize in One Health recognize and honour an emerging innovator/entrepreneur/start-up founder/young professional actively engaged in One Health-related fields.</p>
 
 <h3 style="text-decoration: underline;">PROFORMA</h3>
 
@@ -40,7 +40,7 @@ th, td { padding: 8px; text-align: left; }
 <p class="section-title">2. BASIC INFORMATION</p>
 <table>
     <tr><th width="40%">Particulars</th><th width="60%">Details</th></tr>
-    <tr><td>Name of the Award</td><td>Young Innovator and Entrepreneur Award in One Health</td></tr>
+    <tr><td>Name of the Prize</td><td>Young Innovator and Entrepreneur Prize in One Health</td></tr>
     <tr><td>Name of the Nominee</td><td></td></tr>
     <tr><td>Date of Birth / Age</td><td></td></tr>
     <tr><td>Gender</td><td></td></tr>
@@ -69,7 +69,7 @@ th, td { padding: 8px; text-align: left; }
     <li>Areas of expertise:</li>
     <li>Fellowships / recognitions:</li>
     <li>Professional memberships:</li>
-    <li>Major awards received:</li>
+    <li>Major prizes received:</li>
 </ul>
 <p><strong>B. One Health Engagement</strong><br>
 Briefly describe the nominee's involvement in One Health research, innovation, entrepreneurship, community engagement, policy, or interdisciplinary initiatives.<br>
@@ -338,18 +338,18 @@ Describe the nominee's vision for developing the innovation/enterprise and its p
 ☐ User / beneficiary data<br>
 ☐ Industry collaboration / MoU documents<br>
 ☐ Media / public recognition<br>
-☐ Awards and recognitions<br>
+☐ Prizes and recognitions<br>
 ☐ Other relevant evidence</p>
 
 <p class="section-title">18. DECLARATION BY THE NOMINEE</p>
-<p>I hereby declare that the information provided in this proforma is true and correct to the best of my knowledge. I confirm that the innovation, research, technology, enterprise and achievements described herein are substantially attributable to my contribution. I agree to provide documentary evidence wherever required and authorize the Award Committee to verify the information submitted.</p>
+<p>I hereby declare that the information provided in this proforma is true and correct to the best of my knowledge. I confirm that the innovation, research, technology, enterprise and achievements described herein are substantially attributable to my contribution. I agree to provide documentary evidence wherever required and authorize the Prize Committee to verify the information submitted.</p>
 <br>
 <p><strong>Name:</strong> ______________________________________</p>
 <p><strong>Signature:</strong> ___________________________________</p>
 <p><strong>Date:</strong> _______________________________________</p>
 
 <p class="section-title">19. SELF-ASSESSMENT / NOMINATION SUMMARY</p>
-<p>In 500 words or less, explain why the nominee should be considered for the Young Innovator and Entrepreneur Award in One Health, highlighting the problem addressed, innovation, entrepreneurial achievement, One Health integration, impact and future potential.<br>
+<p>In 500 words or less, explain why the nominee should be considered for the Young Innovator and Entrepreneur Prize in One Health, highlighting the problem addressed, innovation, entrepreneurial achievement, One Health integration, impact and future potential.<br>
 ________________________________________<br>
 ________________________________________<br>
 ________________________________________</p>

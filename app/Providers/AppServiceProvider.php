@@ -25,18 +25,33 @@ class AppServiceProvider extends ServiceProvider
             \Illuminate\Support\Facades\URL::forceScheme('https');
         }
 
-        // Share site settings and deadlines globally if tables exist
-        if (\Schema::hasTable('site_settings')) {
+        // Skip global view DB queries for CLI commands and static/storage file-serving routes
+        if ($this->app->runningInConsole() || request()->is('storage-file/*', 'images/*', 'storage/*', 'up')) {
+            View::share('settings', []);
+            View::share('deadlines', collect());
+            View::share('organizers', collect());
+            return;
+        }
+
+        try {
             $settings = SiteSetting::all()->pluck('value', 'key')->toArray();
             View::share('settings', $settings);
+        } catch (\Throwable $e) {
+            View::share('settings', []);
         }
-        if (\Schema::hasTable('deadlines')) {
+
+        try {
             $deadlines = \App\Models\Deadline::where('is_active', true)->orderBy('sort_order')->get();
             View::share('deadlines', $deadlines);
+        } catch (\Throwable $e) {
+            View::share('deadlines', collect());
         }
-        if (\Schema::hasTable('hero_organizers')) {
+
+        try {
             $organizers = \App\Models\HeroOrganizer::where('is_active', true)->orderBy('sort_order')->get();
             View::share('organizers', $organizers);
+        } catch (\Throwable $e) {
+            View::share('organizers', collect());
         }
     }
 }
