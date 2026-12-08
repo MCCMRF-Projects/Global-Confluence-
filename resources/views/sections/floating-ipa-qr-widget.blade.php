@@ -16,14 +16,14 @@
 
 @if(!$isStallBookingPage && ($settings['floating_ipa_qr_show'] ?? '1') == '1' && count($qrCards) > 0)
 <!-- Floating IPA-Hack QR Scanner Widget -->
-<div id="floatingIpaQrWidget" class="floating-ipa-qr-widget" role="dialog" aria-label="Hackathon QR Scanner" style="max-height: 82vh; overflow-y: auto;">
+<div id="floatingIpaQrWidget" class="floating-ipa-qr-widget" role="dialog" aria-label="Hackathon QR Scanner">
     <button type="button" class="floating-ipa-qr-close" aria-label="Minimize QR Scanner" onclick="toggleFloatingIpaQr(false)">
         <i class="fa-solid fa-xmark"></i>
     </button>
 
-    <div style="display: flex; flex-direction: column; gap: 16px;">
+    <div class="floating-ipa-qr-cards">
         @foreach($qrCards as $qCard)
-            <div style="{{ !$loop->first ? 'border-top: 1px dashed #cbd5e1; padding-top: 14px;' : '' }}">
+            <div class="floating-ipa-qr-card-item {{ !$loop->first ? 'is-bordered' : '' }}">
                 @if(!empty($qCard['image']))
                 <div class="floating-ipa-qr-img-box">
                     <img src="{{ asset($qCard['image']) }}" alt="{{ $qCard['title'] ?? 'Scan QR Code' }}" class="floating-ipa-qr-img">
@@ -51,19 +51,46 @@
 <style>
     .floating-ipa-qr-widget {
         position: fixed;
-        right: 22px;
+        right: 54px;
         bottom: 24px;
-        width: 220px;
+        width: 224px;
+        max-width: calc(100vw - 70px);
         background: #ffffff;
         border-radius: 22px;
         box-shadow: 0 18px 45px rgba(10, 25, 47, 0.22), 0 4px 16px rgba(0, 168, 150, 0.14);
         border: 1.5px solid #d1fae5;
-        padding: 18px 16px 16px;
-        z-index: 999;
+        padding: 16px 14px 15px;
+        z-index: 1015;
+        overflow: visible;
         text-align: center;
         transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
         animation: floatIpaQrIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
         font-family: 'Poppins', sans-serif;
+    }
+
+    .floating-ipa-qr-cards {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        max-height: 74vh;
+        overflow-y: auto;
+        overflow-x: hidden;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(0, 168, 150, 0.35) transparent;
+    }
+
+    .floating-ipa-qr-cards::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .floating-ipa-qr-cards::-webkit-scrollbar-thumb {
+        background: rgba(0, 168, 150, 0.35);
+        border-radius: 4px;
+    }
+
+    .floating-ipa-qr-card-item.is-bordered {
+        border-top: 1px dashed #cbd5e1;
+        padding-top: 14px;
     }
 
     .floating-ipa-qr-widget.is-hidden {
@@ -200,9 +227,10 @@
 
     @media (max-width: 640px) {
         .floating-ipa-qr-widget {
-            right: 12px;
+            right: 48px;
             bottom: 16px;
             width: 205px;
+            max-width: calc(100vw - 64px);
             padding: 14px 12px 12px;
         }
         .floating-ipa-qr-launcher {

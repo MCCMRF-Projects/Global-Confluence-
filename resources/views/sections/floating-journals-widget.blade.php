@@ -56,16 +56,17 @@
 <style>
     .floating-journals-widget {
         position: fixed;
-        right: 22px;
+        right: 54px;
         bottom: 24px;
         width: 310px;
-        max-width: calc(100vw - 32px);
+        max-width: calc(100vw - 70px);
         background: #ffffff;
         border-radius: 22px;
         box-shadow: 0 18px 45px rgba(10, 25, 47, 0.2), 0 4px 16px rgba(0, 168, 150, 0.14);
         border: 1.5px solid #d1fae5;
         padding: 16px 15px 14px;
-        z-index: 998;
+        z-index: 1015;
+        overflow: visible;
         transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
         animation: floatJournalsIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
         font-family: 'Poppins', sans-serif;
@@ -273,9 +274,10 @@
 
     @media (max-width: 640px) {
         .floating-journals-widget {
-            right: 12px;
+            right: 48px;
             bottom: 16px;
             width: 275px;
+            max-width: calc(100vw - 64px);
             padding: 14px 12px 12px;
         }
         .floating-journals-launcher {
