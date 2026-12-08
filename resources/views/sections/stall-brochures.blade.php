@@ -26,7 +26,7 @@
 
 @if($isSectionVisible && !empty($homeBrochures))
 <!-- Notification Section (3-Card Swipe Slider - Dynamic Admin Powered) -->
-<section id="conference-brochures" style="padding: 35px 0 55px; background: #ffffff; position: relative; font-family: 'Poppins', sans-serif;">
+<section id="conference-brochures" style="padding: 35px 0 55px; background: #ffffff; position: relative; font-family: 'Poppins', sans-serif; scroll-margin-top: 90px;">
     <div class="container" style="max-width: 1220px; margin: 0 auto; padding: 0 20px;">
 
         <!-- Section Header (Only Heading) -->

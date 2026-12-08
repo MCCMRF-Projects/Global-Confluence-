@@ -60,12 +60,17 @@
 <body>
     @yield('content')
     <!-- Floating WhatsApp Button (Bottom Left) -->
-    <a href="{{ $settings['contact_whatsapp_link'] ?? 'https://wa.me/918148018894' }}" class="whatsapp-float" target="_blank" rel="noopener noreferrer" title="Chat with us on WhatsApp (+91 81480 18894)">
-        <i class="fa-brands fa-whatsapp"></i>
-    </a>
+    @if(($settings['contact_whatsapp_show'] ?? '1') == '1')
+        <a href="{{ $settings['contact_whatsapp_link'] ?? 'https://wa.me/918148018894' }}" class="whatsapp-float" target="_blank" rel="noopener noreferrer" title="{{ $settings['contact_whatsapp_title'] ?? 'Chat with us on WhatsApp (+91 81480 18894)' }}">
+            <i class="fa-brands fa-whatsapp"></i>
+        </a>
+    @endif
 
     <!-- Floating Partner Journals Widget -->
     @include('sections.floating-journals-widget')
+
+    <!-- Floating Notification Shortcut Tab -->
+    @include('sections.floating-notification-widget')
 
     <!-- Floating IPA-Hack QR Scanner Widget -->
     @include('sections.floating-ipa-qr-widget')

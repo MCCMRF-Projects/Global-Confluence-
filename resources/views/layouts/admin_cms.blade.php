@@ -422,6 +422,9 @@
                     || request()->routeIs('admin.about_organizer')
                     || request()->routeIs('admin.objectives')
                     || request()->routeIs('admin.highlights')
+                    || request()->routeIs('admin.schedule')
+                    || request()->routeIs('admin.deadlines')
+                    || request()->routeIs('admin.home_venue')
                     || request()->routeIs('admin.floating_widgets')
                     || request()->routeIs('admin.home');
             @endphp
@@ -474,7 +477,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('admin.visit') }}" class="{{ request()->routeIs('admin.visit') ? 'active' : '' }}">
+                        <a href="{{ route('admin.home_venue') }}" class="{{ request()->routeIs('admin.home_venue') ? 'active' : '' }}">
                             <i class="fa-solid fa-map-location-dot"></i> Venue
                         </a>
                     </li>
@@ -586,12 +589,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('admin.settings.registration') }}" class="{{ request()->routeIs('admin.settings.registration') ? 'active' : '' }}">
-                            <i class="fa-solid fa-list-check"></i> Registration Process
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('admin.fees') }}" class="{{ request()->routeIs('admin.fees') ? 'active' : '' }}">
+                        <a href="{{ route('admin.fees') }}" class="{{ (request()->routeIs('admin.fees') || request()->routeIs('admin.settings.registration')) ? 'active' : '' }}">
                             <i class="fa-solid fa-id-card"></i> Registration
                         </a>
                     </li>
@@ -656,6 +654,11 @@
             <li>
                 <a href="{{ route('admin.floating_widgets') }}" class="nav-item-link {{ request()->routeIs('admin.floating_widgets') ? 'active' : '' }}">
                     <i class="fa-solid fa-window-restore"></i> Floating Side Widgets
+                </a>
+            </li>
+            <li>
+                <a href="{{ route('admin.settings') }}" class="nav-item-link {{ request()->routeIs('admin.settings') ? 'active' : '' }}">
+                    <i class="fa-solid fa-shoe-prints"></i> Footer &amp; Copyright
                 </a>
             </li>
             <li>

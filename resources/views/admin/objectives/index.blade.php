@@ -193,6 +193,44 @@
     </div>
 @endif
 
+@php
+    $partTag = $settings['part_tag'] ?? 'WHO CAN ATTEND';
+    $partTitle = $settings['part_title'] ?? 'Our Participants';
+    $partSub = $settings['part_sub'] ?? 'Join the confluence to bridge microbes, molecules & mankind for a sustainable future.';
+    $partPreviewItems = [];
+    for ($pi = 1; $pi <= 20; $pi++) {
+        if (!empty($settings['part_' . $pi . '_label'])) {
+            $partPreviewItems[] = [
+                'label' => $settings['part_' . $pi . '_label'],
+                'icon' => $settings['part_' . $pi . '_icon'] ?? 'fa-solid fa-user',
+            ];
+        }
+    }
+@endphp
+
+<!-- Live Visual Preview -->
+<div style="background: #ffffff; border: 2px solid #e2e8f0; border-radius: 16px; padding: 30px 24px; margin-bottom: 26px; position: relative; box-shadow: 0 8px 24px rgba(15,23,42,0.04);">
+    <div style="position: absolute; top: 14px; right: 18px; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #009688; background: #e6f7f5; padding: 4px 12px; border-radius: 20px; border: 1px solid #b2dfdb;">
+        <i class="fa-solid fa-eye"></i> Live Visual Preview
+    </div>
+    <div style="text-align: center; max-width: 700px; margin: 0 auto 26px;">
+        <div id="previewPartTag" style="font-size: 0.78rem; font-weight: 800; color: #009688; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 6px;">{{ $partTag }}</div>
+        <h3 id="previewPartTitle" style="font-size: 1.75rem; font-weight: 900; color: #112340; margin: 0 0 8px 0;">{{ $partTitle }}</h3>
+        <div style="width: 45px; height: 3.5px; background: #009688; margin: 0 auto 12px; border-radius: 2px;"></div>
+        <p id="previewPartSub" style="font-size: 0.92rem; color: #64748b; margin: 0;">{{ $partSub }}</p>
+    </div>
+    <div id="previewParticipantsGrid" style="display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;">
+        @foreach($partPreviewItems as $pItem)
+            <div style="flex: 1; min-width: 155px; max-width: 210px; background: #ffffff; padding: 24px 14px; border-radius: 14px; text-align: center; border: 1px solid #e2e8f0; box-shadow: 0 6px 18px rgba(0,0,0,0.03); display: flex; flex-direction: column; align-items: center;">
+                <div style="width: 54px; height: 54px; border-radius: 50%; background: rgba(0,150,136,0.12); display: flex; justify-content: center; align-items: center; margin-bottom: 14px;">
+                    <i class="{{ $pItem['icon'] }}" style="font-size: 1.3rem; color: #009688;"></i>
+                </div>
+                <div style="font-size: 0.9rem; color: #112340; line-height: 1.4; font-weight: 700;">{!! nl2br(e($pItem['label'])) !!}</div>
+            </div>
+        @endforeach
+    </div>
+</div>
+
 <form method="POST" action="{{ route('admin.objectives.update') }}">
     @csrf
 
@@ -211,17 +249,17 @@
         <div class="grid-2">
             <div class="form-group">
                 <label class="form-label">Tagline (Top Text)</label>
-                <input type="text" name="part_tag" class="form-control" value="{{ $settings['part_tag'] ?? 'WHO CAN ATTEND' }}">
+                <input type="text" name="part_tag" class="form-control" value="{{ $partTag }}" oninput="document.getElementById('previewPartTag').textContent = this.value">
             </div>
             <div class="form-group">
                 <label class="form-label">Main Heading Title</label>
-                <input type="text" name="part_title" class="form-control" value="{{ $settings['part_title'] ?? 'Our Participants' }}">
+                <input type="text" name="part_title" class="form-control" value="{{ $partTitle }}" oninput="document.getElementById('previewPartTitle').textContent = this.value">
             </div>
         </div>
 
         <div class="form-group">
             <label class="form-label">Section Subtitle / Description</label>
-            <input type="text" name="part_sub" class="form-control" value="{{ $settings['part_sub'] ?? 'Join the confluence to bridge microbes, molecules & mankind for a sustainable future.' }}">
+            <input type="text" name="part_sub" class="form-control" value="{{ $partSub }}" oninput="document.getElementById('previewPartSub').textContent = this.value">
         </div>
 
         <div id="participants-wrapper">
@@ -229,17 +267,17 @@
                 @if(isset($settings['part_' . $i . '_label']))
                 <div class="card-box-item participant-item">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                        <div class="badge-item"><i class="fa-solid fa-user"></i> Participant Category</div>
-                        <button type="button" class="btn-delete-item" onclick="this.closest('.card-box-item').remove()"><i class="fa-solid fa-trash"></i> Delete</button>
+                        <div class="badge-item"><i class="fa-solid fa-user"></i> Participant Category #{{ $i }}</div>
+                        <button type="button" class="btn-delete-item" onclick="this.closest('.card-box-item').remove(); syncParticipantsPreview();"><i class="fa-solid fa-trash"></i> Delete</button>
                     </div>
                     <div class="grid-2">
                         <div class="form-group" style="margin-bottom: 0;">
-                            <label class="form-label">Category Name / Label</label>
-                            <input type="text" name="part_labels[]" class="form-control" value="{{ $settings['part_' . $i . '_label'] }}">
+                            <label class="form-label">Category Name / Label (line breaks supported)</label>
+                            <textarea name="part_labels[]" rows="2" class="form-control" oninput="syncParticipantsPreview()" style="resize: vertical;">{{ $settings['part_' . $i . '_label'] }}</textarea>
                         </div>
                         <div class="form-group" style="margin-bottom: 0;">
                             <label class="form-label">FontAwesome Icon Class</label>
-                            <input type="text" name="part_icons[]" class="form-control" value="{{ $settings['part_' . $i . '_icon'] ?? 'fa-solid fa-user' }}">
+                            <input type="text" name="part_icons[]" class="form-control" value="{{ $settings['part_' . $i . '_icon'] ?? 'fa-solid fa-user' }}" oninput="syncParticipantsPreview()">
                         </div>
                     </div>
                 </div>
@@ -257,21 +295,40 @@
 </form>
 
 <script>
+function syncParticipantsPreview() {
+    const grid = document.getElementById('previewParticipantsGrid');
+    if (!grid) return;
+    const rows = document.querySelectorAll('#participants-wrapper .participant-item');
+    grid.innerHTML = Array.from(rows).map(row => {
+        const label = (row.querySelector('[name="part_labels[]"]')?.value || '').trim();
+        const icon = (row.querySelector('[name="part_icons[]"]')?.value || 'fa-solid fa-user').trim();
+        if (!label) return '';
+        const escaped = label.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\r?\n/g,'<br>');
+        const safeIcon = icon.replace(/"/g, '&quot;');
+        return `<div style="flex:1;min-width:155px;max-width:210px;background:#ffffff;padding:24px 14px;border-radius:14px;text-align:center;border:1px solid #e2e8f0;box-shadow:0 6px 18px rgba(0,0,0,0.03);display:flex;flex-direction:column;align-items:center;">
+            <div style="width:54px;height:54px;border-radius:50%;background:rgba(0,150,136,0.12);display:flex;justify-content:center;align-items:center;margin-bottom:14px;">
+                <i class="${safeIcon}" style="font-size:1.3rem;color:#009688;"></i>
+            </div>
+            <div style="font-size:0.9rem;color:#112340;line-height:1.4;font-weight:700;">${escaped}</div>
+        </div>`;
+    }).join('');
+}
+
 function addParticipantItem() {
     const html = `
     <div class="card-box-item participant-item">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
             <div class="badge-item"><i class="fa-solid fa-user"></i> New Participant Category</div>
-            <button type="button" class="btn-delete-item" onclick="this.closest('.card-box-item').remove()"><i class="fa-solid fa-trash"></i> Delete</button>
+            <button type="button" class="btn-delete-item" onclick="this.closest('.card-box-item').remove(); syncParticipantsPreview();"><i class="fa-solid fa-trash"></i> Delete</button>
         </div>
         <div class="grid-2">
             <div class="form-group" style="margin-bottom: 0;">
-                <label class="form-label">Category Name / Label</label>
-                <input type="text" name="part_labels[]" class="form-control" placeholder="Category Name">
+                <label class="form-label">Category Name / Label (line breaks supported)</label>
+                <textarea name="part_labels[]" rows="2" class="form-control" placeholder="Category Name" oninput="syncParticipantsPreview()" style="resize: vertical;"></textarea>
             </div>
             <div class="form-group" style="margin-bottom: 0;">
                 <label class="form-label">FontAwesome Icon Class</label>
-                <input type="text" name="part_icons[]" class="form-control" value="fa-solid fa-user" placeholder="fa-solid fa-graduation-cap">
+                <input type="text" name="part_icons[]" class="form-control" value="fa-solid fa-user" placeholder="fa-solid fa-graduation-cap" oninput="syncParticipantsPreview()">
             </div>
         </div>
     </div>`;

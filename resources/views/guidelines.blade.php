@@ -136,6 +136,48 @@
         margin-top: 3px;
     }
 
+    .pub-item-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-left: 4px solid #00A896;
+        border-radius: 12px;
+        padding: 14px 18px;
+        transition: all 0.2s ease;
+    }
+
+    .pub-item-card:hover {
+        background: #ffffff;
+        border-color: #cbd5e1;
+        box-shadow: 0 4px 14px rgba(0, 168, 150, 0.08);
+    }
+
+    .pub-visit-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: #e6f7f5;
+        color: #008275;
+        border: 1px solid #99f6e4;
+        border-radius: 999px;
+        padding: 7px 15px;
+        font-size: 0.84rem;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: all 0.2s ease;
+    }
+
+    .pub-visit-btn:hover {
+        background: #00A896;
+        color: #ffffff;
+        border-color: #00A896;
+    }
+
     .pub-item-url {
         display: inline-flex;
         align-items: center;
@@ -215,35 +257,35 @@
                 @foreach($displayItems as $item)
                     @php
                         $itemText = is_array($item) ? ($item['text'] ?? '') : $item;
-                        $itemLink = is_array($item) ? ($item['link'] ?? '') : '';
+                        $itemLink = trim((string) (is_array($item) ? ($item['link'] ?? '') : ''));
                         if ($itemText !== '' && stripos($itemText, '<a ') === false && preg_match('/^https?:\/\/\S+$/i', $itemText) && $itemLink === '') {
                             $itemLink = $itemText;
                         } elseif ($itemText !== '' && stripos($itemText, '<a ') === false) {
                             $itemText = preg_replace('/(https?:\/\/[^\s<]+)/i', '<a href="$1" target="_blank" rel="noopener noreferrer" class="pub-item-url">$1 <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.78em;"></i></a>', $itemText);
                         }
+                        $itemHost = $itemLink !== '' ? preg_replace('/^www\./i', '', (string) parse_url($itemLink, PHP_URL_HOST)) : '';
                     @endphp
-                    <div class="pub-item">
-                        <i class="fa-solid fa-circle-check pub-check-icon"></i>
-                        <div class="pub-item-text">
-                            @if(!empty($itemLink))
-                                @if(!empty($itemText))
-                                    <div>
-                                        <a href="{{ $itemLink }}" target="_blank" rel="noopener noreferrer" class="pub-item-title-link">
-                                            {!! $itemText !!}
-                                        </a>
-                                    </div>
-                                @endif
-                                <div class="pub-item-url-wrap">
-                                    <a href="{{ $itemLink }}" target="_blank" rel="noopener noreferrer" class="pub-item-url">
-                                        <span>{{ $itemLink }}</span>
-                                        <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.78em; flex-shrink: 0;"></i>
-                                    </a>
-                                </div>
-                            @else
-                                {!! $itemText !!}
-                            @endif
+                    @if(!empty($itemLink))
+                        <div class="pub-item-card">
+                            <div style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 240px;">
+                                <i class="fa-solid fa-circle-check pub-check-icon" style="margin-top: 0;"></i>
+                                <a href="{{ $itemLink }}" target="_blank" rel="noopener noreferrer" class="pub-item-title-link" style="font-size: 1rem;">
+                                    {!! !empty($itemText) ? $itemText : e($itemHost ?: $itemLink) !!}
+                                </a>
+                            </div>
+                            <a href="{{ $itemLink }}" target="_blank" rel="noopener noreferrer" class="pub-visit-btn">
+                                <span>Visit {{ $itemHost ?: 'Journal' }}</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.78em;"></i>
+                            </a>
                         </div>
-                    </div>
+                    @else
+                        <div class="pub-item">
+                            <i class="fa-solid fa-circle-check pub-check-icon"></i>
+                            <div class="pub-item-text">
+                                {!! $itemText !!}
+                            </div>
+                        </div>
+                    @endif
                 @endforeach
             </div>
 

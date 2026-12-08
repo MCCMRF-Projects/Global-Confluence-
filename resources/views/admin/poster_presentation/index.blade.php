@@ -86,7 +86,7 @@
     @php
         $bannerTitle = $settings['poster_banner_title'] ?? 'POSTER PRESENTATION';
         $sectionTitle = $settings['poster_section_title'] ?? 'Poster Presentation Guidelines & Details';
-        $mainContent = $settings['poster_main_content'] ?? 'Posters should be prepared in portrait orientation (A0 size, 841 × 1189 mm) and displayed for the full poster session, with the presenter standing beside it during assigned adjudication rounds.';
+        $mainContent = $settings['poster_main_content'] ?? 'Posters should be prepared in portrait orientation (A0 size, 841 × 1189 mm, unless the organisers specify otherwise) and displayed for the full poster session, with the presenter standing beside it during the assigned time to discuss the work with attendees. The poster should include the title, authors, affiliations, and a conflict-of-interest disclosure at the top, followed by a clear flow of Background, Methods, Results, Conclusions, and References, using concise text, a readable font (title 80 pt or larger, body text at least 24 pt), and clear graphs, tables, and images instead of long paragraphs. For Track 1 (Medical Practitioners). For Track 6 (Industry). Presenters should bring a printed poster, mount it before the session begins, and be ready to give a 2-3 minute summary to visitors.';
 
         $defaultGuidelines = [
             'Top Section: Include Title, Authors, Affiliations, and Conflict-of-Interest disclosure at the top of the poster.',
@@ -174,7 +174,8 @@
 
                 <div style="margin-bottom: 20px;">
                     <label class="form-label">Main Description Paragraph</label>
-                    <textarea name="poster_main_content" rows="4" class="form-input" required>{{ $mainContent }}</textarea>
+                    <textarea name="poster_main_content" rows="5" class="form-input" style="line-height: 1.65;" required>{{ $mainContent }}</textarea>
+                    <small style="display: block; margin-top: 6px; color: #64748b;">Tip: Mentions like <code>For Track 1 (Medical Practitioners)</code> and <code>For Track 6 (Industry)</code> are automatically highlighted as badges on the live page.</small>
                 </div>
             </div>
 
@@ -229,7 +230,7 @@
                     @foreach($guidelineList as $idx => $item)
                         <div class="dynamic-item-row">
                             <i class="fa-solid fa-circle-check" style="color: #00A896; font-size: 1.15rem;"></i>
-                            <input type="text" name="poster_guideline_items[]" value="{{ $item }}" class="form-input" style="flex: 1; padding: 10px 14px;" required placeholder="Enter poster instruction...">
+                            <textarea name="poster_guideline_items[]" rows="2" class="form-input" style="flex: 1; padding: 10px 14px; resize: vertical; line-height: 1.5;" required placeholder="Enter poster instruction...">{{ $item }}</textarea>
                             <button type="button" onclick="this.closest('.dynamic-item-row').remove()" style="background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; width: 38px; height: 38px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;" title="Delete item">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
@@ -256,13 +257,13 @@
         div.className = 'dynamic-item-row';
         div.innerHTML = `
             <i class="fa-solid fa-circle-check" style="color: #00A896; font-size: 1.15rem;"></i>
-            <input type="text" name="poster_guideline_items[]" value="" class="form-input" style="flex: 1; padding: 10px 14px;" required placeholder="Enter new poster instruction...">
+            <textarea name="poster_guideline_items[]" rows="2" class="form-input" style="flex: 1; padding: 10px 14px; resize: vertical; line-height: 1.5;" required placeholder="Enter new poster instruction..."></textarea>
             <button type="button" onclick="this.closest('.dynamic-item-row').remove()" style="background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; width: 38px; height: 38px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;" title="Delete item">
                 <i class="fa-solid fa-trash-can"></i>
             </button>
         `;
         container.appendChild(div);
-        div.querySelector('input').focus();
+        div.querySelector('textarea').focus();
     }
 </script>
 @endsection

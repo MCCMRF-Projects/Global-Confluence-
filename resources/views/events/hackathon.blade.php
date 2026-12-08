@@ -15,6 +15,11 @@
     $specPrizes = $hackathonSettings['hackathon_spec_prizes'] ?? 'Cash Prizes + Fast-track Incubation Support';
     $guidelines = $hackathonSettings['hackathon_guidelines_content'] ?? null;
     $flyerImage = $hackathonSettings['hackathon_flyer_image'] ?? (file_exists(public_path('images/event/hackathon_flyer.png')) ? 'images/event/hackathon_flyer.png' : null);
+    if (array_key_exists('hackathon_flyer_images', $hackathonSettings)) {
+        $flyerImages = json_decode($hackathonSettings['hackathon_flyer_images'], true) ?: [];
+    } else {
+        $flyerImages = !empty($flyerImage) ? [$flyerImage] : [];
+    }
 @endphp
 
 <!-- Page Banner -->
@@ -198,33 +203,35 @@
             </ul>
         @endif
 
-        @if(!empty($flyerImage))
-            <!-- Official Event Flyer Showcase -->
+        @if(count($flyerImages) > 0)
+            <!-- Official Event Flyers Showcase -->
             <div style="margin-top: 45px; padding-top: 35px; border-top: 2px solid #e2e8f0;">
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 25px;">
-                    <div>
-                        <h3 style="font-size: 1.45rem; font-weight: 800; color: #0f172a; margin: 0 0 6px 0; display: flex; align-items: center; gap: 10px;">
-                            <i class="fa-solid fa-file-image" style="color: #00A896;"></i> Official Event Flyer & Challenge Guide
-                        </h3>
-                        <p style="color: #64748b; font-size: 0.95rem; margin: 0;">Click poster or use the zoom button to inspect full fine print in crystal-clear HD.</p>
-                    </div>
-                    <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
-                        <button type="button" onclick="openLightboxModal('{{ asset($flyerImage) }}', '{{ addslashes($sectionTitle) }} - Official Flyer')" style="background: linear-gradient(135deg, #00A896, #028090); color: #ffffff; border: none; padding: 11px 22px; border-radius: 10px; font-weight: 700; font-size: 0.92rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(0, 168, 150, 0.3);">
-                            <i class="fa-solid fa-magnifying-glass-plus"></i> View Full Resolution (HD Zoom)
-                        </button>
-                        <a href="{{ asset($flyerImage) }}" download="Hackathon_Event_Flyer" style="background: #ffffff; color: #0f172a; border: 1.5px solid #cbd5e1; padding: 10px 20px; border-radius: 10px; font-weight: 700; font-size: 0.92rem; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
-                            <i class="fa-solid fa-download"></i> Download Flyer
-                        </a>
-                    </div>
+                <div style="margin-bottom: 24px;">
+                    <h3 style="font-size: 1.45rem; font-weight: 800; color: #0f172a; margin: 0 0 6px 0; display: flex; align-items: center; gap: 10px;">
+                        <i class="fa-solid fa-file-image" style="color: #00A896;"></i> Official Event {{ count($flyerImages) > 1 ? 'Flyers & Challenge Guides' : 'Flyer & Challenge Guide' }}
+                    </h3>
+                    <p style="color: #64748b; font-size: 0.95rem; margin: 0;">Click any poster or use the zoom button to inspect full fine print in crystal-clear HD.</p>
                 </div>
 
-                <div style="text-align: center;">
-                    <div style="position: relative; display: inline-block; max-width: 780px; width: 100%; cursor: zoom-in; border-radius: 16px; overflow: hidden; border: 2px solid #e2e8f0; box-shadow: 0 12px 35px rgba(15, 23, 42, 0.08); background: #ffffff;" onclick="openLightboxModal('{{ asset($flyerImage) }}', '{{ addslashes($sectionTitle) }} - Official Flyer')">
-                        <img src="{{ asset($flyerImage) }}" alt="{{ $sectionTitle }} Flyer" style="width: 100%; height: auto; display: block; image-rendering: -webkit-optimize-contrast; image-rendering: high-quality; transition: transform 0.3s ease;">
-                        <div style="position: absolute; bottom: 18px; right: 18px; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px); color: #ffffff; padding: 9px 18px; border-radius: 30px; font-size: 0.85rem; font-weight: 700; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
-                            <i class="fa-solid fa-expand"></i> Click to Zoom Full HD
+                <div style="display: grid; grid-template-columns: {{ count($flyerImages) === 1 ? '1fr' : 'repeat(auto-fit, minmax(340px, 1fr))' }}; gap: 28px; justify-items: center;">
+                    @foreach($flyerImages as $fIdx => $fImg)
+                        <div style="width: 100%; max-width: {{ count($flyerImages) === 1 ? '780px' : '540px' }}; display: flex; flex-direction: column; gap: 12px;">
+                            <div style="position: relative; width: 100%; cursor: zoom-in; border-radius: 16px; overflow: hidden; border: 2px solid #e2e8f0; box-shadow: 0 12px 35px rgba(15, 23, 42, 0.08); background: #ffffff;" onclick="openLightboxModal('{{ asset($fImg) }}', '{{ addslashes($sectionTitle) }} - Official Flyer {{ count($flyerImages) > 1 ? '#' . ($fIdx + 1) : '' }}')">
+                                <img src="{{ asset($fImg) }}" alt="{{ $sectionTitle }} Flyer {{ $fIdx + 1 }}" style="width: 100%; height: auto; display: block; image-rendering: -webkit-optimize-contrast; image-rendering: high-quality; transition: transform 0.3s ease;">
+                                <div style="position: absolute; bottom: 16px; right: 16px; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px); color: #ffffff; padding: 8px 16px; border-radius: 30px; font-size: 0.84rem; font-weight: 700; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+                                    <i class="fa-solid fa-expand"></i> Click to Zoom HD
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                                <button type="button" onclick="openLightboxModal('{{ asset($fImg) }}', '{{ addslashes($sectionTitle) }} - Official Flyer {{ count($flyerImages) > 1 ? '#' . ($fIdx + 1) : '' }}')" style="background: linear-gradient(135deg, #00A896, #028090); color: #ffffff; border: none; padding: 9px 18px; border-radius: 10px; font-weight: 700; font-size: 0.88rem; cursor: pointer; display: inline-flex; align-items: center; gap: 7px;">
+                                    <i class="fa-solid fa-magnifying-glass-plus"></i> View Full HD
+                                </button>
+                                <a href="{{ asset($fImg) }}" download="Hackathon_Event_Flyer_{{ $fIdx + 1 }}" style="background: #ffffff; color: #0f172a; border: 1.5px solid #cbd5e1; padding: 8px 18px; border-radius: 10px; font-weight: 700; font-size: 0.88rem; text-decoration: none; display: inline-flex; align-items: center; gap: 7px;">
+                                    <i class="fa-solid fa-download"></i> Download
+                                </a>
+                            </div>
                         </div>
-                    </div>
+                    @endforeach
                 </div>
             </div>
         @endif

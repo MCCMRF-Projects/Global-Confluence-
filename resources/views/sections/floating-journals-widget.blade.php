@@ -230,7 +230,7 @@
     .floating-journals-launcher {
         position: fixed;
         right: 0;
-        top: 72%;
+        top: 78%;
         transform: translateY(-50%);
         background: linear-gradient(180deg, #0a192f 0%, #028090 55%, #00A896 100%);
         color: #ffffff;

@@ -288,6 +288,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::put('/addons/{id}', [AdminController::class, 'updateAddon'])->name('admin.addons.update');
     Route::delete('/addons/{id}', [AdminController::class, 'deleteAddon'])->name('admin.addons.delete');
 
+    // CMS: Registration Form Fields (Dynamic Builder)
+    Route::post('/registration-fields', [AdminController::class, 'storeRegistrationField'])->name('admin.reg_fields.store');
+    Route::put('/registration-fields/{id}', [AdminController::class, 'updateRegistrationField'])->name('admin.reg_fields.update');
+    Route::delete('/registration-fields/{id}', [AdminController::class, 'deleteRegistrationField'])->name('admin.reg_fields.delete');
+
     // CMS: Policies
     Route::get('/policies', [AdminController::class, 'policies'])->name('admin.policies');
     Route::post('/policies', [AdminController::class, 'storePolicy'])->name('admin.policies.store');
@@ -314,6 +319,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::post('/home', [AdminController::class, 'updateHomeSettings'])->name('admin.home.update');
     Route::get('/home/brochures', [AdminController::class, 'homeBrochuresSettings'])->name('admin.home_brochures');
     Route::post('/home/brochures', [AdminController::class, 'updateHomeBrochuresSettings'])->name('admin.home_brochures.update');
+    Route::get('/home/venue', [AdminController::class, 'venueHighlights'])->name('admin.home_venue');
     
     // Sub-sections under home that were previously top-level
     Route::get('/home/hero', [AdminController::class, 'heroSettings'])->name('admin.hero');

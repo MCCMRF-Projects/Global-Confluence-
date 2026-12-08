@@ -245,29 +245,31 @@
                 {{ $pubTitle }}
             </h2>
 
-            <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 22px;">
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px;">
                 @foreach($displayPubItems as $pItem)
-                    <div style="display: flex; align-items: flex-start; gap: 12px;">
-                        <i class="fa-solid fa-circle-check" style="color: #00A896; font-size: 1.15rem; margin-top: 2px;"></i>
-                        <div style="font-size: 0.95rem; color: #334155; line-height: 1.6; font-weight: 500;">
-                            @if(!empty($pItem['link']))
-                                @if(!empty($pItem['text']))
-                                    <div>
-                                        <a href="{{ $pItem['link'] }}" target="_blank" rel="noopener noreferrer" style="color: #0f172a; text-decoration: none; font-weight: 600;">
-                                            {!! $pItem['text'] !!}
-                                        </a>
-                                    </div>
-                                @endif
-                                <div>
-                                    <a href="{{ $pItem['link'] }}" target="_blank" rel="noopener noreferrer" style="color: #00A896; font-size: 0.85rem; font-weight: 600; text-decoration: underline; word-break: break-all;">
-                                        {{ $pItem['link'] }} <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.78em;"></i>
-                                    </a>
-                                </div>
-                            @else
-                                {!! $pItem['text'] ?? '' !!}
-                            @endif
+                    @php
+                        $pLink = trim((string) ($pItem['link'] ?? ''));
+                        $pHost = $pLink ? preg_replace('/^www\./i', '', (string) parse_url($pLink, PHP_URL_HOST)) : '';
+                    @endphp
+                    @if($pLink !== '')
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #00A896; border-radius: 10px; padding: 11px 14px;">
+                            <div style="display: flex; align-items: center; gap: 10px; font-size: 0.92rem; color: #0f172a; font-weight: 600;">
+                                <i class="fa-solid fa-circle-check" style="color: #00A896; font-size: 1.05rem;"></i>
+                                <span>{!! !empty($pItem['text']) ? $pItem['text'] : e($pHost ?: $pLink) !!}</span>
+                            </div>
+                            <a href="{{ $pLink }}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 6px; background: #e6f7f5; color: #008275; border: 1px solid #99f6e4; border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; font-weight: 700; text-decoration: none; white-space: nowrap;">
+                                <span>Visit {{ $pHost ?: 'Journal' }}</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 0.75em;"></i>
+                            </a>
                         </div>
-                    </div>
+                    @else
+                        <div style="display: flex; align-items: flex-start; gap: 10px; padding: 4px 2px;">
+                            <i class="fa-solid fa-circle-check" style="color: #00A896; font-size: 1.05rem; margin-top: 3px;"></i>
+                            <div style="font-size: 0.94rem; color: #334155; line-height: 1.55; font-weight: 600;">
+                                {!! $pItem['text'] ?? '' !!}
+                            </div>
+                        </div>
+                    @endif
                 @endforeach
             </div>
 
@@ -327,24 +329,28 @@
             <input type="text" name="pub_note" class="form-control" value="{{ $pubNote }}" required>
         </div>
 
-        <h4 style="font-size: 1rem; color: #0f172a; margin: 25px 0 14px; font-weight: 800;">
-            <i class="fa-solid fa-list-check" style="color: #00A896;"></i> Publication Points &amp; Instructions
+        <h4 style="font-size: 1rem; color: #0f172a; margin: 25px 0 6px; font-weight: 800;">
+            <i class="fa-solid fa-list-check" style="color: #00A896;"></i> Publication Points &amp; Journal Links
         </h4>
+        <p style="font-size: 0.85rem; color: #64748b; margin: 0 0 14px;">Items with a URL automatically render on the live page as clean journal cards with a <strong>Visit Journal</strong> button.</p>
 
+        <input type="hidden" name="pub_items_submitted" value="1">
         <div id="pub-items-wrapper">
             @foreach($displayPubItems as $idx => $pItem)
-                <div class="card-box-item">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                        <div class="badge-item"><i class="fa-solid fa-circle-check"></i> Point #{{ $idx + 1 }}</div>
+                <div class="card-box-item" style="padding: 14px 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <div class="badge-item" style="margin-bottom: 0;"><i class="fa-solid fa-circle-check"></i> Point #{{ $idx + 1 }}</div>
                         <button type="button" class="btn-delete-item" onclick="this.closest('.card-box-item').remove()"><i class="fa-solid fa-trash"></i> Delete</button>
                     </div>
-                    <div class="form-group" style="margin-bottom: 10px;">
-                        <label style="font-size: 0.8rem; color: #475569;">Point Text / Journal Title</label>
-                        <input type="text" name="pub_items[]" class="form-control" value="{{ $pItem['text'] ?? '' }}" required>
-                    </div>
-                    <div class="form-group" style="margin-bottom: 0;">
-                        <label style="font-size: 0.8rem; color: #475569;">Journal / Reference Link URL (Optional)</label>
-                        <input type="url" name="pub_item_links[]" class="form-control" value="{{ $pItem['link'] ?? '' }}" placeholder="https://...">
+                    <div class="grid-2" style="gap: 12px;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label style="font-size: 0.78rem; color: #475569; margin-bottom: 4px; display: block; font-weight: 700;">Point Text / Journal Title</label>
+                            <input type="text" name="pub_items[]" class="form-control" value="{{ $pItem['text'] ?? '' }}" placeholder="e.g. Royal Society of Chemistry (RSC)" required>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label style="font-size: 0.78rem; color: #475569; margin-bottom: 4px; display: block; font-weight: 700;">Journal Website Link (Optional)</label>
+                            <input type="url" name="pub_item_links[]" class="form-control" value="{{ $pItem['link'] ?? '' }}" placeholder="Leave blank for general note or enter https://...">
+                        </div>
                     </div>
                 </div>
             @endforeach
@@ -367,18 +373,20 @@ function addPubItem() {
     const container = document.getElementById('pub-items-wrapper');
     const count = container.querySelectorAll('.card-box-item').length + 1;
     const html = `
-    <div class="card-box-item">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <div class="badge-item"><i class="fa-solid fa-circle-check"></i> Point #${count} (New)</div>
+    <div class="card-box-item" style="padding: 14px 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <div class="badge-item" style="margin-bottom: 0;"><i class="fa-solid fa-circle-check"></i> Point #${count} (New)</div>
             <button type="button" class="btn-delete-item" onclick="this.closest('.card-box-item').remove()"><i class="fa-solid fa-trash"></i> Delete</button>
         </div>
-        <div class="form-group" style="margin-bottom: 10px;">
-            <label style="font-size: 0.8rem; color: #475569;">Point Text / Journal Title</label>
-            <input type="text" name="pub_items[]" class="form-control" placeholder="Enter publication detail or journal name..." required>
-        </div>
-        <div class="form-group" style="margin-bottom: 0;">
-            <label style="font-size: 0.8rem; color: #475569;">Journal / Reference Link URL (Optional)</label>
-            <input type="url" name="pub_item_links[]" class="form-control" placeholder="https://...">
+        <div class="grid-2" style="gap: 12px;">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label style="font-size: 0.78rem; color: #475569; margin-bottom: 4px; display: block; font-weight: 700;">Point Text / Journal Title</label>
+                <input type="text" name="pub_items[]" class="form-control" placeholder="Enter publication detail or journal name..." required>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label style="font-size: 0.78rem; color: #475569; margin-bottom: 4px; display: block; font-weight: 700;">Journal Website Link (Optional)</label>
+                <input type="url" name="pub_item_links[]" class="form-control" placeholder="Leave blank for general note or enter https://...">
+            </div>
         </div>
     </div>`;
     container.insertAdjacentHTML('beforeend', html);

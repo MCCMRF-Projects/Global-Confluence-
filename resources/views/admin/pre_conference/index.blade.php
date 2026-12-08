@@ -185,6 +185,57 @@
             </div>
 
         </div>
+
+        @php
+            $showAmrSection = ($settings['amr_section_show'] ?? '1') == '1';
+            $defaultAmrBody = "The AMR Awareness Programme at Madras Christian College, part of the Global One Health Confluence 2026 and organised with the MCC-MRF Innovation Park, the Health and Literacy Clubs, and the National Service Scheme (NSS), aims to raise awareness of antimicrobial resistance (AMR) among students and faculty and to move them from passive awareness to action under the call \"Don't just know about AMR. Be part of the solution!\" Because misuse and overuse of antibiotics drive resistance, the programme uses games, quizzes and antibiotic awareness activities in place of a lecture alone, and frames AMR as a One Health issue in which human, animal and environmental health are closely linked. Participants are expected to understand what AMR is, how it develops and why misuse drives it, to learn responsible practices such as not self-medicating, completing prescribed courses and not sharing leftover antibiotics, and to see how the three domains of health connect, with the interactive formats improving retention and engagement compared with a lecture alone.";
+            $defaultAmrGallery = [
+                'images/pre_conference/amr_1.jpeg',
+                'images/pre_conference/amr_2.jpeg',
+                'images/pre_conference/amr_3.jpeg',
+            ];
+            $amrGallery = isset($settings['amr_gallery_json']) ? json_decode($settings['amr_gallery_json'], true) : $defaultAmrGallery;
+            if (!is_array($amrGallery)) {
+                $amrGallery = $defaultAmrGallery;
+            }
+        @endphp
+
+        @if($showAmrSection)
+            <!-- AMR Banner Preview -->
+            <div style="background: linear-gradient(180deg, #0b1528 0%, #0f1d38 100%); padding: 34px 20px 30px; text-align: center; color: #ffffff;">
+                <h2 style="text-transform: uppercase; font-size: 1.75rem; font-weight: 900; margin: 0 0 10px 0; color: #ffffff;">
+                    {{ $settings['amr_banner_title'] ?? 'AMR AWARENESS SERIES 2026' }}
+                </h2>
+                <p style="font-size: 0.95rem; color: #94a3b8; margin: 0; line-height: 1.6;">
+                    {{ $settings['amr_banner_sub1'] ?? 'AMR Awareness Programme at Madras Christian College' }}<br>
+                    <strong style="color: #009688; font-size: 1.08rem;">{{ $settings['amr_banner_sub2'] ?? 'GLOBAL ONE HEALTH CONFLUENCE 2026' }}</strong><br>
+                    <span style="color: #cbd5e1;">{{ $settings['amr_banner_sub3'] ?? "Don't just know about AMR. Be part of the solution!" }}</span>
+                </p>
+            </div>
+
+            <!-- AMR Card + Gallery Preview -->
+            <div style="padding: 30px; max-width: 1050px; margin: 0 auto;">
+                <div style="background: #ffffff; border-radius: 16px; border: 1.5px solid #e2e8f0; border-top: 5px solid #009688; padding: 28px 26px; margin-bottom: 22px;">
+                    <h3 style="font-size: 1.3rem; font-weight: 800; color: #0f172a; margin: 0 0 12px 0; display: flex; align-items: center; gap: 10px;">
+                        <i class="{{ $settings['amr_card_icon'] ?? 'fa-solid fa-shield-virus' }}" style="color: #009688;"></i>
+                        {{ $settings['amr_card_title'] ?? 'AMR Awareness Series 2026' }}
+                    </h3>
+                    <p style="margin: 0; color: #475569; font-size: 0.95rem; line-height: 1.75; text-align: justify;">
+                        {!! nl2br(e($settings['amr_card_body'] ?? $defaultAmrBody)) !!}
+                    </p>
+                </div>
+
+                @if(!empty($amrGallery))
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                        @foreach($amrGallery as $idxImg => $imgPath)
+                            <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 10px; text-align: center;">
+                                <img src="{{ asset($imgPath) }}" alt="AMR Preview {{ $idxImg + 1 }}" style="width: 100%; height: 220px; object-fit: contain; background: #f8fafc; border-radius: 8px;">
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        @endif
     </div>
 
     <!-- 2. EDIT FORM (Hero, Preamble, Objectives & AMR Series) -->
@@ -293,18 +344,6 @@
             </div>
 
             <!-- SECTION 4: AMR AWARENESS SERIES 2026 -->
-            @php
-                $defaultAmrBody = "The AMR Awareness Programme at Madras Christian College, part of the Global One Health Confluence 2026 and organised with the MCC-MRF Innovation Park, the Health and Literacy Clubs, and the National Service Scheme (NSS), aims to raise awareness of antimicrobial resistance (AMR) among students and faculty and to move them from passive awareness to action under the call \"Don't just know about AMR. Be part of the solution!\" Because misuse and overuse of antibiotics drive resistance, the programme uses games, quizzes and antibiotic awareness activities in place of a lecture alone, and frames AMR as a One Health issue in which human, animal and environmental health are closely linked. Participants are expected to understand what AMR is, how it develops and why misuse drives it, to learn responsible practices such as not self-medicating, completing prescribed courses and not sharing leftover antibiotics, and to see how the three domains of health connect, with the interactive formats improving retention and engagement compared with a lecture alone.";
-                $defaultAmrGallery = [
-                    'images/pre_conference/amr_1.jpeg',
-                    'images/pre_conference/amr_2.jpeg',
-                    'images/pre_conference/amr_3.jpeg',
-                ];
-                $amrGallery = isset($settings['amr_gallery_json']) ? json_decode($settings['amr_gallery_json'], true) : $defaultAmrGallery;
-                if (!is_array($amrGallery)) {
-                    $amrGallery = $defaultAmrGallery;
-                }
-            @endphp
             <div class="admin-card-section">
                 <h3 style="margin: 0 0 16px 0; font-size: 1.25rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px;">
                     <i class="fa-solid fa-shield-virus" style="color: #009688;"></i> 4. AMR Awareness Series 2026 &amp; Gallery
@@ -312,6 +351,22 @@
                 <input type="hidden" name="amr_gallery_submitted" value="1">
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label class="form-label">AMR Section Visibility</label>
+                        <select name="amr_section_show" class="form-input" style="background: #fff;">
+                            <option value="1" {{ ($settings['amr_section_show'] ?? '1') == '1' ? 'selected' : '' }}>Visible (Show on Pre-Conference Page)</option>
+                            <option value="0" {{ ($settings['amr_section_show'] ?? '1') == '0' ? 'selected' : '' }}>Hidden</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">AMR Card Icon (FontAwesome)</label>
+                        <select name="amr_card_icon" class="form-input" style="background: #fff;">
+                            <option value="fa-solid fa-shield-virus" {{ ($settings['amr_card_icon'] ?? 'fa-solid fa-shield-virus') == 'fa-solid fa-shield-virus' ? 'selected' : '' }}>🛡️ Shield Virus (fa-shield-virus)</option>
+                            <option value="fa-solid fa-bacteria" {{ ($settings['amr_card_icon'] ?? '') == 'fa-solid fa-bacteria' ? 'selected' : '' }}>🦠 Bacteria (fa-bacteria)</option>
+                            <option value="fa-solid fa-microscope" {{ ($settings['amr_card_icon'] ?? '') == 'fa-solid fa-microscope' ? 'selected' : '' }}>🔬 Microscope (fa-microscope)</option>
+                            <option value="fa-solid fa-heart-pulse" {{ ($settings['amr_card_icon'] ?? '') == 'fa-solid fa-heart-pulse' ? 'selected' : '' }}>❤️ Heart Pulse (fa-heart-pulse)</option>
+                        </select>
+                    </div>
                     <div class="form-group">
                         <label class="form-label">AMR Banner Title</label>
                         <input type="text" name="amr_banner_title" value="{{ $settings['amr_banner_title'] ?? 'AMR AWARENESS SERIES 2026' }}" class="form-input" required>

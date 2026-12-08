@@ -25,7 +25,7 @@
             <!-- Column 2: Useful Links (Expanded Font Size) -->
             <div class="footer-links-col">
                 <h3 style="color: #ffffff; font-size: 1.4rem; font-weight: 800; margin: 0 0 14px 0; letter-spacing: -0.3px;">
-                    Useful <span style="color: #00A896;">Links</span>
+                    {!! $settings['footer_useful_title'] ?? 'Useful <span style="color: #00A896;">Links</span>' !!}
                 </h3>
                 <div style="width: 45px; height: 3.5px; background: linear-gradient(90deg, #00A896, #00e676); border-radius: 2px; margin-bottom: 24px;"></div>
                 
@@ -51,7 +51,7 @@
             <!-- Column 3: Quick Links (Expanded Font Size) -->
             <div class="footer-links-col">
                 <h3 style="color: #ffffff; font-size: 1.4rem; font-weight: 800; margin: 0 0 14px 0; letter-spacing: -0.3px;">
-                    Quick <span style="color: #00A896;">Links</span>
+                    {!! $settings['footer_quick_title'] ?? 'Quick <span style="color: #00A896;">Links</span>' !!}
                 </h3>
                 <div style="width: 45px; height: 3.5px; background: linear-gradient(90deg, #00A896, #00e676); border-radius: 2px; margin-bottom: 24px;"></div>
                 
@@ -77,7 +77,7 @@
             <!-- Column 4: Conference Venue & Secretariat (Expanded Font Size) -->
             <div class="footer-contact-col">
                 <h3 style="color: #ffffff; font-size: 1.4rem; font-weight: 800; margin: 0 0 14px 0; letter-spacing: -0.3px;">
-                    Conference <span style="color: #00A896;">Venue</span>
+                    {!! $settings['footer_venue_title'] ?? 'Conference <span style="color: #00A896;">Venue</span>' !!}
                 </h3>
                 <div style="width: 45px; height: 3.5px; background: linear-gradient(90deg, #00A896, #00e676); border-radius: 2px; margin-bottom: 24px;"></div>
 
@@ -87,8 +87,8 @@
                             <i class="fa-solid fa-location-dot" style="font-size: 1.1rem;"></i>
                         </div>
                         <div style="color: #94a3b8; font-size: 1.02rem; line-height: 1.6;">
-                            <strong style="color: #f8fafc; font-size: 1.08rem; display: block; margin-bottom: 3px;">Madras Christian College (Autonomous)</strong>
-                            Tambaram, Chennai - 600 059, Tamil Nadu, India.
+                            <strong style="color: #f8fafc; font-size: 1.08rem; display: block; margin-bottom: 3px;">{{ $settings['footer_venue_org'] ?? 'Madras Christian College (Autonomous)' }}</strong>
+                            {{ $settings['footer_venue_address'] ?? 'Tambaram, Chennai - 600 059, Tamil Nadu, India.' }}
                         </div>
                     </div>
 
@@ -105,8 +105,8 @@
                         <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(0, 150, 136, 0.18); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #00e676; border: 1px solid rgba(0, 150, 136, 0.35);">
                             <i class="fa-solid fa-globe" style="font-size: 1.05rem;"></i>
                         </div>
-                        <a href="https://mcc.edu.in" target="_blank" style="color: #94a3b8; font-size: 1.04rem; font-weight: 500; text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#00e676'" onmouseout="this.style.color='#94a3b8'">
-                            www.mcc.edu.in
+                        <a href="{{ $settings['footer_website_url'] ?? 'https://mcc.edu.in' }}" target="_blank" style="color: #94a3b8; font-size: 1.04rem; font-weight: 500; text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#00e676'" onmouseout="this.style.color='#94a3b8'">
+                            {{ $settings['footer_website'] ?? 'www.mcc.edu.in' }}
                         </a>
                     </div>
                 </div>

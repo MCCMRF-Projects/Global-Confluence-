@@ -152,10 +152,38 @@
                 font-size: 0.95rem;
             }
         </style>
+
+        @if($tracks->count() > 0)
+        <!-- Quick Jump Track Navigator -->
+        <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 auto 28px; max-width: 1050px;">
+            @foreach($tracks as $idx => $navTrack)
+                @php
+                    $shortTitle = preg_replace('/^Track\s+[IVX0-9]+\s*:\s*/i', '', $navTrack->title);
+                    $shortLabel = Str::before($navTrack->title, ':');
+                    if ($shortLabel === $navTrack->title) {
+                        $shortLabel = 'Track ' . ($idx + 1);
+                    }
+                @endphp
+                <a href="#track-section-{{ $navTrack->id ?? $idx }}"
+                   title="{{ $navTrack->title }}"
+                   style="display: inline-flex; align-items: center; gap: 7px; padding: 8px 15px; border-radius: 999px; background: #ffffff; color: #0f172a; font-size: 0.86rem; font-weight: 700; text-decoration: none; border: 1.5px solid #cbd5e1; box-shadow: 0 2px 6px rgba(15,23,42,0.04); transition: all 0.2s;">
+                    <span style="width: 8px; height: 8px; border-radius: 50%; background: #00A896;"></span>
+                    <span>{{ $shortLabel }}: {{ Str::limit($shortTitle, 28) }}</span>
+                </a>
+            @endforeach
+            @if(!empty($referencesList) && count($referencesList) > 0)
+                <a href="#tracks-references"
+                   style="display: inline-flex; align-items: center; gap: 7px; padding: 8px 15px; border-radius: 999px; background: #f0fdf4; color: #065f46; font-size: 0.86rem; font-weight: 700; text-decoration: none; border: 1.5px solid #86efac;">
+                    <i class="fa-solid fa-book-bookmark" style="font-size: 0.8rem;"></i>
+                    <span>{{ $referencesTitle }}</span>
+                </a>
+            @endif
+        </div>
+        @endif
         
         <div class="thrust-stack">
             @forelse($tracks as $index => $track)
-                <div class="premium-topic-card-horizontal">
+                <div id="track-section-{{ $track->id ?? $index }}" class="premium-topic-card-horizontal" style="scroll-margin-top: 100px;">
                     <h3 class="premium-topic-title-horizontal">
                         @php
                             $titleFormatted = e($track->title);
@@ -186,7 +214,7 @@
                             <p style="color: #475569; line-height: 1.7; font-size: 1.02rem; text-align: justify; margin: 0;">
                                 {{ $track->description }}
                             </p>
-                            <div id="track{{$track->id ?? $index}}-desc-fade" style="position: absolute; bottom: 0; left: 0; width: 100%; height: 50px; background: linear-gradient(transparent, #ffffff); pointer-events: none;"></div>
+                            <div id="track{{$track->id ?? $index}}-desc-fade" style="position: absolute; bottom: 0; left: 0; width: 100%; height: 50px; background: linear-gradient(transparent, #ffffff); pointer-events: none; transition: opacity 0.3s ease;"></div>
                         </div>
                         <button id="track{{$track->id ?? $index}}-readmore-btn" onclick="toggleTrackDesc('{{$track->id ?? $index}}')" style="background: none; border: none; color: #00A896; font-weight: 700; cursor: pointer; padding: 12px 0 0 0; display: flex; align-items: center; gap: 8px; font-size: 0.95rem; outline: none;">
                             <span>Read More</span> <i class="fa-solid fa-chevron-down"></i>
@@ -195,6 +223,9 @@
                     @endif
 
                     @if($track->bullet_points && count($track->bullet_points) > 0)
+                    <div style="font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #00A896; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+                        <i class="fa-solid fa-layer-group"></i> Key Focus Areas ({{ count($track->bullet_points) }})
+                    </div>
                     <ul class="premium-topic-list-columns">
                         @foreach($track->bullet_points as $point)
                         <li><i class="fa-solid fa-check"></i> <span>{{ $point }}</span></li>
@@ -210,7 +241,7 @@
 
             <!-- Dynamic References Section -->
             @if(!empty($referencesList) && count($referencesList) > 0)
-            <div class="premium-topic-card-horizontal" style="margin-top: 10px;">
+            <div id="tracks-references" class="premium-topic-card-horizontal" style="margin-top: 10px; scroll-margin-top: 100px;">
                 <h3 class="premium-topic-title-horizontal" style="font-size: 1.4rem; margin-bottom: 25px; color: #00A896; display: flex; align-items: center; gap: 10px;">
                     <i class="fa-solid fa-book-bookmark" style="font-size: 1.2rem;"></i> {{ $referencesTitle }}
                 </h3>

@@ -50,6 +50,144 @@
         </div>
     @endif
 
+    <!-- LIVE VISUAL PREVIEW -->
+    <div style="background: #f8fafc; border-radius: 20px; border: 2px solid #e2e8f0; overflow: hidden; box-shadow: 0 10px 35px rgba(15, 23, 42, 0.06); position: relative;">
+        <div style="position: absolute; top: 15px; right: 20px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; color: #00A896; background: rgba(255, 255, 255, 0.95); padding: 5px 14px; border-radius: 20px; border: 1px solid #b2dfdb; z-index: 10;">
+            <i class="fa-solid fa-eye"></i> Live Visual Preview
+        </div>
+
+        <!-- Banner Preview -->
+        <div style="background: linear-gradient(135deg, #0a192f 0%, #0d2744 100%); padding: 52px 20px 44px; text-align: center; color: #fff;">
+            <h1 style="text-transform: uppercase; font-size: 1.95rem; font-weight: 800; letter-spacing: 1.5px; color: #ffffff; margin: 0;">
+                {{ $bannerTitle }}
+            </h1>
+        </div>
+
+        <div style="padding: 34px 26px; max-width: 980px; margin: 0 auto; font-family: 'Poppins', sans-serif;">
+            <div style="background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; padding: 32px 28px; box-shadow: 0 6px 20px rgba(0,0,0,0.03);">
+                <h2 style="font-size: 1.45rem; font-weight: 800; color: #0f172a; margin: 0 0 18px 0; border-bottom: 3px solid #00a896; padding-bottom: 10px; display: inline-block;">
+                    {{ $sectionTitle }}
+                </h2>
+
+                <!-- Invitation Box -->
+                <div style="background: #f0fdfa; border-left: 5px solid #00a896; border-radius: 12px; padding: 20px 24px; margin-bottom: 24px; font-size: 0.92rem; line-height: 1.75; color: #1e293b;">
+                    <h3 style="font-size: 1.08rem; font-weight: 800; color: #0f172a; margin: 0 0 8px 0; display: flex; align-items: center; gap: 8px;">
+                        <i class="fa-solid fa-lightbulb" style="color: #00a896;"></i> {{ $inviteTitle }}
+                    </h3>
+                    <p style="margin: 0;">{!! nl2br(e($inviteBody)) !!}</p>
+                </div>
+
+                <!-- Quick Spec Cards Preview -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 24px;">
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #00a896; border-radius: 10px; padding: 14px;">
+                        <div style="color: #0f172a; font-size: 0.88rem; font-weight: 700; margin-bottom: 4px;"><i class="fa-solid fa-users" style="color: #00a896; margin-right: 5px;"></i> {{ $settings['pitch_spec1_title'] ?? 'Target Audience' }}</div>
+                        <div style="font-size: 0.82rem; color: #475569; font-weight: 600;">{{ $settings['pitch_spec1_val'] ?? 'Students, Innovators, Researchers & Academicians' }}</div>
+                    </div>
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #00a896; border-radius: 10px; padding: 14px;">
+                        <div style="color: #0f172a; font-size: 0.88rem; font-weight: 700; margin-bottom: 4px;"><i class="fa-solid fa-clock" style="color: #00a896; margin-right: 5px;"></i> {{ $settings['pitch_spec2_title'] ?? 'Pitch Duration' }}</div>
+                        <div style="font-size: 0.82rem; color: #475569; font-weight: 600;">{{ $settings['pitch_spec2_val'] ?? '5-Min Pitch + 5-Min Panel Q&A' }}</div>
+                    </div>
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #00a896; border-radius: 10px; padding: 14px;">
+                        <div style="color: #0f172a; font-size: 0.88rem; font-weight: 700; margin-bottom: 4px;"><i class="fa-solid fa-file-powerpoint" style="color: #00a896; margin-right: 5px;"></i> {{ $settings['pitch_spec3_title'] ?? 'Presentation Format' }}</div>
+                        <div style="font-size: 0.82rem; color: #475569; font-weight: 600;">{{ $settings['pitch_spec3_val'] ?? 'PowerPoint / PDF (Max 8–10 Slides)' }}</div>
+                    </div>
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #00a896; border-radius: 10px; padding: 14px;">
+                        <div style="color: #0f172a; font-size: 0.88rem; font-weight: 700; margin-bottom: 4px;"><i class="fa-solid fa-video" style="color: #00a896; margin-right: 5px;"></i> {{ $settings['pitch_spec4_title'] ?? 'Live Demos / Videos' }}</div>
+                        <div style="font-size: 0.82rem; color: #475569; font-weight: 600;">{{ $settings['pitch_spec4_val'] ?? 'Permitted up to 2 Mins' }}</div>
+                    </div>
+                </div>
+
+                <!-- Pitch Submission Guidelines & Template Preview -->
+                <h4 style="font-size: 1.12rem; font-weight: 800; color: #0f172a; margin: 0 0 8px 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;">
+                    <i class="fa-solid fa-file-lines" style="color: #00a896; margin-right: 6px;"></i> {{ $settings['pitch_sub_heading'] ?? 'Pitch Submission Guidelines' }}
+                </h4>
+                <p style="color: #475569; font-size: 0.88rem; margin: 0 0 14px 0;">{{ $settings['pitch_sub_intro'] ?? 'Innovators must structure their initial pitch proposal submission using the template specifications outlined below:' }}</p>
+
+                <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 18px; margin-bottom: 18px;">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 10px;">
+                        <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; font-size: 0.82rem;">
+                            <strong style="display: block; color: #0f172a; margin-bottom: 2px;">{{ $settings['pitch_tpl_title_label'] ?? 'Title' }}</strong>
+                            <span style="color: #64748b;">{{ $settings['pitch_tpl_title_desc'] ?? 'Clear and descriptive title of the proposed innovation / solution.' }}</span>
+                        </div>
+                        <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; font-size: 0.82rem;">
+                            <strong style="display: block; color: #0f172a; margin-bottom: 2px;">{{ $settings['pitch_tpl_name_label'] ?? 'Name of the Innovator' }}</strong>
+                            <span style="color: #64748b;">{{ $settings['pitch_tpl_name_desc'] ?? 'Primary presenting innovator / lead researcher.' }}</span>
+                        </div>
+                        <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; font-size: 0.82rem;">
+                            <strong style="display: block; color: #0f172a; margin-bottom: 2px;">{{ $settings['pitch_tpl_team_label'] ?? 'Team Members' }}</strong>
+                            <span style="color: #64748b;">{{ $settings['pitch_tpl_team_desc'] ?? 'Names and roles of co-innovators / team collaborators.' }}</span>
+                        </div>
+                        <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; font-size: 0.82rem;">
+                            <strong style="display: block; color: #0f172a; margin-bottom: 2px;">{{ $settings['pitch_tpl_mentor_label'] ?? 'Faculty Mentor (If Any)' }}</strong>
+                            <span style="color: #64748b;">{{ $settings['pitch_tpl_mentor_desc'] ?? 'Name and department of faculty / institutional mentor.' }}</span>
+                        </div>
+                    </div>
+
+                    <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; font-size: 0.82rem; margin-bottom: 10px;">
+                        <strong style="display: block; color: #0f172a; margin-bottom: 2px;">{{ $settings['pitch_tpl_inst_label'] ?? 'Institution' }}</strong>
+                        <span style="color: #64748b;">{{ $settings['pitch_tpl_inst_desc'] ?? 'Name of University, College, Research Institute, or Organization.' }}</span>
+                    </div>
+
+                    <div style="background: #fff; border: 1px solid #e2e8f0; border-left: 4px solid #00a896; border-radius: 8px; padding: 12px 14px; font-size: 0.82rem; margin-bottom: 10px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                            <strong style="color: #0f172a;">{{ $settings['pitch_tpl_summary_label'] ?? 'Summary of the Idea' }}</strong>
+                            <span style="background: rgba(0, 168, 150, 0.1); color: #008f7f; padding: 2px 8px; border-radius: 10px; font-weight: 700; font-size: 0.75rem;">{{ $settings['pitch_tpl_summary_limit'] ?? 'Not more than 250 words' }}</span>
+                        </div>
+                        <div style="color: #64748b; margin-bottom: 6px;">{{ $settings['pitch_tpl_summary_intro'] ?? 'The summary should clearly describe the following core aspects:' }}</div>
+                        <ul style="margin: 0; padding-left: 18px; color: #475569; line-height: 1.5;">
+                            <li>{!! $settings['pitch_tpl_summary_b1'] ?? '<strong>Problem / Need:</strong> What problem or unmet need does the innovation address?' !!}</li>
+                            <li>{!! $settings['pitch_tpl_summary_b2'] ?? '<strong>Innovation / Solution:</strong> What is the proposed solution?' !!}</li>
+                            <li>{!! $settings['pitch_tpl_summary_b3'] ?? '<strong>Novelty:</strong> What makes the innovation unique or different from existing approaches?' !!}</li>
+                        </ul>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div style="background: #fff; border: 1px solid #e2e8f0; border-left: 4px solid #028090; border-radius: 8px; padding: 10px 12px; font-size: 0.82rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 3px;">
+                                <strong style="color: #0f172a;">{{ $settings['pitch_tpl_unique_label'] ?? 'Uniqueness of the Idea' }}</strong>
+                                <span style="background: rgba(2, 128, 144, 0.1); color: #028090; padding: 1px 7px; border-radius: 10px; font-weight: 700; font-size: 0.72rem;">{{ $settings['pitch_tpl_unique_limit'] ?? 'Max 50 words' }}</span>
+                            </div>
+                            <span style="color: #64748b;">{{ $settings['pitch_tpl_unique_desc'] ?? 'Highlight the core differentiator and proprietary novelty.' }}</span>
+                        </div>
+                        <div style="background: #fff; border: 1px solid #e2e8f0; border-left: 4px solid #10b981; border-radius: 8px; padding: 10px 12px; font-size: 0.82rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 3px;">
+                                <strong style="color: #0f172a;">{{ $settings['pitch_tpl_impact_label'] ?? 'Potential Impact' }}</strong>
+                                <span style="background: rgba(16, 185, 129, 0.1); color: #059669; padding: 1px 7px; border-radius: 10px; font-weight: 700; font-size: 0.72rem;">{{ $settings['pitch_tpl_impact_limit'] ?? 'Max 100 words' }}</span>
+                            </div>
+                            <span style="color: #64748b;">{{ $settings['pitch_tpl_impact_desc'] ?? 'Demonstrate scalability, clinical / commercial feasibility, and health impact.' }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shortlist Notice Banner -->
+                <div style="background: rgba(0, 168, 150, 0.1); border: 1.5px dashed #00a896; border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; gap: 10px; color: #006b5f; font-weight: 700; font-size: 0.88rem; margin-bottom: 20px;">
+                    <i class="fa-solid fa-circle-check" style="font-size: 1.15rem; color: #00a896;"></i>
+                    <span>{{ $settings['pitch_shortlist_note'] ?? 'Shortlisted innovators will be invited to pitch the idea during the conference.' }}</span>
+                </div>
+
+                <!-- Presentation Guidelines Preview -->
+                <h4 style="font-size: 1.08rem; font-weight: 800; color: #0f172a; margin: 0 0 10px 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;">
+                    <i class="fa-solid fa-chalkboard-user" style="color: #00a896; margin-right: 6px;"></i> {{ $settings['pitch_pres_heading'] ?? 'Pitch Presentation Guidelines' }}
+                </h4>
+                <ul style="list-style: none; padding: 0; margin: 0 0 22px 0; display: flex; flex-direction: column; gap: 8px;">
+                    @foreach($presItems as $pItem)
+                        <li style="display: flex; align-items: flex-start; gap: 8px; font-size: 0.86rem; color: #334155; line-height: 1.5;">
+                            <i class="fa-solid fa-circle-check" style="color: #00a896; margin-top: 3px;"></i>
+                            <span>{!! $pItem !!}</span>
+                        </li>
+                    @endforeach
+                </ul>
+
+                <!-- Bottom CTA Preview -->
+                <div style="text-align: center; padding-top: 14px; border-top: 1px solid #e2e8f0;">
+                    <span style="background: linear-gradient(135deg, #00a896, #028090); color: #ffffff; padding: 10px 24px; border-radius: 30px; font-weight: 700; font-size: 0.88rem; display: inline-flex; align-items: center; gap: 8px;">
+                        <i class="fa-solid fa-paper-plane"></i> {{ $settings['pitch_cta1_label'] ?? 'Register for Innovation Pitch' }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <form action="{{ route('admin.innovation_pitch.update') }}" method="POST">
         @csrf
 
@@ -216,12 +354,13 @@
                     <label class="form-label">Section Heading</label>
                     <input type="text" name="pitch_pres_heading" value="{{ $settings['pitch_pres_heading'] ?? 'Pitch Presentation Guidelines' }}" class="form-input">
                 </div>
+                <input type="hidden" name="pitch_pres_submitted" value="1">
                 <div id="pitch-pres-container" style="display: flex; flex-direction: column; gap: 10px;">
                     @foreach($presItems as $pItem)
                         <div class="dynamic-item-row">
                             <i class="fa-solid fa-circle-check" style="color: #00A896;"></i>
-                            <input type="text" name="pitch_pres_items[]" value="{{ $pItem }}" class="form-input" style="flex: 1;" required>
-                            <button type="button" onclick="this.closest('.dynamic-item-row').remove()" style="background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; width: 38px; height: 38px; border-radius: 8px; cursor: pointer;">
+                            <textarea name="pitch_pres_items[]" rows="2" class="form-input" style="flex: 1; resize: vertical; line-height: 1.5;" required>{{ $pItem }}</textarea>
+                            <button type="button" onclick="this.closest('.dynamic-item-row').remove()" style="background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; width: 38px; height: 38px; border-radius: 8px; cursor: pointer; flex-shrink: 0;">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
@@ -264,13 +403,13 @@
         div.className = 'dynamic-item-row';
         div.innerHTML = `
             <i class="fa-solid fa-circle-check" style="color: #00A896;"></i>
-            <input type="text" name="pitch_pres_items[]" value="" class="form-input" style="flex: 1;" required placeholder="Enter presentation guideline...">
-            <button type="button" onclick="this.closest('.dynamic-item-row').remove()" style="background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; width: 38px; height: 38px; border-radius: 8px; cursor: pointer;">
+            <textarea name="pitch_pres_items[]" rows="2" class="form-input" style="flex: 1; resize: vertical; line-height: 1.5;" required placeholder="Enter presentation guideline..."></textarea>
+            <button type="button" onclick="this.closest('.dynamic-item-row').remove()" style="background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; width: 38px; height: 38px; border-radius: 8px; cursor: pointer; flex-shrink: 0;">
                 <i class="fa-solid fa-trash-can"></i>
             </button>
         `;
         container.appendChild(div);
-        div.querySelector('input').focus();
+        div.querySelector('textarea').focus();
     }
 </script>
 @endsection

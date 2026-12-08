@@ -135,14 +135,30 @@
 
 <div class="event-page-container">
     <div class="event-page-card">
-        <h2 style="font-size: 1.9rem; font-weight: 800; color: #0f172a; margin-bottom: 20px; border-bottom: 3px solid #00A896; padding-bottom: 12px; display: inline-block;">
+        <h2 style="font-size: 1.9rem; font-weight: 800; color: #0f172a; margin-bottom: 16px; border-bottom: 3px solid #00A896; padding-bottom: 12px; display: inline-block;">
             {{ $oralSettings['oral_section_title'] ?? 'Abstract Submission & Oral Presentation Guidelines' }}
         </h2>
+
+        <!-- Quick Jump Navigation -->
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px;">
+            <a href="#oral-guidelines" style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; background: #f1f5f9; color: #0f172a; font-size: 0.85rem; font-weight: 600; text-decoration: none; border: 1px solid #e2e8f0;">
+                <i class="fa-solid fa-file-word" style="color: #00A896;"></i> {{ $oralSettings['oral_submission_heading'] ?? 'Submission Guidelines' }}
+            </a>
+            <a href="#oral-formatting" style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; background: #f1f5f9; color: #0f172a; font-size: 0.85rem; font-weight: 600; text-decoration: none; border: 1px solid #e2e8f0;">
+                <i class="fa-solid fa-sliders" style="color: #00A896;"></i> {{ $oralSettings['oral_fmt_heading'] ?? 'Document Formatting Specifications' }}
+            </a>
+            <a href="#oral-specs" style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; background: #f1f5f9; color: #0f172a; font-size: 0.85rem; font-weight: 600; text-decoration: none; border: 1px solid #e2e8f0;">
+                <i class="fa-solid fa-microphone" style="color: #00A896;"></i> {{ $oralSettings['oral_guide_heading'] ?? 'Oral Presentation Guidelines' }}
+            </a>
+            <a href="#oral-conduct" style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; background: #f1f5f9; color: #0f172a; font-size: 0.85rem; font-weight: 600; text-decoration: none; border: 1px solid #e2e8f0;">
+                <i class="fa-solid fa-comments" style="color: #00A896;"></i> Delivery &amp; Conduct
+            </a>
+        </div>
 
         <!-- Abstract Submission Announcement -->
         <div class="announcement-box">
             <h3 style="font-size: 1.25rem; font-weight: 700; color: #0f172a; margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
-                <i class="fa-solid fa-bullhorn" style="color: #10b981;"></i> Abstract Submission Call
+                <i class="fa-solid fa-bullhorn" style="color: #10b981;"></i> {{ $oralSettings['oral_announcement_title'] ?? 'Abstract Submission Call' }}
             </h3>
             <p style="margin: 0;">
                 {{ $oralSettings['oral_announcement'] ?? 'We are delighted to announce the "International Conference on..." and invite abstract submissions from scientists, academicians, industry professionals, research scholars, and students working in the broader theme of One Health. This global gathering strives to provide a platform for dissemination of innovative research, and exchange of ideas and scientific discussions. Participants are encouraged to share their work through oral or poster presentations.' }}
@@ -150,8 +166,8 @@
         </div>
 
         <!-- Submission Guidelines -->
-        <div class="section-title">
-            <i class="fa-solid fa-file-word" style="color: #00A896;"></i> Submission Guidelines
+        <div id="oral-guidelines" class="section-title">
+            <i class="fa-solid fa-file-word" style="color: #00A896;"></i> {{ $oralSettings['oral_submission_heading'] ?? 'Submission Guidelines' }}
         </div>
 
         @php
@@ -161,7 +177,19 @@
         <ul class="guideline-list">
             @if(!empty($oralItems) && is_array($oralItems))
                 @foreach($oralItems as $item)
-                    <li><i class="fa-solid fa-circle-check"></i> {!! $item !!}</li>
+                    @php
+                        $formattedItem = preg_replace(
+                            '/\b(Track\s*1\s*\(Medical\s+Practitioners\))/i',
+                            '<span style="display:inline-flex;align-items:center;gap:5px;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:1px 10px;font-size:0.86rem;font-weight:700;margin:0 2px;">$1</span>',
+                            $item
+                        );
+                        $formattedItem = preg_replace(
+                            '/\b(Track\s*6\s*\(Industry\))/i',
+                            '<span style="display:inline-flex;align-items:center;gap:5px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:999px;padding:1px 10px;font-size:0.86rem;font-weight:700;margin:0 2px;">$1</span>',
+                            $formattedItem
+                        );
+                    @endphp
+                    <li><i class="fa-solid fa-circle-check"></i> {!! $formattedItem !!}</li>
                 @endforeach
             @else
                 <li><i class="fa-solid fa-circle-check"></i> Submit the abstract in MS-Word format. The abstract should be <strong>250–300 words</strong> in length.</li>
@@ -175,7 +203,7 @@
         </ul>
 
         <!-- Formatting Card -->
-        <div class="formatting-card">
+        <div id="oral-formatting" class="formatting-card">
             <h4 style="margin: 0 0 10px; font-weight: 700; color: #0f172a; font-size: 1.05rem;">
                 <i class="fa-solid fa-sliders" style="color: #00A896; margin-right: 6px;"></i> {{ $oralSettings['oral_fmt_heading'] ?? 'Document Formatting Specifications' }}
             </h4>
@@ -200,7 +228,7 @@
         </div>
 
         <!-- Oral Presentation Guidelines -->
-        <div class="section-title">
+        <div id="oral-specs" class="section-title">
             <i class="fa-solid fa-microphone" style="color: #00A896;"></i> {{ $oralSettings['oral_guide_heading'] ?? 'Oral Presentation Guidelines' }}
         </div>
 
@@ -241,7 +269,7 @@
         @endphp
 
         <!-- Delivery & Conduct Rules -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px; margin-top: 25px;">
+        <div id="oral-conduct" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px; margin-top: 25px;">
             <div style="background: #f8fafc; padding: 25px; border-radius: 12px; border: 1px solid #e2e8f0;">
                 <h4 style="color: #0f172a; font-weight: 700; margin-bottom: 12px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
                     <i class="fa-solid fa-comments" style="color: #00A896;"></i> {{ $oralSettings['oral_delivery_title'] ?? 'Presentation Delivery' }}

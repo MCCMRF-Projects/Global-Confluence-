@@ -132,8 +132,8 @@
 
             <!-- Registration Plans (Dark Section) -->
             <div style="background-color: #0b1528; padding: 45px 30px; border-radius: 20px; margin-bottom: 45px; color: #ffffff; text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.2);">
-                <h2 style="font-size: 2.4rem; font-weight: 800; color: #ffffff; margin-bottom: 8px;">Registration Plans</h2>
-                <p style="color: #94a3b8; font-size: 1.05rem; margin-bottom: 35px; line-height: 1.6;">Choose the appropriate registration tier to access the conference.<br>Super early-bird rates are currently active.</p>
+                <h2 style="font-size: 2.4rem; font-weight: 800; color: #ffffff; margin-bottom: 8px;">{{ $settings['reg_section_title'] ?? 'Registration Plans' }}</h2>
+                <p style="color: #94a3b8; font-size: 1.05rem; margin-bottom: 35px; line-height: 1.6;">{!! nl2br(e($settings['reg_section_sub'] ?? "Choose the appropriate registration tier to access the conference.\nSuper early-bird rates are currently active.")) !!}</p>
 
                 <!-- Inner White Card: Registration Process -->
                 <div class="reg-instructions" style="background: #ffffff; color: #1e3250; padding: 35px 40px; border-radius: 16px; margin-bottom: 40px; text-align: left; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
@@ -143,7 +143,8 @@
                     <h4 style="text-align: center; color: #1e3250; font-size: 1.15rem; font-weight: 700; margin-bottom: 20px;">{{ $settings['reg_proc_heading'] ?? 'Steps for Conference Registration' }}</h4>
                     
                     <ul style="list-style-type: none; padding: 0; margin: 0;">
-                        @for($i = 1; $i <= 5; $i++)
+                        @php $regStepCount = max(5, (int)($settings['reg_step_count'] ?? 5)); @endphp
+                        @for($i = 1; $i <= $regStepCount; $i++)
                             @if(!empty($settings['reg_step_' . $i]))
                             <li style="margin-bottom: 15px; font-size: 1.05rem; font-style: italic; display: flex; align-items: flex-start; line-height: 1.5; color: #1e3250;">
                                 <span style="font-weight: bold; font-style: normal; margin-right: 8px;">*</span> 
@@ -158,17 +159,27 @@
                 </div>
 
                 <!-- Dynamic Pricing Tiers Grid -->
+                @php
+                    $defaultTierNote = $settings['reg_tier_included_note'] ?? 'Registration includes conference kit, certificate, lunch and refreshment.';
+                    if (isset($settings['reg_tier_features_json'])) {
+                        $tierFeatureItems = json_decode($settings['reg_tier_features_json'], true) ?: [];
+                    } else {
+                        $tierFeatureItems = $defaultTierNote !== '' ? [$defaultTierNote] : [];
+                    }
+                @endphp
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; text-align: center;">
                     @foreach($registrationFees as $index => $fee)
                         @php
-                            $isPopular = ($index == 2 || str_contains(strtolower($fee->category_name), 'faculty'));
+                            $isPopular = (bool) $fee->is_highlighted;
                             $offlinePrice = $fee->price_inr ?? '1,000';
-                            $onlinePrice = $fee->price_online ?? '1,500';
+                            $onlinePrice = !empty($fee->price_online) ? $fee->price_online : '1,500';
+                            $tierFeatures = json_decode($fee->features, true) ?? [];
+                            $cardNotes = !empty($tierFeatureItems) ? $tierFeatureItems : (!empty($tierFeatures[0]) ? [$tierFeatures[0]] : []);
                         @endphp
                         <div style="background: #152238; border: {{ $isPopular ? '2px solid #00A896' : '1px solid #233554' }}; border-radius: 16px; padding: 30px 18px 25px; position: relative; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
                             @if($isPopular)
                                 <div style="position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: #00A896; color: #ffffff; font-size: 0.72rem; font-weight: 800; padding: 3px 14px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.8px; white-space: nowrap;">
-                                    MOST POPULAR
+                                    {{ $settings['reg_popular_badge'] ?? 'MOST POPULAR' }}
                                 </div>
                             @endif
 
@@ -190,10 +201,16 @@
                                 </div>
                             </div>
 
-                            <div style="font-size: 0.85rem; color: #94a3b8; display: flex; align-items: flex-start; gap: 8px; text-align: left; line-height: 1.45; border-top: 1px solid #233554; padding-top: 15px;">
-                                <i class="fa-solid fa-circle-check" style="color: #00A896; margin-top: 2px; flex-shrink: 0; font-size: 0.9rem;"></i>
-                                <span>Registration includes conference kit, certificate, lunch and refreshment.</span>
+                            @if(count($cardNotes) > 0)
+                            <div style="font-size: 0.85rem; color: #94a3b8; display: flex; flex-direction: column; gap: 6px; text-align: left; line-height: 1.45; border-top: 1px solid #233554; padding-top: 15px;">
+                                @foreach($cardNotes as $cNote)
+                                    <div style="display: flex; align-items: flex-start; gap: 8px;">
+                                        <i class="fa-solid fa-circle-check" style="color: #00A896; margin-top: 2px; flex-shrink: 0; font-size: 0.9rem;"></i>
+                                        <span>{{ $cNote }}</span>
+                                    </div>
+                                @endforeach
                             </div>
+                            @endif
                         </div>
                     @endforeach
                 </div>
@@ -234,23 +251,28 @@
                         </div>
                     @endforeach
                     
+                    @php
+                        $regTypeOptions = isset($settings['reg_type_options_json'])
+                            ? (json_decode($settings['reg_type_options_json'], true) ?: [])
+                            : [
+                                ['label' => $settings['reg_type_opt1_label'] ?? 'Participation', 'value' => 'Participation', 'flow' => 'none'],
+                                ['label' => $settings['reg_type_opt2_label'] ?? 'Presentation', 'value' => 'Presentation', 'flow' => 'presentation'],
+                                ['label' => $settings['reg_type_opt3_label'] ?? 'Distinguished Prizes', 'value' => 'Distinguished Prizes', 'flow' => 'prizes'],
+                            ];
+                    @endphp
+                    @if(count($regTypeOptions) > 0)
                     <div class="form-group" style="grid-column: 1 / -1; margin-top: 20px; background: #fff; padding: 25px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.02);">
-                        <label style="font-weight: 700; color: var(--navy-dark); margin-bottom: 15px; display: block; font-size: 1.15rem;">Registration Type <span style="color: #ef4444;">*</span></label>
+                        <label style="font-weight: 700; color: var(--navy-dark); margin-bottom: 15px; display: block; font-size: 1.15rem;">{{ $settings['reg_type_label'] ?? 'Registration Type' }} <span style="color: #ef4444;">*</span></label>
                         <div style="display: flex; gap: 20px; flex-wrap: wrap;">
-                            <label class="reg-type-option" style="display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 15px 25px; border: 2px solid #e2e8f0; border-radius: 10px; background: #fff; transition: all 0.3s; flex: 1; min-width: 200px;">
-                                <input type="radio" name="fields[registration_type]" value="Participation" required style="accent-color: var(--teal-accent); width: 20px; height: 20px;" onchange="toggleAbstractUpload(this.value)">
-                                <span style="font-weight: 700; color: var(--navy-dark); font-size: 1.1rem;">Participation</span>
-                            </label>
-                            <label class="reg-type-option" style="display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 15px 25px; border: 2px solid #e2e8f0; border-radius: 10px; background: #fff; transition: all 0.3s; flex: 1; min-width: 200px;">
-                                <input type="radio" name="fields[registration_type]" value="Presentation" required style="accent-color: var(--teal-accent); width: 20px; height: 20px;" onchange="toggleAbstractUpload(this.value)">
-                                <span style="font-weight: 700; color: var(--navy-dark); font-size: 1.1rem;">Presentation</span>
-                            </label>
-                            <label class="reg-type-option" style="display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 15px 25px; border: 2px solid #e2e8f0; border-radius: 10px; background: #fff; transition: all 0.3s; flex: 1; min-width: 200px;">
-                                <input type="radio" name="fields[registration_type]" value="Distinguished Prizes" required style="accent-color: var(--teal-accent); width: 20px; height: 20px;" onchange="toggleAbstractUpload(this.value)">
-                                <span style="font-weight: 700; color: var(--navy-dark); font-size: 1.1rem;">Distinguished Prizes</span>
-                            </label>
+                            @foreach($regTypeOptions as $rtOpt)
+                                <label class="reg-type-option" style="display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 15px 25px; border: 2px solid #e2e8f0; border-radius: 10px; background: #fff; transition: all 0.3s; flex: 1; min-width: 200px;">
+                                    <input type="radio" name="fields[registration_type]" value="{{ $rtOpt['value'] ?? $rtOpt['label'] }}" data-flow="{{ $rtOpt['flow'] ?? 'none' }}" required style="accent-color: var(--teal-accent); width: 20px; height: 20px;" onchange="toggleAbstractUpload(this.value, '{{ $rtOpt['flow'] ?? 'none' }}')">
+                                    <span style="font-weight: 700; color: var(--navy-dark); font-size: 1.1rem;">{{ $rtOpt['label'] }}</span>
+                                </label>
+                            @endforeach
                         </div>
                     </div>
+                    @endif
 
                     <!-- Presentation Selection Flow (Appears only when 'Presentation' is selected) -->
                     <div id="presentation-details-section" style="grid-column: 1 / -1; display: none; background: #f8fafc; border: 1.5px solid #d1e5f0; border-radius: 14px; padding: 25px; margin-top: 5px;">
@@ -258,7 +280,7 @@
                         <!-- Step 1: Event Type Selection -->
                         <div style="margin-bottom: 22px;">
                             <label style="font-weight: 700; color: var(--navy-dark); margin-bottom: 12px; display: block; font-size: 1.05rem;">
-                                Select Presentation Type <span style="color: #ef4444;">*</span>
+                                {{ $settings['reg_pres_type_label'] ?? 'Select Presentation Type' }} <span style="color: #ef4444;">*</span>
                             </label>
                             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
                                 <label class="pres-event-option" style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; border: 2px solid #e2e8f0; border-radius: 8px; background: #ffffff; cursor: pointer; transition: all 0.2s;">
@@ -275,7 +297,7 @@
                         <!-- Step 2: Track Selection -->
                         <div style="margin-bottom: 22px;">
                             <label style="font-weight: 700; color: var(--navy-dark); margin-bottom: 8px; display: block; font-size: 1.05rem;">
-                                Select Conference Track <span style="color: #ef4444;">*</span>
+                                {{ $settings['reg_pres_track_label'] ?? 'Select Conference Track' }} <span style="color: #ef4444;">*</span>
                             </label>
                             @php
                                 $tracksList = \App\Models\Track::orderBy('sort_order')->get();
@@ -300,12 +322,12 @@
                         <!-- Step 3: Abstract Document Upload -->
                         <div class="form-group file-upload-group" id="abstract-upload-section" style="margin-bottom: 0;">
                             <label style="font-weight: 700; color: var(--navy-dark); margin-bottom: 8px; display: block; font-size: 1.05rem;">
-                                Abstract Document <span style="color: #ef4444;">*</span>
+                                {{ $settings['reg_abstract_label'] ?? 'Abstract Document' }} <span style="color: #ef4444;">*</span>
                             </label>
                             <label for="abstract_file" class="file-upload-label" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 35px 20px; border: 2px dashed var(--teal-accent); border-radius: 12px; background: #ffffff; cursor: pointer; transition: all 0.3s ease; text-align: center;">
                                 <i class="fa-solid fa-cloud-arrow-up" style="font-size: 3rem; color: var(--teal-accent); margin-bottom: 12px;"></i>
-                                <span style="font-weight: 700; font-size: 1.15rem; color: var(--navy-dark); margin-bottom: 6px;">Select & Upload Abstract Document</span>
-                                <span style="font-size: 0.9rem; color: #64748b;">Supported formats: DOC, DOCX, PDF (Max size: 5MB)</span>
+                                <span style="font-weight: 700; font-size: 1.15rem; color: var(--navy-dark); margin-bottom: 6px;">{{ $settings['reg_abstract_btn_label'] ?? 'Select & Upload Abstract Document' }}</span>
+                                <span style="font-size: 0.9rem; color: #64748b;">{{ $settings['reg_abstract_hint'] ?? 'Supported formats: DOC, DOCX, PDF (Max size: 5MB)' }}</span>
                                 <span id="file-chosen" style="margin-top: 15px; font-weight: 700; color: var(--green-accent); font-size: 1.05rem; display: none; background: rgba(0, 168, 150, 0.1); padding: 8px 16px; border-radius: 8px;"></span>
                             </label>
                             <input type="file" name="abstract_file" id="abstract_file" accept=".doc,.docx,.pdf" style="display: none;">
@@ -317,7 +339,7 @@
                     <div id="distinguished-prizes-section" style="grid-column: 1 / -1; display: none; background: #f8fafc; border: 1.5px solid #d1e5f0; border-radius: 14px; padding: 25px; margin-top: 5px;">
                         <div style="margin-bottom: 18px;">
                             <label for="distinguished_prize_select" style="font-weight: 700; color: var(--navy-dark); margin-bottom: 8px; display: block; font-size: 1.05rem;">
-                                Select Distinguished Prize <span style="color: #ef4444;">*</span>
+                                {{ $settings['reg_prize_select_label'] ?? 'Select Distinguished Prize' }} <span style="color: #ef4444;">*</span>
                             </label>
                             <select name="fields[distinguished_prize]" id="distinguished_prize_select" class="form-control" style="width: 100%; padding: 12px 15px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; background: #ffffff;" onchange="togglePrizeUpload(this.value)">
                                 <option value="">-- Choose Prize --</option>
@@ -368,19 +390,48 @@
                         </div>
                     </div>
 
-                    <!-- Proof of Eligibility Upload -->
-                    <div class="form-group file-upload-group" style="grid-column: 1 / -1; margin-top: 15px;">
-                        <label style="font-weight: 700; color: var(--navy-dark); margin-bottom: 8px; display: block; font-size: 1.05rem;">
-                            Proof of Eligibility <span style="font-weight: normal; color: #64748b; font-size: 0.9rem;">(Upload your Institutional ID Card)</span> <span style="color: #ef4444;">*</span>
-                        </label>
-                        <label for="id_card_file" class="file-upload-label" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px 20px; border: 2px dashed #cbd5e1; border-radius: 12px; background: #ffffff; cursor: pointer; transition: all 0.3s ease; text-align: center;" onmouseover="this.style.borderColor='var(--teal-accent)'" onmouseout="this.style.borderColor='#cbd5e1'">
-                            <i class="fa-solid fa-id-card" style="font-size: 2.5rem; color: var(--teal-accent); margin-bottom: 10px;"></i>
-                            <span style="font-weight: 700; font-size: 1.1rem; color: var(--navy-dark); margin-bottom: 4px;">Click to Upload ID Card</span>
-                            <span style="font-size: 0.88rem; color: #64748b;">Supported formats: JPG, PNG, PDF (Max size: 5MB)</span>
-                            <span id="id-file-chosen" style="margin-top: 12px; font-weight: 700; color: var(--teal-accent); font-size: 0.95rem; display: none; background: rgba(0, 168, 150, 0.1); padding: 6px 14px; border-radius: 6px;"></span>
-                        </label>
-                        <input type="file" name="id_card_file" id="id_card_file" accept=".jpg,.jpeg,.png,.pdf" required style="display: none;" onchange="document.getElementById('id-file-chosen').innerText = this.files[0] ? this.files[0].name : ''; document.getElementById('id-file-chosen').style.display = this.files[0] ? 'inline-block' : 'none';">
-                    </div>
+                    <!-- Dynamic Proof / Document Upload Boxes -->
+                    @php
+                        $regUploadBoxes = isset($settings['reg_upload_boxes_json'])
+                            ? (json_decode($settings['reg_upload_boxes_json'], true) ?: [])
+                            : [[
+                                'key' => 'id_card_file',
+                                'title' => $settings['reg_eligibility_label'] ?? 'Proof of Eligibility',
+                                'sub' => $settings['reg_eligibility_sub'] ?? 'Upload your Institutional ID Card',
+                                'prompt' => $settings['reg_eligibility_btn_text'] ?? 'Click to Upload ID Card',
+                                'hint' => $settings['reg_eligibility_hint'] ?? 'Supported formats: JPG, PNG, PDF (Max size: 5MB)',
+                                'required' => true,
+                            ]];
+                    @endphp
+                    @foreach($regUploadBoxes as $uIdx => $uBox)
+                        @php
+                            $isPrimaryId = ($uBox['key'] ?? '') === 'id_card_file';
+                            $inputId = $isPrimaryId ? 'id_card_file' : ('custom_upload_file_' . $uIdx);
+                            $chosenId = $isPrimaryId ? 'id-file-chosen' : ('custom-upload-chosen-' . $uIdx);
+                            $inputName = $isPrimaryId ? 'id_card_file' : ('custom_uploads[' . $uIdx . ']');
+                        @endphp
+                        <div class="form-group file-upload-group" style="grid-column: 1 / -1; margin-top: 15px;">
+                            <label style="font-weight: 700; color: var(--navy-dark); margin-bottom: 8px; display: block; font-size: 1.05rem;">
+                                {{ $uBox['title'] }}
+                                @if(!empty($uBox['sub']))
+                                    <span style="font-weight: normal; color: #64748b; font-size: 0.9rem;">({{ $uBox['sub'] }})</span>
+                                @endif
+                                @if(!empty($uBox['required']))
+                                    <span style="color: #ef4444;">*</span>
+                                @endif
+                            </label>
+                            <label for="{{ $inputId }}" class="file-upload-label" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px 20px; border: 2px dashed #cbd5e1; border-radius: 12px; background: #ffffff; cursor: pointer; transition: all 0.3s ease; text-align: center;" onmouseover="this.style.borderColor='var(--teal-accent)'" onmouseout="this.style.borderColor='#cbd5e1'">
+                                <i class="fa-solid fa-id-card" style="font-size: 2.5rem; color: var(--teal-accent); margin-bottom: 10px;"></i>
+                                <span style="font-weight: 700; font-size: 1.1rem; color: var(--navy-dark); margin-bottom: 4px;">{{ $uBox['prompt'] ?? 'Click to Upload Document' }}</span>
+                                <span style="font-size: 0.88rem; color: #64748b;">{{ $uBox['hint'] ?? 'Supported formats: JPG, PNG, PDF (Max size: 5MB)' }}</span>
+                                <span id="{{ $chosenId }}" style="margin-top: 12px; font-weight: 700; color: var(--teal-accent); font-size: 0.95rem; display: none; background: rgba(0, 168, 150, 0.1); padding: 6px 14px; border-radius: 6px;"></span>
+                            </label>
+                            @if(!$isPrimaryId)
+                                <input type="hidden" name="custom_upload_labels[{{ $uIdx }}]" value="{{ $uBox['title'] }}">
+                            @endif
+                            <input type="file" name="{{ $inputName }}" id="{{ $inputId }}" accept=".jpg,.jpeg,.png,.pdf,.doc,.docx" {{ !empty($uBox['required']) ? 'required' : '' }} style="display: none;" onchange="var el = document.getElementById('{{ $chosenId }}'); el.innerText = this.files[0] ? this.files[0].name : ''; el.style.display = this.files[0] ? 'inline-block' : 'none';">
+                        </div>
+                    @endforeach
                 </div>
 
 
@@ -482,20 +533,20 @@
                     <div style="display: grid; grid-template-columns: 1fr; gap: 20px;">
                         <div class="form-group" style="margin-bottom: 0;">
                             <label style="font-weight: 700; color: var(--navy-dark); margin-bottom: 8px; display: block; font-size: 1rem;">
-                                Transaction ID / Reference Number <span style="color: #ef4444;">*</span>
+                                {{ $settings['reg_txn_label'] ?? 'Transaction ID / Reference Number' }} <span style="color: #ef4444;">*</span>
                             </label>
-                            <input type="text" name="fields[transaction_id]" id="transaction_id" required class="form-control" placeholder="Enter UPI / Bank Reference / UTR Number" style="border: 1.5px solid #cbd5e1; padding: 14px 16px; border-radius: 8px; width: 100%; font-size: 0.95rem;">
+                            <input type="text" name="fields[transaction_id]" id="transaction_id" required class="form-control" placeholder="{{ $settings['reg_txn_placeholder'] ?? 'Enter UPI / Bank Reference / UTR Number' }}" style="border: 1.5px solid #cbd5e1; padding: 14px 16px; border-radius: 8px; width: 100%; font-size: 0.95rem;">
                         </div>
 
                         <!-- Payment Receipt File Upload -->
                         <div class="form-group file-upload-group" style="margin-bottom: 0;">
                             <label style="font-weight: 700; color: var(--navy-dark); margin-bottom: 8px; display: block; font-size: 1rem;">
-                                Payment Receipt / Screenshot <span style="font-weight: normal; color: #64748b; font-size: 0.88rem;">(Proof of completed transaction)</span> <span style="color: #ef4444;">*</span>
+                                {{ $settings['reg_receipt_label'] ?? 'Payment Receipt / Screenshot' }} <span style="font-weight: normal; color: #64748b; font-size: 0.88rem;">({{ $settings['reg_receipt_sub'] ?? 'Proof of completed transaction' }})</span> <span style="color: #ef4444;">*</span>
                             </label>
                             <label for="payment_receipt_file" class="file-upload-label" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px 20px; border: 2px dashed var(--teal-accent); border-radius: 12px; background: #f0fdfa; cursor: pointer; transition: all 0.3s ease; text-align: center;" onmouseover="this.style.background='#e6f9f6'" onmouseout="this.style.background='#f0fdfa'">
                                 <i class="fa-solid fa-receipt" style="font-size: 2.5rem; color: var(--teal-accent); margin-bottom: 10px;"></i>
-                                <span style="font-weight: 700; font-size: 1.1rem; color: var(--navy-dark); margin-bottom: 4px;">Click to Upload Payment Receipt</span>
-                                <span style="font-size: 0.88rem; color: #64748b;">Supported formats: JPG, PNG, PDF (Max size: 5MB)</span>
+                                <span style="font-weight: 700; font-size: 1.1rem; color: var(--navy-dark); margin-bottom: 4px;">{{ $settings['reg_receipt_btn_text'] ?? 'Click to Upload Payment Receipt' }}</span>
+                                <span style="font-size: 0.88rem; color: #64748b;">{{ $settings['reg_receipt_hint'] ?? 'Supported formats: JPG, PNG, PDF (Max size: 5MB)' }}</span>
                                 <span id="receipt-file-chosen" style="margin-top: 12px; font-weight: 700; color: var(--teal-accent); font-size: 0.95rem; display: none; background: rgba(0, 168, 150, 0.15); padding: 6px 14px; border-radius: 6px;"></span>
                             </label>
                             <input type="file" name="payment_receipt_file" id="payment_receipt_file" accept=".jpg,.jpeg,.png,.pdf" required style="display: none;" onchange="document.getElementById('receipt-file-chosen').innerText = this.files[0] ? this.files[0].name : ''; document.getElementById('receipt-file-chosen').style.display = this.files[0] ? 'inline-block' : 'none';">
@@ -549,7 +600,7 @@
             const paymentSection = document.getElementById('payment-section');
             const orderSummarySection = document.getElementById('order-summary-section');
             const submitButtonText = document.getElementById('submit-button-text');
-            const defaultButtonText = "Submit Registration";
+            const defaultButtonText = @json($settings['reg_submit_btn_text'] ?? 'Submit Registration');
 
             function updateModePrices() {
                 if (paymentSection) paymentSection.style.display = 'block';
@@ -699,11 +750,12 @@
             };
 
             // Abstract & Presentation Flow Logic
-            window.toggleAbstractUpload = function(val) {
+            window.toggleAbstractUpload = function(val, flowOverride) {
                 const presentationSection = document.getElementById('presentation-details-section');
                 const fileInput = document.getElementById('abstract_file');
                 const trackSelect = document.getElementById('presentation_track');
                 const options = document.querySelectorAll('.reg-type-option');
+                const activeFlow = flowOverride || (val === 'Presentation' ? 'presentation' : (val === 'Distinguished Prizes' ? 'prizes' : 'none'));
                 
                 // Style the Registration Type options
                 options.forEach(opt => {
@@ -717,7 +769,7 @@
                     }
                 });
 
-                if(val === 'Presentation') {
+                if(activeFlow === 'presentation') {
                     presentationSection.style.display = 'block';
                     if (trackSelect) trackSelect.setAttribute('required', 'required');
                 } else {
@@ -740,7 +792,7 @@
                 const prizesSection = document.getElementById('distinguished-prizes-section');
                 const prizeSelect = document.getElementById('distinguished_prize_select');
                 if (prizesSection) {
-                    if (val === 'Distinguished Prizes') {
+                    if (activeFlow === 'prizes') {
                         prizesSection.style.display = 'block';
                     } else {
                         prizesSection.style.display = 'none';

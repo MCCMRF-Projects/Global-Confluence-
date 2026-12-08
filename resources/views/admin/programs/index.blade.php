@@ -391,11 +391,16 @@
 
                         <div style="margin-bottom: 18px;">
                             <label class="form-label">Focus Areas / Bullet Points (with Checkmarks)</label>
-                            <p style="font-size: 0.82rem; color: #64748b; margin: -4px 0 10px 0;">Add focus topics for this track.</p>
-                            <div id="bullet-points-container">
-                                <input type="text" name="bullet_points[]" class="form-input" style="margin-bottom: 8px;" placeholder="Bullet point text...">
+                            <p style="font-size: 0.82rem; color: #64748b; margin: -4px 0 10px 0;">Add, edit, or remove individual focus topics for this track.</p>
+                            <div id="bullet-points-container" style="display: flex; flex-direction: column; gap: 8px;">
+                                <div class="bullet-row" style="display: flex; gap: 8px; align-items: center;">
+                                    <input type="text" name="bullet_points[]" class="form-input" style="flex: 1;" placeholder="Bullet point text...">
+                                    <button type="button" onclick="this.closest('.bullet-row').remove()" style="background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; width: 38px; height: 38px; border-radius: 8px; cursor: pointer; flex-shrink: 0;" title="Remove bullet">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </div>
                             </div>
-                            <button type="button" class="btn" style="background: #e2e8f0; color: #334155; padding: 7px 14px; font-size: 0.85rem; margin-top: 5px; width: 100%; border: none; font-weight: 600;" onclick="addBulletPoint()">
+                            <button type="button" class="btn" style="background: #e6fffa; color: #0d9488; padding: 8px 14px; font-size: 0.85rem; margin-top: 10px; width: 100%; border: 1.5px solid #99f6e4; border-radius: 8px; font-weight: 700; cursor: pointer;" onclick="addBulletPoint()">
                                 <i class="fa-solid fa-plus"></i> Add Another Bullet Point
                             </button>
                         </div>
@@ -433,14 +438,28 @@
 
     function addBulletPoint(value = '') {
         const container = document.getElementById('bullet-points-container');
+        const row = document.createElement('div');
+        row.className = 'bullet-row';
+        row.style.cssText = 'display: flex; gap: 8px; align-items: center;';
+
         const input = document.createElement('input');
         input.type = 'text';
         input.name = 'bullet_points[]';
         input.value = value;
         input.className = 'form-input';
-        input.style.marginBottom = '8px';
+        input.style.flex = '1';
         input.placeholder = 'Focus area / bullet point text...';
-        container.appendChild(input);
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.title = 'Remove bullet';
+        removeBtn.style.cssText = 'background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; width: 38px; height: 38px; border-radius: 8px; cursor: pointer; flex-shrink: 0;';
+        removeBtn.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
+        removeBtn.onclick = function() { row.remove(); };
+
+        row.appendChild(input);
+        row.appendChild(removeBtn);
+        container.appendChild(row);
     }
 
     function editTrack(track) {

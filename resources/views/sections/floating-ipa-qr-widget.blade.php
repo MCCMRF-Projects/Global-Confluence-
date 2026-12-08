@@ -3,29 +3,48 @@
                           request()->is('page/stall-booking*') ||
                           request()->is('*stall-booking*') ||
                           (isset($slug) && in_array($slug, ['stall-booking-and-merchandise', 'stall-booking', 'stall-booking-merchandise']));
+
+    $qrCards = isset($settings['floating_ipa_qr_cards_json'])
+        ? (json_decode($settings['floating_ipa_qr_cards_json'], true) ?: [])
+        : [[
+            'title' => $settings['floating_ipa_qr_title'] ?? 'Scan Here for Innovation Pitch & Hackathon',
+            'image' => $settings['floating_ipa_qr_image'] ?? 'images/ipa-hack-qr.png',
+            'btn_label' => $settings['floating_ipa_qr_btn_label'] ?? 'Apply Online',
+            'btn_url' => $settings['floating_ipa_qr_btn_url'] ?? '/events/hackathon',
+        ]];
 @endphp
 
-@if(!$isStallBookingPage && ($settings['floating_ipa_qr_show'] ?? '1') == '1')
+@if(!$isStallBookingPage && ($settings['floating_ipa_qr_show'] ?? '1') == '1' && count($qrCards) > 0)
 <!-- Floating IPA-Hack QR Scanner Widget -->
-<div id="floatingIpaQrWidget" class="floating-ipa-qr-widget" role="dialog" aria-label="Hackathon QR Scanner">
+<div id="floatingIpaQrWidget" class="floating-ipa-qr-widget" role="dialog" aria-label="Hackathon QR Scanner" style="max-height: 82vh; overflow-y: auto;">
     <button type="button" class="floating-ipa-qr-close" aria-label="Minimize QR Scanner" onclick="toggleFloatingIpaQr(false)">
         <i class="fa-solid fa-xmark"></i>
     </button>
 
-    <div class="floating-ipa-qr-img-box">
-        <img src="{{ asset($settings['floating_ipa_qr_image'] ?? 'images/ipa-hack-qr.png') }}" alt="{{ $settings['floating_ipa_qr_title'] ?? 'Scan Here for Innovation Pitch & Hackathon' }}" class="floating-ipa-qr-img">
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+        @foreach($qrCards as $qCard)
+            <div style="{{ !$loop->first ? 'border-top: 1px dashed #cbd5e1; padding-top: 14px;' : '' }}">
+                @if(!empty($qCard['image']))
+                <div class="floating-ipa-qr-img-box">
+                    <img src="{{ asset($qCard['image']) }}" alt="{{ $qCard['title'] ?? 'Scan QR Code' }}" class="floating-ipa-qr-img">
+                </div>
+                @endif
+
+                <div class="floating-ipa-qr-title">{{ $qCard['title'] ?? '' }}</div>
+
+                @if(!empty($qCard['btn_label']) || !empty($qCard['btn_url']))
+                <a href="{{ str_starts_with($qCard['btn_url'] ?? '', 'http') ? $qCard['btn_url'] : url($qCard['btn_url'] ?? '/events/hackathon') }}" class="floating-ipa-qr-btn">
+                    <span>{{ $qCard['btn_label'] ?? 'Apply Online' }}</span>
+                </a>
+                @endif
+            </div>
+        @endforeach
     </div>
-
-    <div class="floating-ipa-qr-title">{{ $settings['floating_ipa_qr_title'] ?? 'Scan Here for Innovation Pitch & Hackathon' }}</div>
-
-    <a href="{{ url($settings['floating_ipa_qr_btn_url'] ?? '/events/hackathon') }}" class="floating-ipa-qr-btn">
-        <span>{{ $settings['floating_ipa_qr_btn_label'] ?? 'Apply Online' }}</span>
-    </a>
 </div>
 
 <!-- Minimized Vertical Edge Tab (Right Side) -->
 <button type="button" id="floatingIpaQrLauncher" class="floating-ipa-qr-launcher" onclick="toggleFloatingIpaQr(true)" title="{{ $settings['floating_ipa_qr_tab_label'] ?? 'Innovation Pitch and Hackathon' }}">
-    <i class="fa-solid fa-qrcode"></i>
+    <i class="{{ $settings['floating_ipa_qr_icon'] ?? 'fa-solid fa-qrcode' }}"></i>
     <span>{{ $settings['floating_ipa_qr_tab_label'] ?? 'Innovation Pitch and Hackathon' }}</span>
 </button>
 
@@ -138,7 +157,7 @@
     .floating-ipa-qr-launcher {
         position: fixed;
         right: 0;
-        top: 30%;
+        top: 24%;
         transform: translateY(-50%);
         background: linear-gradient(180deg, #0a192f 0%, #028090 55%, #00A896 100%);
         color: #ffffff;

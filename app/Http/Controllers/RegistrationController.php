@@ -75,6 +75,29 @@ class RegistrationController extends Controller
             $fieldsData['id_card_original_name'] = $file->getClientOriginalName();
         }
 
+        // Handle additional dynamic custom upload boxes
+        if ($request->hasFile('custom_uploads')) {
+            $customLabels = $request->input('custom_upload_labels', []);
+            $uploadedDocs = [];
+            foreach ($request->file('custom_uploads') as $uIdx => $file) {
+                if ($file && $file->isValid()) {
+                    $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+                    $extension = $file->getClientOriginalExtension();
+                    $cleanName = preg_replace('/[^A-Za-z0-9_\-]/', '_', $originalName);
+                    $filename = time() . '_doc' . $uIdx . '_' . $cleanName . '.' . $extension;
+                    $path = $file->storeAs('id_cards', $filename, 'public');
+                    $uploadedDocs[] = [
+                        'label' => $customLabels[$uIdx] ?? ('Document #' . ($uIdx + 1)),
+                        'path' => $path,
+                        'original_name' => $file->getClientOriginalName(),
+                    ];
+                }
+            }
+            if (!empty($uploadedDocs)) {
+                $fieldsData['uploaded_docs'] = $uploadedDocs;
+            }
+        }
+
         // Handle Payment Receipt file upload
         if ($request->hasFile('payment_receipt_file')) {
             $file = $request->file('payment_receipt_file');

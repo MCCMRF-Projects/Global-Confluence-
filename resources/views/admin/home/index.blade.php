@@ -32,7 +32,7 @@
         <a href="{{ route('admin.schedule') }}" class="btn" style="text-align: center; padding: 20px; font-size: 1.05rem; background: var(--admin-white); color: var(--admin-sidebar); border: 1px solid var(--admin-border);">
             <i class="fa-solid fa-calendar-days" style="font-size: 2rem; display: block; margin-bottom: 10px; color: var(--admin-primary);"></i> Programme Schedule
         </a>
-        <a href="{{ route('admin.visit') }}" class="btn" style="text-align: center; padding: 20px; font-size: 1.05rem; background: var(--admin-white); color: var(--admin-sidebar); border: 1px solid var(--admin-border);">
+        <a href="{{ route('admin.home_venue') }}" class="btn" style="text-align: center; padding: 20px; font-size: 1.05rem; background: var(--admin-white); color: var(--admin-sidebar); border: 1px solid var(--admin-border);">
             <i class="fa-solid fa-map-location-dot" style="font-size: 2rem; display: block; margin-bottom: 10px; color: var(--admin-primary);"></i> Venue
         </a>
         <a href="{{ route('admin.floating_widgets') }}" class="btn" style="text-align: center; padding: 20px; font-size: 1.05rem; background: #f0fdf4; color: var(--admin-sidebar); border: 1.5px solid #00A896;">

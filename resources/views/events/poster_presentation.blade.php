@@ -96,9 +96,23 @@
             {{ $posterSettings['poster_section_title'] ?? 'Poster Presentation Guidelines & Details' }}
         </h2>
 
-        <p style="font-size: 1.08rem; line-height: 1.8; color: #334155; margin-top: 20px; background: #f0fdf4; padding: 22px 28px; border-radius: 12px; border-left: 4px solid #10b981;">
-            {{ $posterSettings['poster_main_content'] ?? 'Posters should be prepared in portrait orientation (A0 size, 841 × 1189 mm, unless the organisers specify otherwise) and displayed for the full poster session, with the presenter standing beside it during the assigned time to discuss the work with attendees. The poster should include the title, authors, affiliations, and a conflict-of-interest disclosure at the top, followed by a clear flow of Background, Methods, Results, Conclusions, and References, using concise text, a readable font (title 80 pt or larger, body text at least 24 pt), and clear graphs, tables, and images instead of long paragraphs. For Track 1 (Medical Practitioners). For Track 6 (Industry). Presenters should bring a printed poster, mount it before the session begins, and be ready to give a 2-3 minute summary to visitors.' }}
-        </p>
+        @php
+            $posterMainRaw = $posterSettings['poster_main_content'] ?? 'Posters should be prepared in portrait orientation (A0 size, 841 × 1189 mm, unless the organisers specify otherwise) and displayed for the full poster session, with the presenter standing beside it during the assigned time to discuss the work with attendees. The poster should include the title, authors, affiliations, and a conflict-of-interest disclosure at the top, followed by a clear flow of Background, Methods, Results, Conclusions, and References, using concise text, a readable font (title 80 pt or larger, body text at least 24 pt), and clear graphs, tables, and images instead of long paragraphs. For Track 1 (Medical Practitioners). For Track 6 (Industry). Presenters should bring a printed poster, mount it before the session begins, and be ready to give a 2-3 minute summary to visitors.';
+            $posterMainFormatted = nl2br(e($posterMainRaw));
+            $posterMainFormatted = preg_replace(
+                '/\b(For\s+Track\s*1\s*\(Medical\s+Practitioners\)\.?)/i',
+                '<span style="display:inline-flex;align-items:center;gap:5px;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 11px;font-size:0.86rem;font-weight:700;margin:2px 4px 2px 0;vertical-align:middle;"><i class="fa-solid fa-user-doctor" style="font-size:0.78rem;"></i> $1</span>',
+                $posterMainFormatted
+            );
+            $posterMainFormatted = preg_replace(
+                '/\b(For\s+Track\s*6\s*\(Industry\)\.?)/i',
+                '<span style="display:inline-flex;align-items:center;gap:5px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:999px;padding:2px 11px;font-size:0.86rem;font-weight:700;margin:2px 4px 2px 0;vertical-align:middle;"><i class="fa-solid fa-industry" style="font-size:0.78rem;"></i> $1</span>',
+                $posterMainFormatted
+            );
+        @endphp
+        <div style="font-size: 1.06rem; line-height: 1.85; color: #334155; margin-top: 20px; background: #f0fdf4; padding: 24px 28px; border-radius: 14px; border-left: 4px solid #10b981;">
+            {!! $posterMainFormatted !!}
+        </div>
 
         <!-- Quick Specs Cards -->
         <div class="spec-grid">

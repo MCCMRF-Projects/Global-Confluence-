@@ -81,12 +81,13 @@ class AdminController extends Controller
         return back()->with('success', 'Prize application deleted successfully.');
     }
 
-    // CMS: Registration Fees
+    // CMS: Registration Fees (Unified Registration CMS)
     public function fees()
     {
         $fees = RegistrationFee::orderBy('sort_order')->get();
         $addons = \App\Models\Addon::all();
-        return view('admin.fees.index', compact('fees', 'addons'));
+        $registrationFields = \App\Models\RegistrationField::where('name', '!=', 'interested_in')->orderBy('sort_order')->get();
+        return view('admin.fees.index', compact('fees', 'addons', 'registrationFields'));
     }
 
     public function storeFee(Request $request)
@@ -94,6 +95,7 @@ class AdminController extends Controller
         $data = $request->validate([
             'category_name' => 'required|string|max:255',
             'price_inr' => 'required|string|max:50',
+            'price_online' => 'nullable|string|max:50',
             'price_usd' => 'nullable|string|max:50',
             'features' => 'required|string',
             'is_active' => 'boolean',
@@ -116,6 +118,7 @@ class AdminController extends Controller
         $data = $request->validate([
             'category_name' => 'required|string|max:255',
             'price_inr' => 'required|string|max:50',
+            'price_online' => 'nullable|string|max:50',
             'price_usd' => 'nullable|string|max:50',
             'features' => 'required|string',
             'sort_order' => 'integer'
@@ -139,7 +142,8 @@ class AdminController extends Controller
     public function settings()
     {
         $settings = SiteSetting::all()->groupBy('group');
-        return view('admin.settings.index', compact('settings'));
+        $allSettings = SiteSetting::pluck('value', 'key')->toArray();
+        return view('admin.settings.index', compact('settings', 'allSettings'));
     }
 
     // CMS: Hero Section Settings
@@ -583,7 +587,7 @@ class AdminController extends Controller
         if ($request->has('pub_tag')) SiteSetting::updateOrCreate(['key' => 'pub_tag'], ['value' => $request->pub_tag, 'group' => 'guidelines']);
         if ($request->has('pub_note')) SiteSetting::updateOrCreate(['key' => 'pub_note'], ['value' => $request->pub_note, 'group' => 'guidelines']);
 
-        if ($request->has('pub_items')) {
+        if ($request->has('pub_items') || $request->has('pub_items_submitted')) {
             SiteSetting::where('group', 'guidelines')->where('key', 'like', 'pub\_item\_%')->delete();
             $items = $request->input('pub_items', []);
             $links = $request->input('pub_item_links', []);
@@ -719,6 +723,18 @@ class AdminController extends Controller
     public function updateSettings(Request $request)
     {
         $data = $request->except('_token');
+        $groupMap = [
+            'contact_email' => 'contact',
+            'contact_whatsapp_link' => 'contact',
+            'contact_whatsapp_title' => 'contact',
+            'contact_whatsapp_show' => 'contact',
+            'venue_high_title' => 'venue_highlights',
+            'venue_high_img1' => 'venue_highlights',
+            'venue_high_img2' => 'venue_highlights',
+            'venue_high_img3' => 'venue_highlights',
+            'venue_high_map' => 'venue_highlights',
+            'venue_high_live_tracking' => 'venue_highlights',
+        ];
         foreach ($data as $key => $value) {
             if ($request->hasFile($key)) {
                 $oldVal = SiteSetting::where('key', $key)->value('value');
@@ -729,9 +745,15 @@ class AdminController extends Controller
             } elseif ($value === null && SiteSetting::where('key', $key)->value('type') === 'image') {
                 continue;
             }
+            $payload = ['value' => $value];
+            if (isset($groupMap[$key])) {
+                $payload['group'] = $groupMap[$key];
+            } elseif (str_starts_with($key, 'footer_')) {
+                $payload['group'] = 'footer';
+            }
             SiteSetting::updateOrCreate(
                 ['key' => $key],
-                ['value' => $value]
+                $payload
             );
         }
         return back()->with('success', 'Settings updated successfully.');
@@ -744,37 +766,228 @@ class AdminController extends Controller
         return view('admin.pillars.index', compact('settings'));
     }
 
-    // CMS: Registration Page Settings
+    // CMS: Registration Page Settings (Unified into Registration CMS)
     public function registrationSettings()
     {
-        $settings = SiteSetting::pluck('value', 'key')->all();
-        $interestOptions = \App\Models\InterestOption::orderBy('sort_order')->get();
-        $policies = \App\Models\Policy::orderBy('sort_order')->get();
-        return view('admin.settings.registration', compact('settings', 'interestOptions', 'policies'));
+        $fees = RegistrationFee::orderBy('sort_order')->get();
+        $addons = \App\Models\Addon::all();
+        $registrationFields = \App\Models\RegistrationField::where('name', '!=', 'interested_in')->orderBy('sort_order')->get();
+        return view('admin.fees.index', compact('fees', 'addons', 'registrationFields'));
+    }
+
+    public function storeRegistrationField(Request $request)
+    {
+        $data = $request->validate([
+            'label' => 'required|string|max:120',
+            'name' => 'nullable|string|max:80',
+            'type' => 'required|string|in:text,email,tel,number,select,textarea,date',
+            'placeholder' => 'nullable|string|max:255',
+            'grid_column' => 'required|string|max:30',
+            'options_text' => 'nullable|string',
+            'sort_order' => 'integer',
+        ]);
+
+        $rawName = trim((string) ($data['name'] ?? ''));
+        $slug = \Illuminate\Support\Str::slug($rawName !== '' ? $rawName : $data['label'], '_');
+        if ($slug === '' || $slug === 'interested_in') {
+            $slug = 'custom_field_' . time();
+        }
+        $baseSlug = $slug;
+        $counter = 2;
+        while (\App\Models\RegistrationField::where('name', $slug)->exists()) {
+            $slug = $baseSlug . '_' . $counter++;
+        }
+
+        $options = null;
+        if ($data['type'] === 'select' && !empty($data['options_text'])) {
+            $options = array_values(array_filter(array_map('trim', preg_split('/[\r\n,]+/', $data['options_text'])), 'strlen'));
+        }
+
+        \App\Models\RegistrationField::create([
+            'name' => $slug,
+            'label' => $data['label'],
+            'type' => $data['type'],
+            'placeholder' => $data['placeholder'] ?? $data['label'],
+            'is_required' => $request->has('is_required'),
+            'options' => $options,
+            'grid_column' => $data['grid_column'],
+            'sort_order' => $data['sort_order'] ?? 0,
+        ]);
+
+        return back()->with('success', 'Registration form field added successfully.');
+    }
+
+    public function updateRegistrationField(Request $request, $id)
+    {
+        $field = \App\Models\RegistrationField::findOrFail($id);
+        $data = $request->validate([
+            'label' => 'required|string|max:120',
+            'type' => 'required|string|in:text,email,tel,number,select,textarea,date',
+            'placeholder' => 'nullable|string|max:255',
+            'grid_column' => 'required|string|max:30',
+            'options_text' => 'nullable|string',
+            'sort_order' => 'integer',
+        ]);
+
+        $options = null;
+        if ($data['type'] === 'select' && !empty($data['options_text'])) {
+            $options = array_values(array_filter(array_map('trim', preg_split('/[\r\n,]+/', $data['options_text'])), 'strlen'));
+        }
+
+        $field->update([
+            'label' => $data['label'],
+            'type' => $data['type'],
+            'placeholder' => $data['placeholder'] ?? $data['label'],
+            'is_required' => $request->has('is_required'),
+            'options' => $options,
+            'grid_column' => $data['grid_column'],
+            'sort_order' => $data['sort_order'] ?? 0,
+        ]);
+
+        return back()->with('success', 'Registration form field updated successfully.');
+    }
+
+    public function deleteRegistrationField($id)
+    {
+        \App\Models\RegistrationField::findOrFail($id)->delete();
+        return back()->with('success', 'Registration form field deleted.');
     }
 
     public function updateRegistrationSettings(Request $request)
     {
-        if ($request->has('reg_section_title')) SiteSetting::updateOrCreate(['key' => 'reg_section_title'], ['value' => $request->reg_section_title, 'group' => 'registration']);
-        if ($request->has('reg_section_sub')) SiteSetting::updateOrCreate(['key' => 'reg_section_sub'], ['value' => $request->reg_section_sub, 'group' => 'registration']);
-        if ($request->has('reg_proc_title')) SiteSetting::updateOrCreate(['key' => 'reg_proc_title'], ['value' => $request->reg_proc_title, 'group' => 'registration']);
-        if ($request->has('reg_proc_sub')) SiteSetting::updateOrCreate(['key' => 'reg_proc_sub'], ['value' => $request->reg_proc_sub, 'group' => 'registration']);
-        if ($request->has('reg_proc_heading')) SiteSetting::updateOrCreate(['key' => 'reg_proc_heading'], ['value' => $request->reg_proc_heading, 'group' => 'registration']);
+        $bannerFields = ['banner_registration_title'];
+        foreach ($bannerFields as $bKey) {
+            if ($request->has($bKey)) {
+                SiteSetting::updateOrCreate(['key' => $bKey], ['value' => $request->input($bKey), 'group' => 'page_banners']);
+            }
+        }
+        if ($request->boolean('remove_banner_registration_image')) {
+            $oldBanner = SiteSetting::where('key', 'banner_registration_image')->value('value');
+            if ($oldBanner) {
+                $this->deleteStoredFile($oldBanner);
+            }
+            SiteSetting::where('key', 'banner_registration_image')->delete();
+        }
+        if ($request->hasFile('banner_registration_image')) {
+            $oldBanner = SiteSetting::where('key', 'banner_registration_image')->value('value');
+            $bannerPath = $this->safeUploadImage($request->file('banner_registration_image'), 'settings');
+            SiteSetting::updateOrCreate(['key' => 'banner_registration_image'], ['value' => $bannerPath, 'group' => 'page_banners']);
+            if ($oldBanner && $oldBanner !== $bannerPath) {
+                $this->deleteStoredFile($oldBanner);
+            }
+        }
 
-        if ($request->has('reg_steps')) {
+        if ($request->hasFile('reg_qr_image')) {
+            $oldQr = SiteSetting::where('key', 'reg_qr_image')->value('value');
+            $qrPath = $this->safeUploadImage($request->file('reg_qr_image'), 'settings');
+            SiteSetting::updateOrCreate(['key' => 'reg_qr_image'], ['value' => $qrPath, 'group' => 'registration']);
+            if ($oldQr && $oldQr !== $qrPath) {
+                $this->deleteStoredFile($oldQr);
+            }
+        }
+
+        $regScalarKeys = [
+            'reg_section_title', 'reg_section_sub', 'reg_popular_badge', 'reg_tier_included_note',
+            'reg_proc_title', 'reg_proc_sub', 'reg_proc_heading', 'reg_page_notice',
+            'reg_type_label', 'reg_type_opt1_label', 'reg_type_opt2_label', 'reg_type_opt3_label',
+            'reg_pres_type_label', 'reg_pres_track_label', 'reg_abstract_label', 'reg_abstract_btn_label', 'reg_abstract_hint', 'reg_prize_select_label',
+            'reg_eligibility_label', 'reg_eligibility_sub', 'reg_eligibility_btn_text', 'reg_eligibility_hint',
+            'reg_category_title', 'reg_category_subtitle',
+            'reg_qr_heading', 'reg_qr_link_label', 'reg_qr_link_url',
+            'reg_pay_verify_title', 'reg_pay_verify_sub', 'reg_txn_label', 'reg_txn_placeholder',
+            'reg_receipt_label', 'reg_receipt_sub', 'reg_receipt_btn_text', 'reg_receipt_hint',
+            'reg_consent_text', 'reg_submit_btn_text',
+            'reg_notes_title', 'reg_notes_items',
+        ];
+        foreach ($regScalarKeys as $rKey) {
+            if ($request->has($rKey)) {
+                SiteSetting::updateOrCreate(['key' => $rKey], ['value' => $request->input($rKey), 'group' => 'registration']);
+            }
+        }
+
+        if ($request->has('reg_tier_features') || $request->has('reg_tier_features_submitted')) {
+            $featArr = array_values(array_filter(array_map('trim', $request->input('reg_tier_features', [])), 'strlen'));
+            SiteSetting::updateOrCreate(
+                ['key' => 'reg_tier_features_json'],
+                ['value' => json_encode($featArr), 'group' => 'registration']
+            );
+            SiteSetting::updateOrCreate(
+                ['key' => 'reg_tier_included_note'],
+                ['value' => $featArr[0] ?? '', 'group' => 'registration']
+            );
+        }
+
+        if ($request->has('reg_type_options_submitted')) {
+            $labels = $request->input('reg_type_opt_labels', []);
+            $flows = $request->input('reg_type_opt_flows', []);
+            $values = $request->input('reg_type_opt_values', []);
+            $typeOpts = [];
+            foreach ($labels as $idx => $lbl) {
+                $lblClean = trim((string) $lbl);
+                if ($lblClean === '') continue;
+                $flow = trim((string) ($flows[$idx] ?? 'none'));
+                $val = trim((string) ($values[$idx] ?? ''));
+                if ($val === '') {
+                    $val = $flow === 'presentation' ? 'Presentation' : ($flow === 'prizes' ? 'Distinguished Prizes' : $lblClean);
+                }
+                $typeOpts[] = [
+                    'label' => $lblClean,
+                    'value' => $val,
+                    'flow' => in_array($flow, ['none', 'presentation', 'prizes'], true) ? $flow : 'none',
+                ];
+            }
+            SiteSetting::updateOrCreate(
+                ['key' => 'reg_type_options_json'],
+                ['value' => json_encode($typeOpts), 'group' => 'registration']
+            );
+        }
+
+        if ($request->has('reg_upload_boxes_submitted')) {
+            $uTitles = $request->input('reg_upload_titles', []);
+            $uSubs = $request->input('reg_upload_subs', []);
+            $uPrompts = $request->input('reg_upload_prompts', []);
+            $uHints = $request->input('reg_upload_hints', []);
+            $uKeys = $request->input('reg_upload_keys', []);
+            $uReqs = $request->input('reg_upload_reqs', []);
+            $uploadBoxes = [];
+            foreach ($uTitles as $idx => $uTitle) {
+                $tClean = trim((string) $uTitle);
+                if ($tClean === '') continue;
+                $uploadBoxes[] = [
+                    'key' => trim((string) ($uKeys[$idx] ?? '')) ?: ('custom_upload_' . ($idx + 1)),
+                    'title' => $tClean,
+                    'sub' => trim((string) ($uSubs[$idx] ?? '')),
+                    'prompt' => trim((string) ($uPrompts[$idx] ?? 'Click to Upload File')),
+                    'hint' => trim((string) ($uHints[$idx] ?? 'Supported formats: JPG, PNG, PDF (Max size: 5MB)')),
+                    'required' => ((string) ($uReqs[$idx] ?? '0')) === '1',
+                ];
+            }
+            SiteSetting::updateOrCreate(
+                ['key' => 'reg_upload_boxes_json'],
+                ['value' => json_encode($uploadBoxes), 'group' => 'registration']
+            );
+        }
+
+        if ($request->has('reg_notes_list') || $request->has('reg_notes_submitted')) {
+            $notesArr = array_values(array_filter(array_map('trim', $request->input('reg_notes_list', [])), 'strlen'));
+            SiteSetting::updateOrCreate(
+                ['key' => 'reg_notes_items'],
+                ['value' => implode("\n", $notesArr), 'group' => 'registration']
+            );
+        }
+
+        if ($request->has('reg_steps') || $request->has('reg_steps_submitted')) {
             SiteSetting::where('group', 'registration')->where('key', 'like', 'reg\_step\_%')->delete();
-            $steps = $request->input('reg_steps', []);
+            $steps = array_values(array_filter(array_map('trim', $request->input('reg_steps', [])), 'strlen'));
             $count = 0;
             foreach ($steps as $step) {
-                if (!empty($step)) {
-                    $count++;
-                    SiteSetting::updateOrCreate(['key' => "reg_step_{$count}"], ['value' => $step, 'group' => 'registration']);
-                }
+                $count++;
+                SiteSetting::updateOrCreate(['key' => "reg_step_{$count}"], ['value' => $step, 'group' => 'registration']);
             }
             SiteSetting::updateOrCreate(['key' => 'reg_step_count'], ['value' => $count, 'group' => 'registration']);
         }
 
-        return back()->with('success', 'Registration settings updated successfully.');
+        return back()->with('success', 'Registration page settings updated successfully.');
     }
 
     // CMS: Interest Options
@@ -1853,6 +2066,8 @@ class AdminController extends Controller
             'amr_banner_sub1',
             'amr_banner_sub2',
             'amr_banner_sub3',
+            'amr_section_show',
+            'amr_card_icon',
             'amr_card_title',
             'amr_card_body',
         ];
@@ -2191,9 +2406,14 @@ class AdminController extends Controller
         $keys = [
             'floating_ipa_qr_show',
             'floating_ipa_qr_tab_label',
+            'floating_ipa_qr_icon',
             'floating_ipa_qr_title',
             'floating_ipa_qr_btn_label',
             'floating_ipa_qr_btn_url',
+            'floating_notif_show',
+            'floating_notif_label',
+            'floating_notif_url',
+            'floating_notif_icon',
             'floating_pub_show',
             'floating_pub_badge',
             'floating_pub_title',
@@ -2210,7 +2430,73 @@ class AdminController extends Controller
             }
         }
 
-        if ($request->hasFile('floating_ipa_qr_image')) {
+        // Dynamic QR Cards CRUD (1 or multiple QR cards with Add / Delete)
+        if ($request->has('floating_qr_cards_submitted')) {
+            $oldJson = \App\Models\SiteSetting::where('key', 'floating_ipa_qr_cards_json')->value('value');
+            $oldCards = $oldJson ? (json_decode($oldJson, true) ?: []) : [];
+            $oldImages = array_values(array_filter(array_map(fn($c) => $c['image'] ?? '', $oldCards)));
+
+            $titles = $request->input('qr_card_titles', []);
+            $btnLabels = $request->input('qr_card_btn_labels', []);
+            $btnUrls = $request->input('qr_card_btn_urls', []);
+            $existingImgs = $request->input('qr_card_existing_images', []);
+            $uploadedFiles = $request->file('qr_card_files', []);
+
+            $cards = [];
+            $keptImages = [];
+            foreach ($titles as $idx => $title) {
+                $cleanTitle = trim((string) $title);
+                $imgPath = trim((string) ($existingImgs[$idx] ?? ''));
+                if (isset($uploadedFiles[$idx]) && $uploadedFiles[$idx] && $uploadedFiles[$idx]->isValid()) {
+                    $newPath = $this->safeUploadImage($uploadedFiles[$idx], 'settings');
+                    if ($imgPath && $imgPath !== $newPath) {
+                        $this->deleteStoredFile($imgPath);
+                    }
+                    $imgPath = $newPath;
+                }
+                if ($cleanTitle === '' && $imgPath === '') {
+                    continue;
+                }
+                if ($imgPath !== '') {
+                    $keptImages[] = $imgPath;
+                }
+                $cards[] = [
+                    'title' => $cleanTitle !== '' ? $cleanTitle : 'Scan QR Code',
+                    'image' => $imgPath,
+                    'btn_label' => trim((string) ($btnLabels[$idx] ?? 'Apply Online')) ?: 'Apply Online',
+                    'btn_url' => trim((string) ($btnUrls[$idx] ?? '/events/hackathon')) ?: '/events/hackathon',
+                ];
+            }
+
+            foreach ($oldImages as $oldImg) {
+                if (!in_array($oldImg, $keptImages, true)) {
+                    $this->deleteStoredFile($oldImg);
+                }
+            }
+
+            \App\Models\SiteSetting::updateOrCreate(
+                ['key' => 'floating_ipa_qr_cards_json'],
+                ['value' => json_encode(array_values($cards)), 'group' => 'floating_widgets']
+            );
+
+            // Sync primary single keys for backward compatibility
+            \App\Models\SiteSetting::updateOrCreate(
+                ['key' => 'floating_ipa_qr_image'],
+                ['value' => $cards[0]['image'] ?? '', 'group' => 'floating_widgets']
+            );
+            \App\Models\SiteSetting::updateOrCreate(
+                ['key' => 'floating_ipa_qr_title'],
+                ['value' => $cards[0]['title'] ?? '', 'group' => 'floating_widgets']
+            );
+            \App\Models\SiteSetting::updateOrCreate(
+                ['key' => 'floating_ipa_qr_btn_label'],
+                ['value' => $cards[0]['btn_label'] ?? 'Apply Online', 'group' => 'floating_widgets']
+            );
+            \App\Models\SiteSetting::updateOrCreate(
+                ['key' => 'floating_ipa_qr_btn_url'],
+                ['value' => $cards[0]['btn_url'] ?? '/events/hackathon', 'group' => 'floating_widgets']
+            );
+        } elseif ($request->hasFile('floating_ipa_qr_image')) {
             $oldVal = \App\Models\SiteSetting::where('key', 'floating_ipa_qr_image')->value('value');
             $path = $this->safeUploadImage($request->file('floating_ipa_qr_image'), 'settings');
             if ($oldVal && $oldVal !== $path) {
@@ -2220,6 +2506,32 @@ class AdminController extends Controller
                 ['key' => 'floating_ipa_qr_image'],
                 ['value' => $path, 'group' => 'floating_widgets']
             );
+        }
+
+        // Dynamic Right-Edge Shortcut Tabs CRUD (Notification & Custom Tabs)
+        if ($request->has('floating_edge_tabs_submitted')) {
+            $tabLabels = $request->input('edge_tab_labels', []);
+            $tabUrls = $request->input('edge_tab_urls', []);
+            $tabIcons = $request->input('edge_tab_icons', []);
+            $edgeTabs = [];
+            foreach ($tabLabels as $idx => $lbl) {
+                $cleanLbl = trim((string) $lbl);
+                if ($cleanLbl === '') continue;
+                $edgeTabs[] = [
+                    'label' => $cleanLbl,
+                    'url' => trim((string) ($tabUrls[$idx] ?? '/#conference-brochures')) ?: '/#conference-brochures',
+                    'icon' => trim((string) ($tabIcons[$idx] ?? 'fa-solid fa-bell')) ?: 'fa-solid fa-bell',
+                ];
+            }
+            \App\Models\SiteSetting::updateOrCreate(
+                ['key' => 'floating_edge_tabs_json'],
+                ['value' => json_encode($edgeTabs), 'group' => 'floating_widgets']
+            );
+            if (!empty($edgeTabs[0])) {
+                \App\Models\SiteSetting::updateOrCreate(['key' => 'floating_notif_label'], ['value' => $edgeTabs[0]['label'], 'group' => 'floating_widgets']);
+                \App\Models\SiteSetting::updateOrCreate(['key' => 'floating_notif_url'], ['value' => $edgeTabs[0]['url'], 'group' => 'floating_widgets']);
+                \App\Models\SiteSetting::updateOrCreate(['key' => 'floating_notif_icon'], ['value' => $edgeTabs[0]['icon'], 'group' => 'floating_widgets']);
+            }
         }
 
         $names = $request->input('pub_names', []);
@@ -2502,7 +2814,15 @@ class AdminController extends Controller
 
     public function updateOralPresentationSettings(Request $request)
     {
-        $settings = $request->except(['_token', 'oral_guideline_items']);
+        $settings = $request->except([
+            '_token',
+            'oral_guideline_items',
+            'oral_guidelines_submitted',
+            'oral_delivery_items',
+            'oral_delivery_submitted',
+            'oral_conduct_items',
+            'oral_conduct_submitted',
+        ]);
         foreach ($settings as $key => $value) {
             \App\Models\SiteSetting::updateOrCreate(
                 ['key' => $key],
@@ -2510,11 +2830,27 @@ class AdminController extends Controller
             );
         }
 
-        if ($request->has('oral_guideline_items')) {
+        if ($request->has('oral_guideline_items') || $request->has('oral_guidelines_submitted')) {
             $items = array_values(array_filter(array_map('trim', $request->input('oral_guideline_items', [])), 'strlen'));
             \App\Models\SiteSetting::updateOrCreate(
                 ['key' => 'oral_guidelines_json'],
                 ['value' => json_encode($items), 'group' => 'oral_presentation']
+            );
+        }
+
+        if ($request->has('oral_delivery_items') || $request->has('oral_delivery_submitted')) {
+            $delivery = array_values(array_filter(array_map('trim', $request->input('oral_delivery_items', [])), 'strlen'));
+            \App\Models\SiteSetting::updateOrCreate(
+                ['key' => 'oral_delivery_items'],
+                ['value' => json_encode($delivery), 'group' => 'oral_presentation']
+            );
+        }
+
+        if ($request->has('oral_conduct_items') || $request->has('oral_conduct_submitted')) {
+            $conduct = array_values(array_filter(array_map('trim', $request->input('oral_conduct_items', [])), 'strlen'));
+            \App\Models\SiteSetting::updateOrCreate(
+                ['key' => 'oral_conduct_items'],
+                ['value' => json_encode($conduct), 'group' => 'oral_presentation']
             );
         }
 
@@ -2533,11 +2869,19 @@ class AdminController extends Controller
 
     public function updateInnovationPitchSettings(Request $request)
     {
-        $settings = $request->except(['_token', 'pitch_guideline_items']);
+        $settings = $request->except(['_token', 'pitch_guideline_items', 'pitch_pres_items', 'pitch_pres_submitted']);
         foreach ($settings as $key => $value) {
             \App\Models\SiteSetting::updateOrCreate(
                 ['key' => $key],
                 ['value' => is_array($value) ? json_encode($value) : $value, 'group' => 'innovation_pitch']
+            );
+        }
+
+        if ($request->has('pitch_pres_items') || $request->has('pitch_pres_submitted')) {
+            $pres = array_values(array_filter(array_map('trim', $request->input('pitch_pres_items', [])), 'strlen'));
+            \App\Models\SiteSetting::updateOrCreate(
+                ['key' => 'pitch_pres_items'],
+                ['value' => json_encode($pres), 'group' => 'innovation_pitch']
             );
         }
 
@@ -2564,7 +2908,14 @@ class AdminController extends Controller
 
     public function updateHackathonSettings(Request $request)
     {
-        $settings = $request->except(['_token', 'hackathon_guideline_items', 'hackathon_flyer_image']);
+        $settings = $request->except([
+            '_token',
+            'hackathon_guideline_items',
+            'hackathon_flyer_image',
+            'hackathon_flyer_uploads',
+            'existing_flyer_images',
+            'hackathon_flyers_submitted',
+        ]);
         foreach ($settings as $key => $value) {
             \App\Models\SiteSetting::updateOrCreate(
                 ['key' => $key],
@@ -2572,17 +2923,44 @@ class AdminController extends Controller
             );
         }
 
-        if ($request->hasFile('hackathon_flyer_image')) {
-            $oldFlyer = \App\Models\SiteSetting::where('key', 'hackathon_flyer_image')->value('value');
-            $flyerPath = $this->safeUploadImage($request->file('hackathon_flyer_image'), 'event');
-            \App\Models\SiteSetting::updateOrCreate(
-                ['key' => 'hackathon_flyer_image'],
-                ['value' => $flyerPath, 'group' => 'hackathon']
-            );
-            if ($oldFlyer && $oldFlyer !== $flyerPath) {
-                $this->deleteStoredFile($oldFlyer);
+        // Handle multi-image flyer CRUD (keep remaining existing + upload newly added + delete removed files)
+        $existingJson = \App\Models\SiteSetting::where('key', 'hackathon_flyer_images')->value('value');
+        $prevSingle = \App\Models\SiteSetting::where('key', 'hackathon_flyer_image')->value('value');
+        $prevFlyers = $existingJson !== null
+            ? (json_decode($existingJson, true) ?: [])
+            : (!empty($prevSingle) ? [$prevSingle] : []);
+
+        $keptFlyers = $request->has('hackathon_flyers_submitted')
+            ? array_values(array_filter(array_map('trim', $request->input('existing_flyer_images', [])), 'strlen'))
+            : $prevFlyers;
+
+        foreach ($prevFlyers as $oldPath) {
+            if (!in_array($oldPath, $keptFlyers, true)) {
+                $this->deleteStoredFile($oldPath);
             }
         }
+
+        if ($request->hasFile('hackathon_flyer_uploads')) {
+            foreach ($request->file('hackathon_flyer_uploads') as $file) {
+                if ($file && $file->isValid()) {
+                    $keptFlyers[] = $this->safeUploadImage($file, 'event');
+                }
+            }
+        }
+        if ($request->hasFile('hackathon_flyer_image')) {
+            $keptFlyers[] = $this->safeUploadImage($request->file('hackathon_flyer_image'), 'event');
+        }
+
+        $keptFlyers = array_values(array_unique(array_filter($keptFlyers)));
+
+        \App\Models\SiteSetting::updateOrCreate(
+            ['key' => 'hackathon_flyer_images'],
+            ['value' => json_encode($keptFlyers), 'group' => 'hackathon']
+        );
+        \App\Models\SiteSetting::updateOrCreate(
+            ['key' => 'hackathon_flyer_image'],
+            ['value' => $keptFlyers[0] ?? '', 'group' => 'hackathon']
+        );
 
         if ($request->has('hackathon_guideline_items')) {
             $items = array_values(array_filter(array_map('trim', $request->input('hackathon_guideline_items', [])), 'strlen'));
@@ -2592,7 +2970,7 @@ class AdminController extends Controller
             );
         }
 
-        return back()->with('success', 'Hackathon content updated successfully.');
+        return back()->with('success', 'Hackathon content & posters updated successfully.');
     }
 
     // CMS: Partner Logos

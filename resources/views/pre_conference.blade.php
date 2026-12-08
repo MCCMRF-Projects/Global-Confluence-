@@ -36,7 +36,7 @@
             </h2>
             <div class="preconf-card-body">
                 <p style="margin: 0; color: #475569; font-size: 1.03rem; line-height: 1.85; text-align: justify;">
-                    {{ $settings['pre_conf_preamble'] ?? 'The Pre-Conference Consultation of Global One Health Confluence 2026 aims to bring together eminent experts, academicians, researchers, healthcare professionals, policymakers and resource persons from diverse disciplines to provide focused and meaningful inputs for the scientific, thematic and collaborative planning of the conference.' }}
+                    {!! nl2br(e($settings['pre_conf_preamble'] ?? 'The Pre-Conference Consultation of Global One Health Confluence 2026 aims to bring together eminent experts, academicians, researchers, healthcare professionals, policymakers and resource persons from diverse disciplines to provide focused and meaningful inputs for the scientific, thematic and collaborative planning of the conference.')) !!}
                 </p>
             </div>
         </div>
@@ -84,6 +84,7 @@
 </section>
 
 @php
+    $showAmrSection = ($settings['amr_section_show'] ?? '1') == '1';
     $defaultAmrBody = "The AMR Awareness Programme at Madras Christian College, part of the Global One Health Confluence 2026 and organised with the MCC-MRF Innovation Park, the Health and Literacy Clubs, and the National Service Scheme (NSS), aims to raise awareness of antimicrobial resistance (AMR) among students and faculty and to move them from passive awareness to action under the call \"Don't just know about AMR. Be part of the solution!\" Because misuse and overuse of antibiotics drive resistance, the programme uses games, quizzes and antibiotic awareness activities in place of a lecture alone, and frames AMR as a One Health issue in which human, animal and environmental health are closely linked. Participants are expected to understand what AMR is, how it develops and why misuse drives it, to learn responsible practices such as not self-medicating, completing prescribed courses and not sharing leftover antibiotics, and to see how the three domains of health connect, with the interactive formats improving retention and engagement compared with a lecture alone.";
     $defaultAmrGallery = [
         'images/pre_conference/amr_1.jpeg',
@@ -96,6 +97,7 @@
     }
 @endphp
 
+@if($showAmrSection)
 <!-- AMR Awareness Series 2026 Banner (Matching Pre-Conference Header Design) -->
 <div class="preconf-hero-banner" style="background: linear-gradient(180deg, #0b1528 0%, #0f1d38 100%); padding: 34px 20px 32px; text-align: center; color: #ffffff; position: relative;">
     <div style="max-width: 950px; margin: 0 auto;">
@@ -120,7 +122,7 @@
         <div class="preconf-card">
             <div class="preconf-card-accent accent-teal"></div>
             <h2 class="preconf-card-title">
-                <i class="fa-solid fa-shield-virus" style="color: #009688;"></i>
+                <i class="{{ $settings['amr_card_icon'] ?? 'fa-solid fa-shield-virus' }}" style="color: #009688;"></i>
                 {{ $settings['amr_card_title'] ?? 'AMR Awareness Series 2026' }}
             </h2>
             <div class="preconf-card-body" style="color: #334155; font-size: 1.03rem; line-height: 1.75; text-align: justify;">
@@ -143,6 +145,7 @@
 
     </div>
 </section>
+@endif
 
 <style>
     .preconf-card {

@@ -88,6 +88,11 @@
         $sectionTitle = $settings['hackathon_section_title'] ?? 'One Health Grand Hackathon Challenge';
         $mainContent = $settings['hackathon_main_content'] ?? 'Join multidisciplinary teams of engineers, healthcare professionals, data scientists, and developers to build rapid digital and hardware solutions for One Health surveillance, pandemic preparedness, antimicrobial resistance tracking, and environmental monitoring.';
         $flyerImage = $settings['hackathon_flyer_image'] ?? (file_exists(public_path('images/event/hackathon_flyer.png')) ? 'images/event/hackathon_flyer.png' : null);
+        if (array_key_exists('hackathon_flyer_images', $settings)) {
+            $flyerImages = json_decode($settings['hackathon_flyer_images'], true) ?: [];
+        } else {
+            $flyerImages = !empty($flyerImage) ? [$flyerImage] : [];
+        }
 
         $defaultGuidelines = [
             'Track A - Genomic & AMR Surveillance: AI-powered tools for early pathogen detection, AMR mutation tracking, and outbreak modeling.',
@@ -148,13 +153,17 @@
                     @endforeach
                 </ul>
 
-                @if(!empty($flyerImage))
+                @if(count($flyerImages) > 0)
                     <div style="margin-top: 30px; padding-top: 25px; border-top: 1px solid #e2e8f0; text-align: center;">
                         <h4 style="color: #0f172a; font-size: 1.1rem; font-weight: 700; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                            <i class="fa-solid fa-file-image" style="color: #00A896;"></i> Official Event Flyer & Challenge Guide
+                            <i class="fa-solid fa-file-image" style="color: #00A896;"></i> Official Event Flyers &amp; Challenge Guides ({{ count($flyerImages) }})
                         </h4>
-                        <div style="display: inline-block; max-width: 420px; width: 100%; border: 1.5px solid #cbd5e1; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.06); background: #ffffff;">
-                            <img src="{{ asset($flyerImage) }}" alt="Hackathon Flyer" style="width: 100%; height: auto; display: block; image-rendering: -webkit-optimize-contrast; image-rendering: high-quality;">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; justify-items: center;">
+                            @foreach($flyerImages as $fImg)
+                                <div style="max-width: 400px; width: 100%; border: 1.5px solid #cbd5e1; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.06); background: #ffffff;">
+                                    <img src="{{ asset($fImg) }}" alt="Hackathon Flyer" style="width: 100%; height: auto; display: block; image-rendering: -webkit-optimize-contrast; image-rendering: high-quality;">
+                                </div>
+                            @endforeach
                         </div>
                     </div>
                 @endif
@@ -243,55 +252,68 @@
                 </div>
             </div>
 
-            <!-- 4. Official Event Flyer / Poster Upload -->
+            <!-- 4. Official Event Flyers / Posters (Multi-Image CRUD) -->
             <div class="admin-card-section">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; flex-wrap: wrap; gap: 10px;">
                     <div>
                         <h3 style="margin: 0 0 6px 0; font-size: 1.25rem; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px;">
-                            <i class="fa-solid fa-file-image" style="color: #00A896;"></i> 4. Official Event Flyer / Poster (High-Resolution)
+                            <i class="fa-solid fa-file-image" style="color: #00A896;"></i> 4. Official Event Flyers / Posters (Add &amp; Delete)
                         </h3>
-                        <p style="color: #64748b; font-size: 0.9rem; margin: 0;">Upload high-resolution event poster/flyer (PNG, JPG, WEBP). Preserves full original clarity without blur, with interactive HD zoom for viewers.</p>
+                        <p style="color: #64748b; font-size: 0.9rem; margin: 0;">Add one or multiple high-resolution event posters/flyers (PNG, JPG, WEBP) or delete existing posters cleanly.</p>
+                    </div>
+                    <span style="background: #e6fffa; color: #0d9488; border: 1px solid #99f6e4; padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 0.82rem;">
+                        {{ count($flyerImages) }} {{ count($flyerImages) === 1 ? 'Poster Active' : 'Posters Active' }}
+                    </span>
+                </div>
+
+                <input type="hidden" name="hackathon_flyers_submitted" value="1">
+
+                <!-- Existing Flyers Grid -->
+                <div style="margin-bottom: 22px;">
+                    <label class="form-label">Uploaded Flyers / Posters</label>
+                    <div id="existing-flyers-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px;">
+                        @forelse($flyerImages as $fIdx => $fImg)
+                            <div class="flyer-crud-card" style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px;">
+                                <input type="hidden" name="existing_flyer_images[]" value="{{ $fImg }}">
+                                <div style="background: #ffffff; border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0; height: 210px; display: flex; align-items: center; justify-content: center;">
+                                    <img src="{{ asset($fImg) }}" alt="Flyer #{{ $fIdx + 1 }}" style="max-height: 100%; max-width: 100%; width: auto; height: auto; object-fit: contain;">
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                                    <span style="font-size: 0.8rem; font-weight: 700; color: #475569;">Poster #{{ $fIdx + 1 }}</span>
+                                    <div style="display: flex; gap: 6px;">
+                                        <a href="{{ asset($fImg) }}" target="_blank" style="background: #ffffff; color: #00A896; border: 1px solid #00A896; padding: 5px 10px; border-radius: 6px; font-weight: 700; font-size: 0.78rem; text-decoration: none;" title="View Full HD">
+                                            <i class="fa-solid fa-expand"></i>
+                                        </a>
+                                        <button type="button" onclick="removeFlyerCard(this)" style="background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; padding: 5px 10px; border-radius: 6px; font-weight: 700; font-size: 0.78rem; cursor: pointer;" title="Delete Poster">
+                                            <i class="fa-solid fa-trash-can"></i> Delete
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        @empty
+                            <div id="no-flyers-empty" style="grid-column: 1 / -1; background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: 12px; padding: 30px; text-align: center; color: #94a3b8;">
+                                <i class="fa-solid fa-image" style="font-size: 2.2rem; margin-bottom: 8px; color: #cbd5e1;"></i>
+                                <p style="margin: 0; font-size: 0.9rem;">No posters currently uploaded. Select files below to add.</p>
+                            </div>
+                        @endforelse
                     </div>
                 </div>
 
-                <div style="display: flex; gap: 30px; align-items: flex-start; flex-wrap: wrap;">
-                    <!-- Current Flyer Display -->
-                    <div style="flex: 1; min-width: 280px;">
-                        <label class="form-label">Current Event Flyer</label>
-                        <div id="flyer_current_box" style="background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: 12px; padding: 18px; text-align: center;">
-                            @if(!empty($flyerImage))
-                                <img id="flyer_preview_img" src="{{ asset($flyerImage) }}" alt="Event Flyer" style="max-height: 260px; max-width: 100%; width: auto; height: auto; object-fit: contain; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); image-rendering: -webkit-optimize-contrast; image-rendering: high-quality; display: inline-block;">
-                                <div id="flyer_preview_action" style="margin-top: 14px; display: flex; justify-content: center; gap: 10px;">
-                                    <a href="{{ asset($flyerImage) }}" target="_blank" style="background: #ffffff; color: #00A896; border: 1.5px solid #00A896; padding: 8px 18px; border-radius: 8px; font-weight: 700; font-size: 0.88rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
-                                        <i class="fa-solid fa-arrow-up-right-from-square"></i> View Full Resolution HD
-                                    </a>
-                                </div>
-                            @else
-                                <div id="flyer_preview_placeholder" style="padding: 40px 20px; color: #94a3b8;">
-                                    <i class="fa-solid fa-image" style="font-size: 3rem; margin-bottom: 10px; color: #cbd5e1;"></i>
-                                    <p style="margin: 0; font-size: 0.9rem;">No flyer uploaded yet. Choose an image file below.</p>
-                                </div>
-                                <img id="flyer_preview_img" src="" alt="Event Flyer" style="max-height: 260px; max-width: 100%; width: auto; height: auto; object-fit: contain; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); image-rendering: -webkit-optimize-contrast; display: none;">
-                                <div id="flyer_preview_action" style="margin-top: 14px; display: none; justify-content: center;">
-                                    <span style="color: #00A896; font-weight: 700; font-size: 0.85rem;"><i class="fa-solid fa-eye"></i> Ready for upload preview</span>
-                                </div>
-                            @endif
-                        </div>
-                    </div>
-
-                    <!-- Upload Controls -->
-                    <div style="flex: 1; min-width: 280px;">
-                        <label class="form-label">Upload New Flyer / Poster</label>
-                        <input type="file" name="hackathon_flyer_image" id="hackathon_flyer_input" accept="image/*" class="form-input" onchange="previewFlyerLocal(this)" style="padding: 11px; background: #ffffff;">
-                        <p style="color: #64748b; font-size: 0.85rem; margin: 10px 0 0 0; line-height: 1.5;">
-                            <i class="fa-solid fa-circle-info" style="color: #00A896;"></i> <strong>Zero-Blur High Fidelity:</strong> Images are stored without downsampling or lossy compression. High contrast CSS optimization ensures razor-sharp text on all displays.
-                        </p>
-                    </div>
+                <!-- Upload New Flyers (Multiple) -->
+                <div style="background: #f0fdfa; border: 1.5px dashed #00A896; border-radius: 12px; padding: 20px;">
+                    <label class="form-label" style="color: #0f172a; display: flex; align-items: center; gap: 8px;">
+                        <i class="fa-solid fa-cloud-arrow-up" style="color: #00A896;"></i> Add New Flyer / Poster Image(s)
+                    </label>
+                    <input type="file" name="hackathon_flyer_uploads[]" id="hackathon_flyer_input" accept="image/*" multiple class="form-input" onchange="previewFlyersMulti(this)" style="padding: 11px; background: #ffffff;">
+                    <div id="new-flyers-preview" style="display: none; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 14px;"></div>
+                    <p style="color: #64748b; font-size: 0.84rem; margin: 10px 0 0 0; line-height: 1.5;">
+                        <i class="fa-solid fa-circle-info" style="color: #00A896;"></i> Select one or more images to append, or click Delete on any poster above, then click <strong>Save Hackathon Content &amp; Poster</strong>.
+                    </p>
                 </div>
 
-                <div style="text-align: right; margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
+                <div style="text-align: right; margin-top: 26px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
                     <button type="submit" class="btn" style="background: linear-gradient(135deg, #00A896, #028090); color: #ffffff; padding: 13px 36px; border-radius: 10px; font-weight: 800; font-size: 1rem; border: none; cursor: pointer; box-shadow: 0 4px 15px rgba(0, 168, 150, 0.35); display: inline-flex; align-items: center; gap: 8px;">
-                        <i class="fa-solid fa-floppy-disk"></i> Save Hackathon Content & Poster
+                        <i class="fa-solid fa-floppy-disk"></i> Save Hackathon Content &amp; Poster
                     </button>
                 </div>
             </div>
@@ -317,19 +339,35 @@
         div.querySelector('input').focus();
     }
 
-    function previewFlyerLocal(input) {
-        if (input.files && input.files[0]) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = document.getElementById('flyer_preview_img');
-                const placeholder = document.getElementById('flyer_preview_placeholder');
-                const action = document.getElementById('flyer_preview_action');
-                if (placeholder) placeholder.style.display = 'none';
-                img.src = e.target.result;
-                img.style.display = 'inline-block';
-                if (action) action.style.display = 'flex';
-            };
-            reader.readAsDataURL(input.files[0]);
+    function removeFlyerCard(btn) {
+        const card = btn.closest('.flyer-crud-card');
+        if (card) card.remove();
+        const grid = document.getElementById('existing-flyers-grid');
+        if (grid && grid.querySelectorAll('.flyer-crud-card').length === 0 && !document.getElementById('no-flyers-empty')) {
+            grid.innerHTML = `<div id="no-flyers-empty" style="grid-column: 1 / -1; background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: 12px; padding: 30px; text-align: center; color: #94a3b8;">
+                <i class="fa-solid fa-image" style="font-size: 2.2rem; margin-bottom: 8px; color: #cbd5e1;"></i>
+                <p style="margin: 0; font-size: 0.9rem;">All existing posters marked for deletion. Click Save to apply.</p>
+            </div>`;
+        }
+    }
+
+    function previewFlyersMulti(input) {
+        const container = document.getElementById('new-flyers-preview');
+        container.innerHTML = '';
+        if (input.files && input.files.length > 0) {
+            container.style.display = 'grid';
+            Array.from(input.files).forEach((file, idx) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const card = document.createElement('div');
+                    card.style.cssText = 'background: #fff; border: 1px solid #99f6e4; border-radius: 10px; padding: 8px; text-align: center;';
+                    card.innerHTML = `<img src="${e.target.result}" style="max-height: 130px; max-width: 100%; object-fit: contain; border-radius: 6px; margin-bottom: 4px;"><div style="font-size: 0.74rem; color: #0d9488; font-weight: 700;">New #${idx + 1}: ${file.name}</div>`;
+                    container.appendChild(card);
+                };
+                reader.readAsDataURL(file);
+            });
+        } else {
+            container.style.display = 'none';
         }
     }
 </script>
