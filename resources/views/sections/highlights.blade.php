@@ -59,10 +59,17 @@
         <!-- Header -->
         <div style="text-align: center; margin-bottom: 60px;">
             <span style="display: inline-block; padding: 6px 16px; background: rgba(0,150,136,0.1); color: #009688; border-radius: 30px; font-weight: 700; font-size: 0.85rem; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 16px;">
-                Event Features
+                {{ $highlightsSettings['highlights_badge'] ?? 'Event Features' }}
             </span>
+            @php
+                $hlTitle = $highlightsSettings['highlights_title'] ?? 'Conference Highlights';
+            @endphp
             <h2 style="font-size: clamp(2.5rem, 5vw, 3.5rem); font-weight: 800; color: #0f172a; margin: 0 0 20px 0; letter-spacing: -1px; line-height: 1.2;">
-                Conference <span style="background: linear-gradient(120deg, #009688, #00c6b1); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Highlights</span>
+                @if(str_contains($hlTitle, 'Highlights'))
+                    {!! str_replace('Highlights', '<span style="background: linear-gradient(120deg, #009688, #00c6b1); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Highlights</span>', e($hlTitle)) !!}
+                @else
+                    {{ $hlTitle }}
+                @endif
             </h2>
             <p style="font-size: 1.15rem; color: #64748b; max-width: 750px; margin: 0 auto; line-height: 1.7; font-weight: 400;">
                 {{ $highlightsSettings['highlights_subtitle'] ?? 'Key features and interactive forums scheduled for the Global One Health Confluence 2026' }}

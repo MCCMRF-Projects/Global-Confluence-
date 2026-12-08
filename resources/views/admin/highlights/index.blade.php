@@ -138,7 +138,11 @@
                 Section Title Information
             </div>
         </div>
-        <div class="grid-2">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;">
+            <div class="form-group">
+                <label class="form-label">Section Badge</label>
+                <input type="text" name="highlights_badge" class="form-control" value="{{ $settings['highlights_badge'] ?? 'Event Features' }}">
+            </div>
             <div class="form-group">
                 <label class="form-label">Section Heading Title</label>
                 <input type="text" name="highlights_title" class="form-control" value="{{ $settings['highlights_title'] ?? 'Conference Highlights' }}">

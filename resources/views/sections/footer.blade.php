@@ -31,16 +31,20 @@
                 
                 <ul style="list-style: none; padding: 0; margin: 0;">
                     @php
-                        $usefulLinksStr = $settings['footer_useful_links'] ?? "Home | /\nTechnical Events | /tracks\nSpeakers | /speakers\nDistinguished Prizes | /awards\nCommittee | /committee\nRegistrations | /#pricing";
+                        $usefulLinksStr = $settings['footer_useful_links'] ?? "Home | /\nAbout Conference | /about-conference\nCommittee | /committee\nScientific Tracks | /scientific-themes\nPublications | /publications\nDistinguished Prizes | /awards\nRegistration | /registration";
                         $usefulLinks = explode("\n", str_replace("\r", "", $usefulLinksStr));
                     @endphp
                     @foreach($usefulLinks as $link)
-                        @php $parts = explode('|', $link); @endphp
-                        @if(count($parts) >= 1 && trim($parts[0]) !== '')
+                        @php
+                            $parts = explode('|', $link);
+                            $linkLabel = trim($parts[0] ?? '');
+                            $linkHref = count($parts) > 1 ? trim($parts[1]) : '';
+                        @endphp
+                        @if($linkLabel !== '' && $linkHref !== '' && $linkHref !== '#')
                             <li style="margin-bottom: 14px;">
-                                <a href="{{ count($parts) > 1 ? trim($parts[1]) : '#' }}" class="footer-nav-link">
+                                <a href="{{ str_starts_with($linkHref, 'http') ? $linkHref : url($linkHref) }}" class="footer-nav-link">
                                     <i class="fa-solid fa-circle-chevron-right" style="color: #00A896; font-size: 0.95rem; transition: transform 0.2s ease;"></i>
-                                    <span>{{ trim($parts[0]) }}</span>
+                                    <span>{{ $linkLabel }}</span>
                                 </a>
                             </li>
                         @endif
@@ -57,16 +61,20 @@
                 
                 <ul style="list-style: none; padding: 0; margin: 0;">
                     @php
-                        $quickLinksStr = $settings['footer_quick_links'] ?? "Terms & Conditions | #\nPrivacy Policy | #\nCancellation Policy | #\nPre-Conference | /pre-conference\nStall Booking | /stall-booking\nContact Us | /#contact";
+                        $quickLinksStr = $settings['footer_quick_links'] ?? "Pre-Conference | /pre-conference\nOral Presentation | /events/oral-presentation\nPoster Presentation | /events/poster-presentation\nSponsors | /stall-booking\nStall Booking | /stall-booking-details\nContact Us | /contact";
                         $quickLinks = explode("\n", str_replace("\r", "", $quickLinksStr));
                     @endphp
                     @foreach($quickLinks as $link)
-                        @php $parts = explode('|', $link); @endphp
-                        @if(count($parts) >= 1 && trim($parts[0]) !== '')
+                        @php
+                            $parts = explode('|', $link);
+                            $linkLabel = trim($parts[0] ?? '');
+                            $linkHref = count($parts) > 1 ? trim($parts[1]) : '';
+                        @endphp
+                        @if($linkLabel !== '' && $linkHref !== '' && $linkHref !== '#')
                             <li style="margin-bottom: 14px;">
-                                <a href="{{ count($parts) > 1 ? trim($parts[1]) : '#' }}" class="footer-nav-link">
+                                <a href="{{ str_starts_with($linkHref, 'http') ? $linkHref : url($linkHref) }}" class="footer-nav-link">
                                     <i class="fa-solid fa-circle-chevron-right" style="color: #00A896; font-size: 0.95rem; transition: transform 0.2s ease;"></i>
-                                    <span>{{ trim($parts[0]) }}</span>
+                                    <span>{{ $linkLabel }}</span>
                                 </a>
                             </li>
                         @endif

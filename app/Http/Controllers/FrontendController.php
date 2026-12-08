@@ -20,7 +20,7 @@ class FrontendController extends Controller
     public function customPage($slug)
     {
         if ($slug === 'contact-us' || $slug === 'contact') {
-            $settings = \App\Models\SiteSetting::where('group', 'contact')->pluck('value', 'key')->toArray();
+            $settings = \App\Models\SiteSetting::pluck('value', 'key')->toArray();
             return view('contact', compact('settings'));
         }
 
@@ -41,7 +41,7 @@ class FrontendController extends Controller
         }
 
         if ($slug === 'stall-booking-and-merchandise' || $slug === 'stall-booking' || $slug === 'stall-booking-merchandise') {
-            $settings = \App\Models\SiteSetting::where('group', 'stall_booking')->pluck('value', 'key')->toArray();
+            $settings = \App\Models\SiteSetting::pluck('value', 'key')->toArray();
             $brochures = isset($settings['stall_brochures_json']) ? json_decode($settings['stall_brochures_json'], true) : [];
             $sponsors = isset($settings['stall_sponsors_json']) ? json_decode($settings['stall_sponsors_json'], true) : [];
             return view('stall_booking', compact('settings', 'brochures', 'sponsors'));

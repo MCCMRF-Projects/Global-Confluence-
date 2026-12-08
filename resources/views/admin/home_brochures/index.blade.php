@@ -115,6 +115,7 @@
     <!-- Edit Form -->
     <form method="POST" action="{{ route('admin.home_brochures.update') }}" enctype="multipart/form-data">
         @csrf
+        <input type="hidden" name="home_brochures_submitted" value="1">
 
         <div class="admin-card-section">
             <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 20px;">

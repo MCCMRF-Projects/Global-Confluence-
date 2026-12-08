@@ -65,7 +65,7 @@
         <!-- Quote -->
         <div style="margin-top: 70px; padding: 40px; background: #0f172a; border-radius: 16px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
             <h4 style="color: #009688; font-size: clamp(1.2rem, 3vw, 1.8rem); font-style: italic; font-weight: 600; margin: 0; line-height: 1.5;">
-                “Experience Chennai — where tradition, heritage, science and the sea meet.”
+                {{ $settings['visit_quote_text'] ?? '“Experience Chennai — where tradition, heritage, science and the sea meet.”' }}
             </h4>
         </div>
 

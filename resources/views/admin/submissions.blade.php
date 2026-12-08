@@ -40,35 +40,46 @@
                 <tbody>
                     @if(count($submissions) > 0)
                         @foreach($submissions as $sub)
+                            @php
+                                $sFd = is_array($sub->form_data) ? $sub->form_data : [];
+                                $sTitle = $sub->title ?: ($sFd['title'] ?? '');
+                                $sName = $sub->name ?: ($sFd['name'] ?? '');
+                                $sEmail = $sub->email ?: ($sFd['email'] ?? '');
+                                $sPhone = $sub->contact_number ?: ($sFd['contact_number'] ?? ($sFd['phone'] ?? ''));
+                                $sOrg = $sub->organization ?: ($sFd['organization'] ?? '');
+                                $sCountry = $sub->country ?: ($sFd['country'] ?? '');
+                                $sFormat = $sub->interested_in ?: ($sFd['interested_in'] ?? '');
+                                $sTrack = $sub->track ?: ($sFd['track'] ?? '');
+                            @endphp
                             <tr style="border-bottom: 1px solid var(--admin-border); transition: background 0.2s;">
                                 <td style="padding: 14px 16px; color: #94a3b8; font-weight: 700; font-size: 0.9rem;">{{ $loop->iteration }}</td>
 
                                 <td style="padding: 14px 16px;">
-                                    <div style="font-weight: 700; color: var(--admin-sidebar); white-space: nowrap;">{{ $sub->title }} {{ $sub->name }}</div>
+                                    <div style="font-weight: 700; color: var(--admin-sidebar); white-space: nowrap;">{{ trim($sTitle . ' ' . $sName) ?: 'N/A' }}</div>
                                 </td>
 
                                 <td style="padding: 14px 16px;">
-                                    <a href="mailto:{{ $sub->email }}" style="color: #1e293b; font-size: 0.9rem; text-decoration: none;">{{ $sub->email }}</a>
+                                    <a href="mailto:{{ $sEmail }}" style="color: #1e293b; font-size: 0.9rem; text-decoration: none;">{{ $sEmail ?: 'N/A' }}</a>
                                 </td>
 
                                 <td style="padding: 14px 16px; color: var(--admin-text); font-size: 0.9rem; white-space: nowrap;">
-                                    {{ $sub->contact_number }}
+                                    {{ $sPhone ?: '-' }}
                                 </td>
 
                                 <td style="padding: 14px 16px;">
-                                    <div style="color: var(--admin-text); font-size: 0.9rem; font-weight: 500;">{{ $sub->organization }}</div>
+                                    <div style="color: var(--admin-text); font-size: 0.9rem; font-weight: 500;">{{ $sOrg ?: '-' }}</div>
                                 </td>
 
                                 <td style="padding: 14px 16px;">
-                                    <span style="background: #f1f5f9; color: #475569; padding: 4px 10px; border-radius: 20px; font-size: 0.82rem; font-weight: 600; white-space: nowrap;">{{ $sub->country }}</span>
+                                    <span style="background: #f1f5f9; color: #475569; padding: 4px 10px; border-radius: 20px; font-size: 0.82rem; font-weight: 600; white-space: nowrap;">{{ $sCountry ?: '-' }}</span>
                                 </td>
 
                                 <td style="padding: 14px 16px;">
-                                    <span style="background: rgba(17, 35, 64, 0.1); color: var(--admin-sidebar); padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; white-space: nowrap;">{{ $sub->interested_in }}</span>
+                                    <span style="background: rgba(17, 35, 64, 0.1); color: var(--admin-sidebar); padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; white-space: nowrap;">{{ $sFormat ?: '-' }}</span>
                                 </td>
 
                                 <td style="padding: 14px 16px; color: #1e293b; font-size: 0.85rem; font-weight: 500;">
-                                    <i class="fa-solid fa-microscope" style="color: var(--admin-primary); margin-right: 4px;"></i>{{ $sub->track }}
+                                    <i class="fa-solid fa-microscope" style="color: var(--admin-primary); margin-right: 4px;"></i>{{ $sTrack ?: '-' }}
                                 </td>
 
                                 <td style="padding: 14px 16px; font-size: 0.85rem; color: #94a3b8; white-space: nowrap;">

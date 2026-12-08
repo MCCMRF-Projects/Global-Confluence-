@@ -106,6 +106,20 @@
     </div>
 </section>
 
+<style>
+    @media (max-width: 768px) {
+        .sched-row {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 8px !important;
+            padding: 14px 16px !important;
+        }
+        .sched-row > div:first-child {
+            width: 100% !important;
+        }
+    }
+</style>
+
 <script>
 function switchScheduleTab(tabId) {
     document.querySelectorAll('.schedule-tab-panel').forEach(function(panel) {

@@ -175,9 +175,14 @@
                     </div>
                 </div>
 
-                <div>
+                <div style="margin-bottom: 18px;">
                     <label class="form-label">Section Subtitle / Description</label>
                     <textarea name="visit_section_subtitle" rows="3" class="form-input" required>{{ $sectionSubtitle }}</textarea>
+                </div>
+
+                <div>
+                    <label class="form-label">Bottom Highlight Quote</label>
+                    <input type="text" name="visit_quote_text" value="{{ $settings['visit_quote_text'] ?? '“Experience Chennai — where tradition, heritage, science and the sea meet.”' }}" class="form-input">
                 </div>
             </div>
 

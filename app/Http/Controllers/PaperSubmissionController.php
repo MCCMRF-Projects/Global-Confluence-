@@ -53,50 +53,74 @@ class PaperSubmissionController extends Controller
             $path = $file->storeAs('abstracts', time() . '_' . $originalName, 'public');
             $absolutePath = storage_path('app/public/' . $path);
 
-            // Extract dynamic form data
+            // Extract dynamic form data (and map standard columns for backward compatibility)
             $formData = [];
-            $submitterEmail = null;
+            $submitterEmail = $request->input('email') ?? $request->input('dynamic_email');
             $emailData = [];
 
             foreach ($fields as $field) {
-                $val = $request->input('dynamic_' . $field->name);
+                $val = $request->input('dynamic_' . $field->name, $request->input($field->name));
                 $formData[$field->name] = $val;
-                $emailData[$field->label] = $val; // For the email template
+                $emailData[$field->label] = $val;
 
                 if ($field->name === 'email' || strtolower($field->label) === 'email') {
-                    $submitterEmail = $val;
+                    $submitterEmail = $val ?: $submitterEmail;
                 }
             }
 
-            // Send email to Admin
-            Mail::to('salamzubi8@gmail.com')->send(new AbstractSubmitted(
-                $emailData,
-                $absolutePath,
-                $originalName
-            ));
+            if ($fields->isEmpty()) {
+                foreach (['title', 'name', 'email', 'contact_number', 'organization', 'country', 'interested_in', 'track'] as $stdKey) {
+                    if ($request->filled($stdKey)) {
+                        $formData[$stdKey] = $request->input($stdKey);
+                        $emailData[ucwords(str_replace('_', ' ', $stdKey))] = $request->input($stdKey);
+                    }
+                }
+            }
 
-            // Save to database
-            PaperSubmission::create([
+            // Save to database first so submission record is guaranteed even if mail transport fails
+            $submission = PaperSubmission::create([
+                'title' => $formData['title'] ?? $request->input('title'),
+                'name' => $formData['name'] ?? $request->input('name'),
+                'email' => $submitterEmail,
+                'contact_number' => $formData['contact_number'] ?? $formData['phone'] ?? $request->input('contact_number'),
+                'organization' => $formData['organization'] ?? $request->input('organization'),
+                'country' => $formData['country'] ?? $request->input('country'),
+                'interested_in' => $formData['interested_in'] ?? $request->input('interested_in'),
+                'track' => $formData['track'] ?? $request->input('track'),
                 'form_data' => $formData,
                 'abstract_file_path' => $path,
             ]);
 
-            // Send thank-you confirmation email to the submitter
-            if ($submitterEmail) {
-                Mail::to($submitterEmail)->send(new SubmissionConfirmation(
-                    $emailData
+            try {
+                // Send email to Admin
+                Mail::to('salamzubi8@gmail.com')->send(new AbstractSubmitted(
+                    $emailData,
+                    $absolutePath,
+                    $originalName
                 ));
+
+                // Send thank-you confirmation email to the submitter
+                if ($submitterEmail) {
+                    Mail::to($submitterEmail)->send(new SubmissionConfirmation(
+                        $emailData
+                    ));
+                }
+            } catch (Exception $mailException) {
+                \Illuminate\Support\Facades\Log::warning('Paper submission mail failed: ' . $mailException->getMessage(), [
+                    'submission_id' => $submission->id ?? null,
+                ]);
             }
 
             return response()->json([
                 'success' => true,
+                'id' => $submission->id,
                 'message' => 'Abstract submitted successfully!'
             ]);
 
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to send email. Please check server configuration.',
+                'message' => 'Failed to save abstract submission. Please check input fields.',
                 'error' => $e->getMessage()
             ], 500);
         }

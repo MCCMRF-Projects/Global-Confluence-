@@ -65,6 +65,7 @@
     }
 </style>
 
+@if(($settings['topbar_enabled'] ?? '1') == '1')
 <div class="topbar topbar-desktop">
     <div class="marquee-container">
         <div class="marquee-content">
@@ -80,3 +81,4 @@
         </div>
     </div>
 </div>
+@endif

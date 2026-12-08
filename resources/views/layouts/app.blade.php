@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Global One Health Confluence 2026 | Madras Christian College')</title>
     <!-- Favicon -->
     <link rel="icon" type="image/jpeg" href="{{ asset('images/MMC-LOGO-2.jpg') }}">
@@ -14,7 +15,32 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Main Style -->
     <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ time() }}">
+    @php
+        $themeSettings = [];
+        try {
+            $themeSettings = \App\Models\SiteSetting::where('group', 'theme')->pluck('value', 'key')->toArray();
+        } catch (\Throwable $e) {
+            $themeSettings = [];
+        }
+        $themeFontUrl = trim((string)($themeSettings['theme_font_url'] ?? ''));
+        $themeFontFamily = null;
+        if ($themeFontUrl !== '' && preg_match('/family=([^:&]+)/i', $themeFontUrl, $fm)) {
+            $themeFontFamily = str_replace('+', ' ', $fm[1]);
+        }
+        $themePrimary = trim((string)($themeSettings['theme_primary_color'] ?? ''));
+        $themeSecondary = trim((string)($themeSettings['theme_secondary_color'] ?? ''));
+        $themeAccent = trim((string)($themeSettings['theme_accent_color'] ?? ''));
+    @endphp
+    @if($themeFontUrl !== '')
+        <link rel="stylesheet" href="{{ $themeFontUrl }}">
+    @endif
     <style>
+        :root {
+            @if($themePrimary !== '') --teal-accent: {{ $themePrimary }}; @endif
+            @if($themeSecondary !== '') --navy-dark: {{ $themeSecondary }}; @endif
+            @if($themeAccent !== '') --theme-accent: {{ $themeAccent }}; --green-accent: {{ $themeAccent }}; @endif
+            @if($themeFontFamily) --font-main: '{{ $themeFontFamily }}', 'Poppins', sans-serif; @endif
+        }
         img {
             image-rendering: -webkit-optimize-contrast;
             image-rendering: high-quality;

@@ -146,13 +146,9 @@ Route::get('/committee', function () {
     $leadership = \App\Models\CommitteeMember::where('category', 'leadership')->orderBy('sort_order')->get()->groupBy('subcategory');
     $organizing = \App\Models\CommitteeMember::where('category', 'organizing_committee')->orderBy('sort_order')->get();
     $advisory = \App\Models\CommitteeMember::where('category', 'advisory_committee')->orderBy('sort_order')->get();
-    $settings = \App\Models\SiteSetting::where('group', 'committee_page')->pluck('value', 'key')->toArray();
+    $settings = \App\Models\SiteSetting::pluck('value', 'key')->toArray();
     return view('committee', compact('leadership', 'organizing', 'advisory', 'settings'));
 })->name('committee');
-
-Route::get('/venue', function () {
-    return view('venue');
-})->name('venue');
 
 Route::get('/about-conference', function () {
     return view('about-conference');
@@ -168,7 +164,7 @@ Route::get('/topics', function () {
 
 Route::get('/scientific-themes', function () {
     $tracks = \App\Models\Track::orderBy('sort_order')->get();
-    $settings = \App\Models\SiteSetting::where('group', 'tracks_page')->pluck('value', 'key')->toArray();
+    $settings = \App\Models\SiteSetting::pluck('value', 'key')->toArray();
     return view('scientific-themes', compact('tracks', 'settings'));
 })->name('scientific-themes');
 
@@ -191,7 +187,7 @@ Route::get('/funding-and-knowledge-partners', function () {
 })->name('funding-partners');
 
 Route::get('/awards', function () {
-    $settings = \App\Models\SiteSetting::whereIn('group', ['awards_page', 'awards', 'page_banners'])->pluck('value', 'key')->all();
+    $settings = \App\Models\SiteSetting::pluck('value', 'key')->all();
     return view('awards', compact('settings'));
 })->name('awards');
 
@@ -200,20 +196,9 @@ Route::get('/key-dates', function () {
     return view('key-dates', compact('deadlines'));
 })->name('key-dates');
 
-Route::get('/venue', function () {
-    $settings = \App\Models\SiteSetting::where('group', 'venue')->pluck('value', 'key');
-    return view('venue', compact('settings'));
-})->name('venue');
-
 Route::get('/schedule', function () {
     return view('schedule');
 })->name('schedule');
-
-Route::get('/pre-conference', function () {
-    $settings = \App\Models\SiteSetting::where('group', 'pre_conference')->pluck('value', 'key')->toArray();
-    $bannerSettings = \App\Models\SiteSetting::where('group', 'banner')->pluck('value', 'key')->toArray();
-    return view('pre_conference', compact('settings', 'bannerSettings'));
-})->name('pre-conference');
 
 // Technical Event Pages
 Route::get('/events/oral-presentation', function () {
@@ -249,14 +234,14 @@ Route::get('/stall-booking-details', function () {
 })->name('stall_booking_details');
 
 Route::get('/stall-booking-and-merchandise', function () {
-    $settings = \App\Models\SiteSetting::where('group', 'stall_booking')->pluck('value', 'key')->toArray();
+    $settings = \App\Models\SiteSetting::pluck('value', 'key')->toArray();
     $brochures = isset($settings['stall_brochures_json']) ? json_decode($settings['stall_brochures_json'], true) : [];
     $sponsors = isset($settings['stall_sponsors_json']) ? json_decode($settings['stall_sponsors_json'], true) : [];
     return view('stall_booking', compact('settings', 'brochures', 'sponsors'));
 })->name('stall_booking_and_merchandise');
 
 Route::get('/stall-booking', function () {
-    $settings = \App\Models\SiteSetting::where('group', 'stall_booking')->pluck('value', 'key')->toArray();
+    $settings = \App\Models\SiteSetting::pluck('value', 'key')->toArray();
     $brochures = isset($settings['stall_brochures_json']) ? json_decode($settings['stall_brochures_json'], true) : [];
     $sponsors = isset($settings['stall_sponsors_json']) ? json_decode($settings['stall_sponsors_json'], true) : [];
     return view('stall_booking', compact('settings', 'brochures', 'sponsors'));
@@ -541,12 +526,12 @@ Route::post('/awards/apply', function (\Illuminate\Http\Request $request) {
 
 Route::get('/pre-conference', function () {
     $bannerSettings = \App\Models\SiteSetting::where('group', 'page_banners')->pluck('value', 'key')->toArray();
-    $settings = \App\Models\SiteSetting::where('group', 'pre_conference')->pluck('value', 'key')->toArray();
+    $settings = \App\Models\SiteSetting::pluck('value', 'key')->toArray();
     return view('pre_conference', compact('bannerSettings', 'settings'));
 })->name('pre-conference');
 
 Route::get('/mcc-memorial', function () {
-    $settings = \App\Models\SiteSetting::where('group', 'mcc_memorial')->pluck('value', 'key')->toArray();
+    $settings = \App\Models\SiteSetting::pluck('value', 'key')->toArray();
     $images = [];
     $seen = [];
     $sources = [
@@ -576,7 +561,7 @@ Route::get('/mcc-memorial', function () {
 })->name('mcc-memorial');
 
 Route::get('/contact', function () {
-    $settings = \App\Models\SiteSetting::where('group', 'contact')->pluck('value', 'key')->toArray();
+    $settings = \App\Models\SiteSetting::pluck('value', 'key')->toArray();
     return view('contact', compact('settings'));
 })->name('contact');
 
@@ -593,7 +578,7 @@ Route::get('/page/contact', function () {
 });
 
 Route::get('/venue', function () {
-    $settings = \App\Models\SiteSetting::where('group', 'visit')->pluck('value', 'key')->toArray();
+    $settings = \App\Models\SiteSetting::pluck('value', 'key')->toArray();
     $placesJson = $settings['visit_places_json'] ?? null;
     $places = $placesJson ? json_decode($placesJson, true) : null;
     return view('venue', compact('settings', 'places'));

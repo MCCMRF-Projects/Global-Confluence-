@@ -49,7 +49,21 @@ class AdminController extends Controller
 
     public function deleteRegistration($id)
     {
-        Registration::findOrFail($id)->delete();
+        $reg = Registration::findOrFail($id);
+        $fd = is_array($reg->form_data) ? $reg->form_data : (json_decode((string)$reg->form_data, true) ?: []);
+        foreach (['id_card_file', 'abstract_file', 'prize_application_file', 'payment_receipt_file'] as $fileKey) {
+            if (!empty($fd[$fileKey])) {
+                $this->deleteStoredFile($fd[$fileKey]);
+            }
+        }
+        if (!empty($fd['uploaded_docs']) && is_array($fd['uploaded_docs'])) {
+            foreach ($fd['uploaded_docs'] as $doc) {
+                if (!empty($doc['path'])) {
+                    $this->deleteStoredFile($doc['path']);
+                }
+            }
+        }
+        $reg->delete();
         return back()->with('success', 'Registration deleted successfully.');
     }
 
@@ -61,7 +75,11 @@ class AdminController extends Controller
 
     public function deleteSubmission($id)
     {
-        PaperSubmission::findOrFail($id)->delete();
+        $sub = PaperSubmission::findOrFail($id);
+        if (!empty($sub->abstract_file_path)) {
+            $this->deleteStoredFile($sub->abstract_file_path);
+        }
+        $sub->delete();
         return back()->with('success', 'Submission deleted successfully.');
     }
 
@@ -1614,7 +1632,7 @@ class AdminController extends Controller
     {
         $column = $request->query('column', 1);
         $highlights = \App\Models\Highlight::where('column_number', $column)->orderBy('sort_order')->get();
-        $settings = \App\Models\SiteSetting::where('group', 'highlights')->get()->groupBy('group');
+        $settings = \App\Models\SiteSetting::where('group', 'highlights')->pluck('value', 'key')->all();
         return view('admin.highlights.index', compact('highlights', 'column', 'settings'));
     }
 
@@ -3282,50 +3300,53 @@ class AdminController extends Controller
             }
         }
 
-        $oldPaths = [];
-        $rawOld = \App\Models\SiteSetting::where('key', 'stall_home_brochures_json')->value('value');
-        $decodedOld = json_decode((string) $rawOld, true);
-        if (is_array($decodedOld)) {
-            foreach ($decodedOld as $entry) {
-                if (!empty($entry['image'])) {
-                    $oldPaths[] = $entry['image'];
+        // Guard brochure card array so partial scalar updates don't wipe existing brochure images
+        if ($request->has('home_brochures_submitted') || $request->has('home_brochure_titles') || $request->has('home_brochure_existing_images') || $request->hasFile('home_brochure_files')) {
+            $oldPaths = [];
+            $rawOld = \App\Models\SiteSetting::where('key', 'stall_home_brochures_json')->value('value');
+            $decodedOld = json_decode((string) $rawOld, true);
+            if (is_array($decodedOld)) {
+                foreach ($decodedOld as $entry) {
+                    if (!empty($entry['image'])) {
+                        $oldPaths[] = $entry['image'];
+                    }
                 }
             }
-        }
 
-        $hbTitles = $request->input('home_brochure_titles', []);
-        $hbUrls = $request->input('home_brochure_urls', []);
-        $hbExistingImages = $request->input('home_brochure_existing_images', []);
-        $hbUploadedFiles = $request->file('home_brochure_files', []);
+            $hbTitles = $request->input('home_brochure_titles', []);
+            $hbUrls = $request->input('home_brochure_urls', []);
+            $hbExistingImages = $request->input('home_brochure_existing_images', []);
+            $hbUploadedFiles = $request->file('home_brochure_files', []);
 
-        $homeBrochures = [];
-        $hbCount = max(count($hbTitles), count($hbExistingImages), is_array($hbUploadedFiles) ? count($hbUploadedFiles) : 0);
-        for ($idx = 0; $idx < $hbCount; $idx++) {
-            $title = trim((string) ($hbTitles[$idx] ?? ''));
-            $imgPath = $this->normalizeMediaPath($hbExistingImages[$idx] ?? '');
-            $uploaded = $request->file("home_brochure_files.$idx");
+            $homeBrochures = [];
+            $hbCount = max(count($hbTitles), count($hbExistingImages), is_array($hbUploadedFiles) ? count($hbUploadedFiles) : 0);
+            for ($idx = 0; $idx < $hbCount; $idx++) {
+                $title = trim((string) ($hbTitles[$idx] ?? ''));
+                $imgPath = $this->normalizeMediaPath($hbExistingImages[$idx] ?? '');
+                $uploaded = $request->file("home_brochure_files.$idx");
 
-            if ($uploaded && $uploaded->isValid()) {
-                $imgPath = $this->safeUploadImage($uploaded, 'stall_booking');
+                if ($uploaded && $uploaded->isValid()) {
+                    $imgPath = $this->safeUploadImage($uploaded, 'stall_booking');
+                }
+
+                if ($imgPath === '') {
+                    continue;
+                }
+
+                $homeBrochures[] = [
+                    'title' => $title !== '' ? $title : 'Notification',
+                    'url' => trim((string) ($hbUrls[$idx] ?? '/page/stall-booking-details')) ?: '/page/stall-booking-details',
+                    'image' => $imgPath,
+                ];
             }
 
-            if ($imgPath === '') {
-                continue;
-            }
+            \App\Models\SiteSetting::updateOrCreate(
+                ['key' => 'stall_home_brochures_json'],
+                ['value' => json_encode(array_values($homeBrochures)), 'group' => 'stall_booking']
+            );
 
-            $homeBrochures[] = [
-                'title' => $title !== '' ? $title : 'Notification',
-                'url' => trim((string) ($hbUrls[$idx] ?? '/page/stall-booking-details')) ?: '/page/stall-booking-details',
-                'image' => $imgPath,
-            ];
+            $this->cleanupUnreferencedStallMedia($oldPaths);
         }
-
-        \App\Models\SiteSetting::updateOrCreate(
-            ['key' => 'stall_home_brochures_json'],
-            ['value' => json_encode(array_values($homeBrochures)), 'group' => 'stall_booking']
-        );
-
-        $this->cleanupUnreferencedStallMedia($oldPaths);
 
         return back()->with('success', 'Home Notification updated successfully.');
     }
@@ -3650,7 +3671,7 @@ class AdminController extends Controller
 
     public function updateVisitSettings(Request $request)
     {
-        $keys = ['visit_hero_title', 'visit_section_title', 'visit_section_subtitle'];
+        $keys = ['visit_hero_title', 'visit_section_title', 'visit_section_subtitle', 'visit_quote_text'];
         foreach ($keys as $key) {
             if ($request->has($key)) {
                 \App\Models\SiteSetting::updateOrCreate(

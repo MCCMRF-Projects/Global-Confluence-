@@ -442,6 +442,15 @@
                         <label class="form-label">Event Format Badge</label>
                         <input type="text" name="topbar_format" value="{{ $settings['topbar_format'] ?? 'Online | In-person' }}" class="form-input" placeholder="Online | In-person">
                     </div>
+
+                    <!-- Topbar Visibility -->
+                    <div>
+                        <label class="form-label">Topbar Visibility</label>
+                        <select name="topbar_enabled" class="form-input">
+                            <option value="1" {{ ($settings['topbar_enabled'] ?? '1') == '1' ? 'selected' : '' }}>Visible (Show on Public Website)</option>
+                            <option value="0" {{ ($settings['topbar_enabled'] ?? '1') == '0' ? 'selected' : '' }}>Hidden (Hide Topbar)</option>
+                        </select>
+                    </div>
                 </div>
             </div>
 

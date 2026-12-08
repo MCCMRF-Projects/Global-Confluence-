@@ -17,6 +17,12 @@
         .kpi-card-1 { border-bottom: 4px solid var(--admin-primary); }
         .kpi-card-2 { border-bottom: 4px solid var(--admin-green); }
         .kpi-card-3 { border-bottom: 4px solid #f59e0b; }
+        .kpi-card-4 { border-bottom: 4px solid #6366f1; }
+        @media (max-width: 960px) {
+            .dash-responsive-grid {
+                grid-template-columns: 1fr !important;
+            }
+        }
     </style>
 
     <!-- Top KPI Cards -->
@@ -61,10 +67,24 @@
             <div style="font-size: 0.8rem; color: #f59e0b; margin-top: 5px; font-weight: 500;"><i class="fa-solid fa-wallet"></i> Gross Processing</div>
         </div>
 
+        <!-- Prize Applications -->
+        @php $prizeAppCount = \App\Models\AwardApplication::count(); @endphp
+        <div class="card kpi-card kpi-card-4" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden;">
+            <div style="position: absolute; top: -15px; right: -15px; width: 80px; height: 80px; background: rgba(99, 102, 241, 0.06); border-radius: 50%;"></div>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+                <div style="color: #64748b; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;">Prize Applications</div>
+                <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(99, 102, 241, 0.12); display: flex; align-items: center; justify-content: center;">
+                    <i class="fa-solid fa-award" style="color: #6366f1; font-size: 1.1rem;"></i>
+                </div>
+            </div>
+            <div style="font-size: 2.2rem; font-weight: 700; color: var(--admin-sidebar);">{{ $prizeAppCount }}</div>
+            <div style="font-size: 0.8rem; color: #6366f1; margin-top: 5px; font-weight: 500;"><i class="fa-solid fa-trophy"></i> Distinguished Nominations</div>
+        </div>
+
     </div>
 
     <!-- Charts and Activity Row -->
-    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 30px;">
+    <div class="dash-responsive-grid" style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 30px;">
         
         <!-- Chart Section -->
         <div class="card" style="margin-bottom: 0;">
@@ -80,21 +100,25 @@
         <!-- Quick Links / Status -->
         <div class="card" style="margin-bottom: 0; background: linear-gradient(135deg, var(--admin-primary) 0%, #0369a1 100%); color: #fff; border: none; box-shadow: 0 15px 35px rgba(0, 168, 150, 0.2);">
             <h3 style="font-size: 1.1rem; color: #fff; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
-                <i class="fa-solid fa-bolt" style="color: var(--admin-primary);"></i> Quick Actions
+                <i class="fa-solid fa-bolt" style="color: #fff;"></i> Quick Actions
             </h3>
             
             <div style="display: flex; flex-direction: column; gap: 10px;">
-                <a href="{{ route('admin.registrations') }}" style="background: rgba(255,255,255,0.1); color: #fff; text-decoration: none; padding: 12px 15px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; transition: background 0.2s;">
+                <a href="{{ route('admin.registrations') }}" style="background: rgba(255,255,255,0.12); color: #fff; text-decoration: none; padding: 12px 15px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; transition: background 0.2s;">
                     <span style="font-weight: 500; font-size: 0.95rem;">Manage Registrations</span>
-                    <i class="fa-solid fa-chevron-right" style="font-size: 0.8rem; color: var(--admin-primary);"></i>
+                    <i class="fa-solid fa-chevron-right" style="font-size: 0.8rem; color: #fff;"></i>
                 </a>
-                <a href="{{ route('admin.submissions') }}" style="background: rgba(255,255,255,0.1); color: #fff; text-decoration: none; padding: 12px 15px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; transition: background 0.2s;">
+                <a href="{{ route('admin.submissions') }}" style="background: rgba(255,255,255,0.12); color: #fff; text-decoration: none; padding: 12px 15px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; transition: background 0.2s;">
                     <span style="font-weight: 500; font-size: 0.95rem;">Review Abstracts</span>
-                    <i class="fa-solid fa-chevron-right" style="font-size: 0.8rem; color: var(--admin-primary);"></i>
+                    <i class="fa-solid fa-chevron-right" style="font-size: 0.8rem; color: #fff;"></i>
                 </a>
-                <a href="/" target="_blank" style="background: rgba(255,255,255,0.1); color: #fff; text-decoration: none; padding: 12px 15px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; transition: background 0.2s;">
+                <a href="{{ route('admin.award_applications') }}" style="background: rgba(255,255,255,0.12); color: #fff; text-decoration: none; padding: 12px 15px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; transition: background 0.2s;">
+                    <span style="font-weight: 500; font-size: 0.95rem;">Prize Applications</span>
+                    <i class="fa-solid fa-chevron-right" style="font-size: 0.8rem; color: #fff;"></i>
+                </a>
+                <a href="/" target="_blank" style="background: rgba(255,255,255,0.12); color: #fff; text-decoration: none; padding: 12px 15px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; transition: background 0.2s;">
                     <span style="font-weight: 500; font-size: 0.95rem;">Preview Live Site</span>
-                    <i class="fa-solid fa-external-link-alt" style="font-size: 0.8rem; color: var(--admin-primary);"></i>
+                    <i class="fa-solid fa-external-link-alt" style="font-size: 0.8rem; color: #fff;"></i>
                 </a>
             </div>
 
@@ -110,7 +134,7 @@
     </div>
 
     <!-- Recent Tables Row -->
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+    <div class="dash-responsive-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
         
         <!-- Recent Registrations -->
         <div class="card">
@@ -184,7 +208,7 @@
             const chartData = @json($regByCategory);
             
             // Extract labels (prices/categories) and data (counts)
-            const labels = Object.keys(chartData).map(k => k + ' INR');
+            const labels = Object.keys(chartData);
             const data = Object.values(chartData);
 
             if(labels.length === 0) {

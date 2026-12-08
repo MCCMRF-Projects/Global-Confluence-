@@ -8,9 +8,9 @@
     $footerLogo = $flat['footer_logo'] ?? 'images/MMC-LOGO-2.jpg';
     $footerBio = $flat['footer_bio'] ?? 'We bring together brilliant minds from around the world to create transformative platforms for knowledge exchange, collaboration, and innovation in One Health and biomedical frontiers.';
     $footerUsefulTitle = $flat['footer_useful_title'] ?? 'Useful <span style="color: #00A896;">Links</span>';
-    $footerUsefulLinks = $flat['footer_useful_links'] ?? "Home | /\nTechnical Events | /tracks\nSpeakers | /speakers\nDistinguished Prizes | /awards\nCommittee | /committee\nRegistrations | /#pricing";
+    $footerUsefulLinks = $flat['footer_useful_links'] ?? "Home | /\nAbout Conference | /about-conference\nCommittee | /committee\nScientific Tracks | /scientific-themes\nPublications | /publications\nDistinguished Prizes | /awards\nRegistration | /registration";
     $footerQuickTitle = $flat['footer_quick_title'] ?? 'Quick <span style="color: #00A896;">Links</span>';
-    $footerQuickLinks = $flat['footer_quick_links'] ?? "Terms & Conditions | #\nPrivacy Policy | #\nCancellation Policy | #\nPre-Conference | /pre-conference\nStall Booking | /stall-booking\nContact Us | /#contact";
+    $footerQuickLinks = $flat['footer_quick_links'] ?? "Pre-Conference | /pre-conference\nOral Presentation | /events/oral-presentation\nPoster Presentation | /events/poster-presentation\nSponsors | /stall-booking\nStall Booking | /stall-booking-details\nContact Us | /contact";
     $footerVenueTitle = $flat['footer_venue_title'] ?? 'Conference <span style="color: #00A896;">Venue</span>';
     $footerVenueOrg = $flat['footer_venue_org'] ?? 'Madras Christian College (Autonomous)';
     $footerVenueAddress = $flat['footer_venue_address'] ?? 'Tambaram, Chennai - 600 059, Tamil Nadu, India.';

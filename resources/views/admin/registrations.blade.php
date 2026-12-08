@@ -285,6 +285,22 @@
                         <div id="m-receipt-content" style="margin-top: 10px;">-</div>
                     </div>
 
+                    <!-- 6B. Additional Dynamic Custom Upload Documents -->
+                    <div id="m-extra-docs-card" class="crm-detail-item crm-full-width" style="display: none; background: #f8fafc; padding: 22px 25px; border-radius: 12px; border: 1.5px solid #cbd5e1; margin-top: 5px;">
+                        <div class="crm-detail-label" style="color: #0f172a; font-size: 0.95rem; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-folder-plus" style="color: #00a896; font-size: 1.1rem;"></i> Additional Uploaded Documents
+                        </div>
+                        <div id="m-extra-docs-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+                    </div>
+
+                    <!-- 6C. Custom Form Field Responses -->
+                    <div id="m-custom-fields-card" class="crm-detail-item crm-full-width" style="display: none; background: #f8fafc; padding: 22px 25px; border-radius: 12px; border: 1.5px solid #cbd5e1; margin-top: 5px;">
+                        <div class="crm-detail-label" style="color: #0f172a; font-size: 0.95rem; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-list-check" style="color: #0284c7; font-size: 1.1rem;"></i> Additional Form Field Responses
+                        </div>
+                        <div id="m-custom-fields-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;"></div>
+                    </div>
+
                     <!-- 7. Payment & Verification Section -->
                     <div class="crm-detail-item crm-full-width" style="border-top: 2px solid var(--admin-border); padding-top: 20px; margin-top: 10px;">
                         <h4 style="font-size: 1.15rem; font-weight: 800; color: var(--admin-sidebar); margin: 0 0 15px 0; display: flex; align-items: center; gap: 8px;">
@@ -654,6 +670,63 @@
                 document.getElementById('m-txnid').innerText = txnId;
                 document.getElementById('m-total').innerText = baseFee > 0 ? (baseFee.toLocaleString() + ' INR') : 'N/A';
                 document.getElementById('m-date').innerText = date || 'N/A';
+
+                // Additional Custom Upload Boxes
+                const extraDocsCard = document.getElementById('m-extra-docs-card');
+                const extraDocsList = document.getElementById('m-extra-docs-list');
+                const uploadedDocs = Array.isArray(formData.uploaded_docs) ? formData.uploaded_docs : [];
+                if (extraDocsCard && extraDocsList) {
+                    if (uploadedDocs.length > 0) {
+                        extraDocsList.innerHTML = uploadedDocs.map(doc => {
+                            const cleanP = String(doc.path || '').replace(/^public\//, '').replace(/^storage\//, '');
+                            const docUrl = '{{ url("storage-file") }}/' + encodeURI(cleanP);
+                            const orig = doc.original_name || cleanP.split('/').pop();
+                            return `<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 15px;">
+                                <div>
+                                    <div style="font-size: 0.82rem; font-weight: 700; color: #64748b; text-transform: uppercase;">${doc.label || 'Uploaded Document'}</div>
+                                    <div style="font-weight: 600; color: #0f172a;">${orig}</div>
+                                </div>
+                                <a href="${docUrl}" target="_blank" style="background: #00a896; color: #fff; padding: 6px 14px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; text-decoration: none;">
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Open / Download
+                                </a>
+                            </div>`;
+                        }).join('');
+                        extraDocsCard.style.display = 'block';
+                    } else {
+                        extraDocsCard.style.display = 'none';
+                    }
+                }
+
+                // Dynamic Custom Fields
+                const customFieldsCard = document.getElementById('m-custom-fields-card');
+                const customFieldsGrid = document.getElementById('m-custom-fields-grid');
+                const standardKeys = new Set([
+                    'title', 'name', 'organization', 'email', 'phone', 'gender',
+                    'city', 'country', 'postal_code', 'category_name', 'registration_type',
+                    'presentation_event_type', 'distinguished_prize', 'presentation_track',
+                    'id_card_file', 'id_card_original_name', 'abstract_file', 'abstract_original_name',
+                    'prize_application_file', 'prize_application_original_name',
+                    'payment_receipt_file', 'payment_receipt_original_name',
+                    'transaction_id', 'uploaded_docs'
+                ]);
+                if (customFieldsCard && customFieldsGrid) {
+                    const customEntries = Object.entries(formData).filter(([k, v]) => !standardKeys.has(k) && v !== null && v !== '');
+                    if (customEntries.length > 0) {
+                        customFieldsGrid.innerHTML = customEntries.map(([k, v]) => {
+                            const label = k.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+                            const valStr = Array.isArray(v) ? v.join(', ') : String(v);
+                            const el = document.createElement('div');
+                            el.style.cssText = 'background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px;';
+                            el.innerHTML = `<div style="font-size: 0.78rem; font-weight: 700; color: #64748b; text-transform: uppercase;"></div><div style="font-size: 0.95rem; font-weight: 600; color: #0f172a; margin-top: 3px;"></div>`;
+                            el.children[0].textContent = label;
+                            el.children[1].textContent = valStr;
+                            return el.outerHTML;
+                        }).join('');
+                        customFieldsCard.style.display = 'block';
+                    } else {
+                        customFieldsCard.style.display = 'none';
+                    }
+                }
 
                 modal.style.display = 'flex';
             });
