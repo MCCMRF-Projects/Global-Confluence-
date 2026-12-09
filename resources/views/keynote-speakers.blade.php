@@ -131,11 +131,7 @@
     <!-- Title Block matching Screenshot Design -->
     <div class="keynote-header-block">
         <h2 class="keynote-header-title">
-            @if(str_contains(strtoupper($sectionHeading), 'SPEAKERS'))
-                {!! preg_replace('/(SPEAKERS)/i', '<span>$1</span>', e($sectionHeading)) !!}
-            @else
-                KEYNOTE <span>SPEAKERS</span>
-            @endif
+            {!! \App\Models\SiteSetting::formatSpeakerHeading($sectionHeading) !!}
         </h2>
         <div class="keynote-header-bar"></div>
         <p class="keynote-header-subtitle">{{ $sectionSubtitle }}</p>

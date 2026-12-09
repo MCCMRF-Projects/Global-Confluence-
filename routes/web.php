@@ -347,6 +347,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
 
     // 3. Experts (Renamed from Speakers)
     Route::get('/experts', [AdminController::class, 'speakers'])->name('admin.experts');
+    Route::post('/experts/settings', [AdminController::class, 'updateSpeakersSettings'])->name('admin.speakers.settings.update');
     Route::post('/experts', [AdminController::class, 'storeSpeaker'])->name('admin.speakers.store');
     Route::put('/experts/{id}', [AdminController::class, 'updateSpeaker'])->name('admin.speakers.update');
     Route::delete('/experts/{id}', [AdminController::class, 'destroySpeaker'])->name('admin.speakers.destroy');

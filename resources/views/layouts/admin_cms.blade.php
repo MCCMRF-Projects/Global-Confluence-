@@ -533,7 +533,38 @@
                 </ul>
             </li>
 
-            <!-- 3. Event Registration (Dropdown matching UI) -->
+            <!-- 3. Speakers (Keynote, Distinguished, Pre-Conference) -->
+            @php
+                $isSpeakersActive = request()->routeIs('admin.experts');
+                $speakerType = request()->query('type', 'keynote');
+            @endphp
+            <li class="nav-item-dropdown {{ $isSpeakersActive ? 'open' : '' }}">
+                <div class="nav-dropdown-toggle" onclick="toggleNavDropdown(this)">
+                    <div class="toggle-left">
+                        <i class="fa-solid fa-microphone"></i> 3. Speakers
+                    </div>
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </div>
+                <ul class="sub-nav-links">
+                    <li>
+                        <a href="{{ route('admin.experts', ['type' => 'keynote']) }}" class="{{ $isSpeakersActive && $speakerType === 'keynote' ? 'active' : '' }}">
+                            <i class="fa-solid fa-star"></i> Keynote Speakers
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.experts', ['type' => 'distinguished']) }}" class="{{ $isSpeakersActive && $speakerType === 'distinguished' ? 'active' : '' }}">
+                            <i class="fa-solid fa-user-tie"></i> Distinguished Speakers
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.experts', ['type' => 'pre_conference']) }}" class="{{ $isSpeakersActive && $speakerType === 'pre_conference' ? 'active' : '' }}">
+                            <i class="fa-solid fa-chalkboard-user"></i> Pre-Conference Speakers
+                        </a>
+                    </li>
+                </ul>
+            </li>
+
+            <!-- 4. Event Registration (Dropdown matching UI) -->
             @php
                 $isEventRegActive = request()->routeIs('admin.tracks')
                     || request()->routeIs('admin.oral_presentation')
@@ -548,7 +579,7 @@
             <li class="nav-item-dropdown {{ $isEventRegActive ? 'open' : '' }}">
                 <div class="nav-dropdown-toggle" onclick="toggleNavDropdown(this)">
                     <div class="toggle-left">
-                        <i class="fa-solid fa-calendar-check"></i> 3. Event Registration
+                        <i class="fa-solid fa-calendar-check"></i> 4. Event Registration
                     </div>
                     <i class="fa-solid fa-chevron-down chevron"></i>
                 </div>
@@ -596,7 +627,7 @@
                 </ul>
             </li>
 
-            <!-- 4. Sponsors (Dropdown matching UI) -->
+            <!-- 5. Sponsors (Dropdown matching UI) -->
             @php
                 $isSponsorsActive = request()->routeIs('admin.stall_booking')
                     || request()->routeIs('admin.conference_brochures')
@@ -606,7 +637,7 @@
             <li class="nav-item-dropdown {{ $isSponsorsActive ? 'open' : '' }}">
                 <div class="nav-dropdown-toggle" onclick="toggleNavDropdown(this)">
                     <div class="toggle-left">
-                        <i class="fa-solid fa-handshake"></i> 4. Sponsors
+                        <i class="fa-solid fa-handshake"></i> 5. Sponsors
                     </div>
                     <i class="fa-solid fa-chevron-down chevron"></i>
                 </div>
@@ -629,10 +660,10 @@
                 </ul>
             </li>
 
-            <!-- 5. Contact Us -->
+            <!-- 6. Contact Us -->
             <li>
                 <a href="{{ route('admin.contact') }}" class="nav-item-link {{ request()->routeIs('admin.contact') ? 'active' : '' }}">
-                    <i class="fa-solid fa-phone"></i> 5. Contact Us
+                    <i class="fa-solid fa-phone"></i> 6. Contact Us
                 </a>
             </li>
 

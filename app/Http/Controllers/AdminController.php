@@ -1485,7 +1485,45 @@ class AdminController extends Controller
     {
         $type = $request->query('type', 'keynote'); // Default to keynote
         $speakers = \App\Models\Speaker::where('type', $type)->orderBy('sort_order')->get();
-        return view('admin.speakers.index', compact('speakers', 'type'));
+        $settings = \App\Models\SiteSetting::pluck('value', 'key')->toArray();
+        return view('admin.speakers.index', compact('speakers', 'type', 'settings'));
+    }
+
+    /**
+     * Save banner title, section heading, and subtitle settings for speaker pages.
+     */
+    public function updateSpeakersSettings(Request $request)
+    {
+        $type = $request->input('type', 'keynote');
+        $bannerKeys = [
+            'keynote' => 'banner_keynote_speakers_title',
+            'distinguished' => 'banner_distinguished_speakers_title',
+        ];
+        $sectionKeys = [
+            'keynote' => ['heading' => 'keynote_section_heading', 'subtitle' => 'keynote_section_subtitle'],
+            'distinguished' => ['heading' => 'distinguished_section_heading', 'subtitle' => 'distinguished_section_subtitle'],
+            'pre_conference' => ['heading' => 'pre_conference_section_heading', 'subtitle' => 'pre_conference_section_subtitle'],
+        ];
+
+        if (isset($bannerKeys[$type]) && $request->has('banner_title')) {
+            \App\Models\SiteSetting::updateOrCreate(
+                ['key' => $bannerKeys[$type]],
+                ['value' => (string) $request->input('banner_title'), 'group' => 'page_banners']
+            );
+        }
+
+        if (isset($sectionKeys[$type])) {
+            foreach (['heading' => 'section_heading', 'subtitle' => 'section_subtitle'] as $field => $input) {
+                if ($request->has($input)) {
+                    \App\Models\SiteSetting::updateOrCreate(
+                        ['key' => $sectionKeys[$type][$field]],
+                        ['value' => (string) $request->input($input), 'group' => 'speakers']
+                    );
+                }
+            }
+        }
+
+        return back()->with('success', 'Speaker page headings updated successfully.');
     }
 
     public function storeSpeaker(Request $request)
@@ -2357,57 +2395,7 @@ class AdminController extends Controller
             : [];
 
         if (empty($menuItems)) {
-            $menuItems = [
-                [
-                    'label' => $settings['nav_v2_home_label'] ?? 'Home',
-                    'url' => $settings['nav_v2_home_url'] ?? '/',
-                    'show' => ($settings['nav_v2_home_show'] ?? '1') == '1' ? '1' : '0',
-                    'children' => [],
-                ],
-                [
-                    'label' => $settings['nav_v2_about_label'] ?? 'About',
-                    'url' => $settings['nav_v2_about_url'] ?? '/about-conference',
-                    'show' => ($settings['nav_v2_about_show'] ?? '1') == '1' ? '1' : '0',
-                    'children' => [
-                        ['label' => $settings['nav_v2_about_conf_label'] ?? 'About Conference', 'url' => $settings['nav_v2_about_conf_url'] ?? '/about-conference', 'show' => ($settings['nav_v2_about_conf_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'normal'],
-                        ['label' => $settings['nav_v2_committee_label'] ?? 'Committee', 'url' => $settings['nav_v2_committee_url'] ?? '/committee', 'show' => ($settings['nav_v2_committee_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'normal'],
-                        ['label' => $settings['nav_v2_preconf_label'] ?? 'Pre Conference', 'url' => $settings['nav_v2_preconf_url'] ?? '/pre-conference', 'show' => ($settings['nav_v2_preconf_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'normal'],
-                        ['label' => $settings['nav_v2_mcc_gallery_label'] ?? 'MCC Gallery', 'url' => $settings['nav_v2_mcc_gallery_url'] ?? '/mcc-memorial', 'show' => ($settings['nav_v2_mcc_gallery_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'normal'],
-                        ['label' => $settings['nav_v2_places_label'] ?? 'Places to Visit', 'url' => $settings['nav_v2_places_url'] ?? '/venue', 'show' => ($settings['nav_v2_places_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'normal'],
-                    ],
-                ],
-                [
-                    'label' => $settings['nav_v2_event_reg_label'] ?? 'Event Registration',
-                    'url' => $settings['nav_v2_event_reg_url'] ?? '/registration',
-                    'show' => ($settings['nav_v2_event_reg_show'] ?? '1') == '1' ? '1' : '0',
-                    'children' => [
-                        ['label' => $settings['nav_v2_tracks_label'] ?? 'Tracks', 'url' => $settings['nav_v2_tracks_url'] ?? '/scientific-themes', 'show' => ($settings['nav_v2_tracks_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'bold'],
-                        ['label' => $settings['nav_v2_oral_label'] ?? 'Oral Presentation', 'url' => $settings['nav_v2_oral_url'] ?? '/events/oral-presentation', 'show' => ($settings['nav_v2_oral_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'indent'],
-                        ['label' => $settings['nav_v2_poster_label'] ?? 'Poster Presentation', 'url' => $settings['nav_v2_poster_url'] ?? '/events/poster-presentation', 'show' => ($settings['nav_v2_poster_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'indent'],
-                        ['label' => $settings['nav_v2_innovation_label'] ?? 'Innovation Pitch', 'url' => $settings['nav_v2_innovation_url'] ?? '/events/innovation-pitch', 'show' => ($settings['nav_v2_innovation_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'indent'],
-                        ['label' => $settings['nav_v2_hackathon_label'] ?? 'Hackathon', 'url' => $settings['nav_v2_hackathon_url'] ?? '/events/hackathon', 'show' => ($settings['nav_v2_hackathon_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'indent'],
-                        ['label' => $settings['nav_v2_publications_label'] ?? 'Publications', 'url' => $settings['nav_v2_publications_url'] ?? '/publications', 'show' => ($settings['nav_v2_publications_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'normal'],
-                        ['label' => $settings['nav_v2_prizes_label'] ?? 'Distinguished Prizes', 'url' => $settings['nav_v2_prizes_url'] ?? '/awards', 'show' => ($settings['nav_v2_prizes_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'normal'],
-                        ['label' => $settings['nav_v2_registration_label'] ?? 'Registration', 'url' => $settings['nav_v2_registration_url'] ?? '/registration', 'show' => ($settings['nav_v2_registration_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'normal'],
-                    ],
-                ],
-                [
-                    'label' => $settings['nav_v2_sponsors_label'] ?? 'Sponsors',
-                    'url' => $settings['nav_v2_sponsors_url'] ?? '/stall-booking',
-                    'show' => ($settings['nav_v2_sponsors_show'] ?? '1') == '1' ? '1' : '0',
-                    'children' => [
-                        ['label' => $settings['nav_v2_sponsors_sub_label'] ?? 'Sponsors', 'url' => $settings['nav_v2_sponsors_sub_url'] ?? '/stall-booking', 'show' => ($settings['nav_v2_sponsors_sub_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'normal'],
-                        ['label' => $settings['nav_v2_funding_partners_label'] ?? 'Funding and Knowledge partners', 'url' => $settings['nav_v2_funding_partners_url'] ?? '/funding-and-knowledge-partners', 'show' => ($settings['nav_v2_funding_partners_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'normal'],
-                        ['label' => $settings['nav_v2_stall_merch_label'] ?? 'Stall Booking and Merchandise', 'url' => $settings['nav_v2_stall_merch_url'] ?? '/stall-booking-details', 'show' => ($settings['nav_v2_stall_merch_show'] ?? '1') == '1' ? '1' : '0', 'style' => 'normal'],
-                    ],
-                ],
-                [
-                    'label' => $settings['nav_v2_contact_label'] ?? 'Contact Us',
-                    'url' => $settings['nav_v2_contact_url'] ?? '/contact',
-                    'show' => ($settings['nav_v2_contact_show'] ?? '1') == '1' ? '1' : '0',
-                    'children' => [],
-                ],
-            ];
+            $menuItems = \App\Models\SiteSetting::defaultNavMenuItems($settings);
         }
 
         return view('admin.navigation.index', compact('settings', 'leftLogos', 'sponsorLogos', 'menuItems'));

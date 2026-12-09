@@ -8,6 +8,10 @@
     @php
         $bannerTitle = \App\Models\SiteSetting::where('group', 'page_banners')->where('key', 'banner_distinguished_speakers_title')->value('value') ?? 'DISTINGUISHED SPEAKERS';
         $bannerImage = \App\Models\SiteSetting::where('group', 'page_banners')->where('key', 'banner_distinguished_speakers_image')->value('value');
+        $distHeading = \App\Models\SiteSetting::where('group', 'speakers')->where('key', 'distinguished_section_heading')->value('value') ?? 'Distinguished Speakers';
+        $distSubtitle = \App\Models\SiteSetting::where('group', 'speakers')->where('key', 'distinguished_section_subtitle')->value('value') ?? 'Global Thought Leaders & Research Pioneers';
+        $preHeading = \App\Models\SiteSetting::where('group', 'speakers')->where('key', 'pre_conference_section_heading')->value('value') ?? 'Pre-Conference Speakers';
+        $preSubtitle = \App\Models\SiteSetting::where('group', 'speakers')->where('key', 'pre_conference_section_subtitle')->value('value') ?? 'Invited subject matter experts and domain leaders';
     @endphp
     <!-- Page Banner -->
     <div class="page-banner" style="{{ $bannerImage ? "background-image: linear-gradient(rgba(10, 25, 47, 0.7), rgba(10, 25, 47, 0.8)), url('" . asset($bannerImage) . "');" : '' }}">
@@ -199,10 +203,10 @@
     <!-- Title Block matching Image 1 Design -->
     <div class="distinguished-header-block">
         <h2 class="distinguished-header-title">
-            Distinguished <span>Speakers</span>
+            {!! \App\Models\SiteSetting::formatSpeakerHeading($distHeading) !!}
         </h2>
         <div class="distinguished-header-bar"></div>
-        <p class="distinguished-header-subtitle">Global Thought Leaders & Research Pioneers</p>
+        <p class="distinguished-header-subtitle">{{ $distSubtitle }}</p>
     </div>
 
     <!-- Speaker Grid matching new design -->
@@ -241,10 +245,10 @@
     <div style="margin-top: 80px;">
         <div style="text-align: center; margin-bottom: 35px;">
             <h2 style="font-size: clamp(1.8rem, 3.5vw, 2.3rem); font-weight: 800; color: #0f172a; margin: 0 0 10px 0; text-transform: uppercase; letter-spacing: -0.5px;">
-                Pre-Conference <span style="color: #009688;">Speakers</span>
+                {!! \App\Models\SiteSetting::formatSpeakerHeading($preHeading, '#009688') !!}
             </h2>
             <div style="width: 60px; height: 4px; background: #84cc16; margin: 0 auto 14px auto; border-radius: 2px;"></div>
-            <p style="font-size: 1.05rem; color: #64748b; margin: 0;">Invited subject matter experts and domain leaders</p>
+            <p style="font-size: 1.05rem; color: #64748b; margin: 0;">{{ $preSubtitle }}</p>
         </div>
 
         <div style="background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06); border: 1px solid #e2e8f0;">

@@ -2,14 +2,19 @@
 <section class="keynote-section" style="padding: 70px 0; background: #ffffff; font-family: 'Inter', system-ui, -apple-system, sans-serif;">
     <div class="container" style="max-width: 1140px; margin: 0 auto; padding: 0 20px;">
         
+        @php
+            $keynoteHeading = $settings['keynote_section_heading'] ?? 'Keynote Speakers';
+            $keynoteSubtitle = $settings['keynote_section_subtitle'] ?? 'The Minds Behind the Momentum';
+        @endphp
+
         <!-- Header matching Image 1 Design -->
         <div style="text-align: center; margin-bottom: 45px;">
             <h2 style="font-size: 2.3rem; font-weight: 800; color: #0f172a; margin: 0 0 12px 0; text-transform: uppercase; letter-spacing: -0.5px;">
-                Keynote <span style="color: #009688;">Speakers</span>
+                {!! \App\Models\SiteSetting::formatSpeakerHeading($keynoteHeading, '#009688') !!}
             </h2>
             <div style="width: 70px; height: 4px; background: #84cc16; margin: 0 auto 16px auto; border-radius: 2px;"></div>
             <p style="font-size: 1.05rem; color: #64748b; max-width: 700px; margin: 0 auto; line-height: 1.6;">
-                The Minds Behind the Momentum
+                {{ $keynoteSubtitle }}
             </p>
         </div>
 

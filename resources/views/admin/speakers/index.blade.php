@@ -103,14 +103,93 @@
     }
 </style>
 
+@if(session('success'))
+    <div style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 14px 18px; border-radius: 8px; margin-bottom: 20px; font-weight: 600;">
+        <i class="fa-solid fa-circle-check" style="margin-right: 8px;"></i> {{ session('success') }}
+    </div>
+@endif
+
+@if($errors->any())
+    <div style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 14px 18px; border-radius: 8px; margin-bottom: 20px;">
+        <ul style="margin: 0; padding-left: 18px;">
+            @foreach($errors->all() as $err)
+                <li>{{ $err }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
+
+@php
+    $speakerLabels = [
+        'keynote' => [
+            'title' => 'Keynote',
+            'banner_default' => 'KEYNOTE SPEAKERS',
+            'heading_key' => 'keynote_section_heading',
+            'heading_default' => 'KEYNOTE SPEAKERS',
+            'subtitle_key' => 'keynote_section_subtitle',
+            'subtitle_default' => 'The Minds Behind the Momentum',
+            'banner_key' => 'banner_keynote_speakers_title',
+        ],
+        'distinguished' => [
+            'title' => 'Distinguished',
+            'banner_default' => 'DISTINGUISHED SPEAKERS',
+            'heading_key' => 'distinguished_section_heading',
+            'heading_default' => 'Distinguished Speakers',
+            'subtitle_key' => 'distinguished_section_subtitle',
+            'subtitle_default' => 'Global Thought Leaders & Research Pioneers',
+            'banner_key' => 'banner_distinguished_speakers_title',
+        ],
+        'pre_conference' => [
+            'title' => 'Pre-Conference',
+            'banner_default' => null,
+            'heading_key' => 'pre_conference_section_heading',
+            'heading_default' => 'Pre-Conference Speakers',
+            'subtitle_key' => 'pre_conference_section_subtitle',
+            'subtitle_default' => 'Invited subject matter experts and domain leaders',
+            'banner_key' => null,
+        ],
+    ];
+    $meta = $speakerLabels[$type] ?? $speakerLabels['keynote'];
+@endphp
+
+<div class="nav-tabs">
+    <a href="{{ route('admin.experts', ['type' => 'keynote']) }}" class="nav-tab {{ $type == 'keynote' ? 'active' : '' }}">Keynote Speakers</a>
+    <a href="{{ route('admin.experts', ['type' => 'distinguished']) }}" class="nav-tab {{ $type == 'distinguished' ? 'active' : '' }}">Distinguished Speakers</a>
+    <a href="{{ route('admin.experts', ['type' => 'pre_conference']) }}" class="nav-tab {{ $type == 'pre_conference' ? 'active' : '' }}">Pre-Conference Speakers</a>
+</div>
+
 <div class="responsive-grid">
     
     <!-- Speakers List -->
     <div>
-        <div class="nav-tabs">
-            <a href="{{ route('admin.experts', ['type' => 'keynote']) }}" class="nav-tab {{ $type == 'keynote' ? 'active' : '' }}">Keynote Speakers</a>
-            <a href="{{ route('admin.experts', ['type' => 'distinguished']) }}" class="nav-tab {{ $type == 'distinguished' ? 'active' : '' }}">Distinguished Speakers</a>
-            <a href="{{ route('admin.experts', ['type' => 'pre_conference']) }}" class="nav-tab {{ $type == 'pre_conference' ? 'active' : '' }}">Pre-Conference Speakers</a>
+        <div class="card" style="margin-bottom: 24px;">
+            <h3 style="font-size: 1.1rem; color: var(--admin-sidebar); margin: 0 0 15px 0;">
+                <i class="fa-solid fa-heading" style="color: var(--admin-primary); margin-right: 6px;"></i>
+                {{ $meta['title'] }} Speakers — Page Heading &amp; Subtitle
+            </h3>
+            <form action="{{ route('admin.speakers.settings.update') }}" method="POST">
+                @csrf
+                <input type="hidden" name="type" value="{{ $type }}">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+                    @if($meta['banner_key'])
+                    <div>
+                        <label style="display: block; margin-bottom: 6px; font-weight: 600; color: var(--admin-sidebar); font-size: 0.85rem;">Page Banner Title</label>
+                        <input type="text" name="banner_title" value="{{ $settings[$meta['banner_key']] ?? $meta['banner_default'] }}" style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.92rem;">
+                    </div>
+                    @endif
+                    <div>
+                        <label style="display: block; margin-bottom: 6px; font-weight: 600; color: var(--admin-sidebar); font-size: 0.85rem;">Section Heading</label>
+                        <input type="text" name="section_heading" value="{{ $settings[$meta['heading_key']] ?? $meta['heading_default'] }}" style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.92rem;">
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 6px; font-weight: 600; color: var(--admin-sidebar); font-size: 0.85rem;">Section Subtitle</label>
+                        <input type="text" name="section_subtitle" value="{{ $settings[$meta['subtitle_key']] ?? $meta['subtitle_default'] }}" style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.92rem;">
+                    </div>
+                </div>
+                <div style="margin-top: 14px; text-align: right;">
+                    <button type="submit" style="background: var(--admin-primary); color: white; border: none; padding: 9px 18px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.88rem;">Save Headings</button>
+                </div>
+            </form>
         </div>
 
         <div class="card" style="margin-bottom: 30px;">
@@ -178,8 +257,6 @@
                 @csrf
                 <div id="method-spoofing"></div>
                 
-                <input type="hidden" name="sort_order" id="sort_order" value="{{ count($speakers) + 1 }}">
-
                 <div class="form-group" style="margin-bottom: 15px;">
                     <label class="form-label" style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--admin-sidebar); font-size: 0.9rem;">Speaker Type *</label>
                     <select name="type" id="type" required style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; font-family: inherit;" onchange="adjustFormFields(this.value)">
@@ -187,6 +264,11 @@
                         <option value="distinguished" {{ $type == 'distinguished' ? 'selected' : '' }}>Distinguished Speaker</option>
                         <option value="pre_conference" {{ $type == 'pre_conference' ? 'selected' : '' }}>Pre-Conference Speaker</option>
                     </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--admin-sidebar); font-size: 0.9rem;">Display Order *</label>
+                    <input type="number" name="sort_order" id="sort_order" min="1" required value="{{ count($speakers) + 1 }}" style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; font-family: inherit;">
                 </div>
 
                 <div class="form-group" style="margin-bottom: 15px;">
@@ -239,15 +321,15 @@
         const expertiseGroup = document.getElementById('group-expertise');
         const lblUniv = document.getElementById('lbl-university');
 
+        if (expertiseGroup) expertiseGroup.style.display = 'block';
+
         if (typeVal === 'pre_conference') {
             if (hindexGroup) hindexGroup.style.display = 'none';
             if (countryGroup) countryGroup.style.display = 'none';
-            if (expertiseGroup) expertiseGroup.style.display = 'block';
             if (lblUniv) lblUniv.innerText = 'Affiliation / Organization *';
         } else {
             if (hindexGroup) hindexGroup.style.display = 'block';
             if (countryGroup) countryGroup.style.display = 'block';
-            if (expertiseGroup) expertiseGroup.style.display = 'none';
             if (lblUniv) lblUniv.innerText = 'University / Institution *';
         }
     }
